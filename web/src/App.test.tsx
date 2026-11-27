@@ -43,4 +43,10 @@ describe('App', () => {
     for (const name of ['CRUD', 'Design', 'Project']) expect(screen.getByRole('region', { name })).not.toBeNull()
     expect(screen.getByText('Paste or open your services or repositories to start.')).not.toBeNull()
   })
+
+  it('loads an example into the CRUD pane and says what was read', async () => {
+    renderApp()
+    fireEvent.click(screen.getByRole('button', { name: 'Online shop (Java)' }))
+    expect(await screen.findByText('Java · 1 service, 1 repository, 3 other types')).not.toBeNull()
+  })
 })

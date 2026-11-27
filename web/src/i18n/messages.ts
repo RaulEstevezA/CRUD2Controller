@@ -8,6 +8,7 @@
 import type { WorkspacePart } from '../app/workspaceParts.ts'
 import type { ReadErrorCode } from '../core/code/reader.ts'
 import type { LanguageId } from '../core/surface/types.ts'
+import type { ExampleId } from '../examples/index.ts'
 
 /** A number with the language's thousands separator. */
 const number = (locale: string) => (value: number) => value.toLocaleString(locale)
@@ -33,6 +34,13 @@ const en = {
     'It is analysed, never run.',
     'Nothing is applied when the reading is unsure: you decide.',
   ],
+  examplesLabel: 'Try an example',
+  examples: { shop: 'Online shop (Java)', library: 'Library (Python)' } satisfies Record<ExampleId, string>,
+  exampleDescriptions: {
+    shop: 'A Spring Data repository and a service with DTOs and an operation of its own',
+    library: 'Protocols and services partly without type hints: some operations wait for review',
+  } satisfies Record<ExampleId, string>,
+  confirmReplace: 'The code in the CRUD pane will be replaced by the example. Continue?',
   linksLabel: 'Links',
   sourceCode: 'Source code',
   allTools: 'All tools',
@@ -85,6 +93,13 @@ const es: Messages = {
     'Se analiza, nunca se ejecuta.',
     'Si la lectura no es segura, no se aplica nada: decides tú.',
   ],
+  examplesLabel: 'Prueba un ejemplo',
+  examples: { shop: 'Tienda online (Java)', library: 'Biblioteca (Python)' },
+  exampleDescriptions: {
+    shop: 'Un repositorio de Spring Data y un servicio con DTOs y una operación propia',
+    library: 'Protocolos y servicios en parte sin tipos: algunas operaciones esperan revisión',
+  },
+  confirmReplace: 'El código del panel CRUD se sustituirá por el ejemplo. ¿Continuar?',
   linksLabel: 'Enlaces',
   sourceCode: 'Código fuente',
   allTools: 'Todas las herramientas',

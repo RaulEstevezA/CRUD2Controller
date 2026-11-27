@@ -40,6 +40,23 @@
   gap: var(--space-16);
 }
 
+.intro__examples {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.intro__examples-label {
+  color: var(--muted);
+  font-size: var(--font-label);
+}
+
+.intro__example-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
 .intro__title {
   display: flex;
   flex-wrap: wrap;

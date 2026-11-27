@@ -11,6 +11,7 @@ import { AppHeader } from './components/layout/AppHeader.tsx'
 import { IntroPanel } from './components/layout/IntroPanel.tsx'
 import { LinksPanel } from './components/layout/LinksPanel.tsx'
 import { Workspace } from './components/layout/Workspace.tsx'
+import { EXAMPLES, type ExampleId } from './examples/index.ts'
 import { useI18n } from './i18n/useI18n.ts'
 import './App.css'
 
@@ -23,11 +24,18 @@ export default function App() {
   const read = useMemo(() => readCrud(deferred), [deferred])
   const pending = read.state === 'read' ? (read.analysis?.pending ?? 0) : 0
 
+  function loadExample(id: ExampleId) {
+    const example = EXAMPLES.find((item) => item.id === id)!
+    // Replacing the user's own code needs their consent (personal_web_style components/modals.md)
+    if (input.text.trim() !== '' && input.text !== example.text && !window.confirm(t.confirmReplace)) return
+    setInput({ text: example.text, language: example.language })
+  }
+
   return (
     <div className="app">
       <AppHeader />
       <main className="app__main">
-        <IntroPanel />
+        <IntroPanel onExample={loadExample} />
         <Workspace
           counts={{ design: pending }}
           errors={{ crud: read.state === 'read' && !read.result.ok }}
