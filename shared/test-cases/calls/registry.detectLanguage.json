@@ -1,0 +1,50 @@
+[
+ {
+  "args": [
+   "package com.example.shop;\n\nimport java.math.BigDecimal;\nimport java.util.List;\nimport java.util.Optional;\nimport org.springframework.data.jpa.repository.JpaRepository;\nimport org.springframework.stereotype.Service;\n\n@Entity\npublic class Product {\n    @Id @GeneratedValue private Long id;\n    private String sku;\n    private String name;\n    private BigDecimal price;\n    private Long categoryId;\n}\n\npublic record ProductCreate(String sku, String name, BigDecimal price, Long categoryId) {}\n\npublic record ProductRead(Long id, String sku, String name, BigDecimal price) {}\n\npublic interface ProductRepository extends JpaRepository<Product, Long> {\n    Optional<Product> findBySku(String sku);\n    List<Product> findByCategoryId(Long categoryId);\n}\n\n@Service\npublic class ProductService {\n    private final ProductRepository products;\n\n    public ProductService(ProductRepository products) {\n        this.products = products;\n    }\n\n    public ProductRead createProduct(ProductCreate input) { return null; }\n\n    public ProductRead getProduct(Long id) throws ProductNotFoundException { return null; }\n\n    public List<ProductRead> listProductsByCategoryId(Long categoryId) { return List.of(); }\n\n    public ProductRead updatePrice(Long id, BigDecimal price) { return null; }\n\n    public void deleteProduct(Long id) {}\n\n    /** Hides the product from the catalogue without deleting it. */\n    public void archiveProduct(Long id) {}\n}\n"
+  ],
+  "result": "java"
+ },
+ {
+  "args": [
+   "from dataclasses import dataclass\nfrom typing import Protocol\n\n\n@dataclass\nclass Book:\n    isbn: str\n    title: str\n    author_id: int\n    available: bool = True\n\n\nclass BookRepository(Protocol):\n    def find_by_isbn(self, isbn: str) -> Book | None: ...\n    def list_by_author_id(self, author_id: int) -> list[Book]: ...\n    def save(self, book: Book) -> Book: ...\n\n\nclass LoanService:\n    def __init__(self, books: BookRepository) -> None:\n        self._books = books\n\n    def get_loan(self, loan_id):\n        ...\n\n    def list_loans(self, member_id: int) -> list[\"Loan\"]:\n        ...\n\n    def lend_book(self, isbn: str, member_id: int) -> \"Loan\":\n        ...\n\n    def return_book(self, loan_id: int) -> None:\n        ...\n"
+  ],
+  "result": "python"
+ },
+ {
+  "args": [
+   "Just some notes."
+  ],
+  "result": null
+ },
+ {
+  "args": [
+   "package com.example.orders;\n\nimport jakarta.persistence.Entity;\nimport jakarta.persistence.GeneratedValue;\nimport jakarta.persistence.Id;\nimport jakarta.persistence.Table;\nimport java.math.BigDecimal;\n\n@Entity\n@Table(name = \"orders\")\npublic class Order {\n    @Id\n    @GeneratedValue\n    private Long id;\n    private String number;\n    private Long customerId;\n    private BigDecimal total;\n\n    public Long getId() { return id; }\n    public void setId(Long id) { this.id = id; }\n    public String getNumber() { return number; }\n    public void setNumber(String number) { this.number = number; }\n    public Long getCustomerId() { return customerId; }\n    public void setCustomerId(Long customerId) { this.customerId = customerId; }\n    public BigDecimal getTotal() { return total; }\n    public void setTotal(BigDecimal total) { this.total = total; }\n}\n\npackage com.example.orders;\n\nimport java.util.List;\nimport java.util.Optional;\nimport org.springframework.data.domain.Page;\nimport org.springframework.data.domain.Pageable;\nimport org.springframework.data.jpa.repository.JpaRepository;\n\npublic interface OrderRepository extends JpaRepository<Order, Long> {\n    Optional<Order> findByNumber(String number);\n\n    List<Order> findByCustomerId(Long customerId);\n\n    Page<Order> searchByCustomerId(Long customerId, Pageable pageable);\n}\n"
+  ],
+  "result": "java"
+ },
+ {
+  "args": [
+   "\n\n\"\"\"The books of a small library.\"\"\"\n\nfrom dataclasses import dataclass\n\n\n@dataclass\nclass Book:\n    isbn: str\n    title: str\n    author_id: int\n    available: bool = True\n\n\"\"\"Where the books are kept: any storage that offers these operations.\"\"\"\n\nfrom typing import Protocol\n\nfrom app.books.entities import Book\n\n\nclass BookRepository(Protocol):\n    def find_by_isbn(self, isbn: str) -> Book | None: ...\n\n    def list_by_author_id(self, author_id: int) -> list[Book]: ...\n\n    def save(self, book: Book) -> Book: ...\n\n    def delete(self, isbn: str) -> None: ...\n"
+  ],
+  "result": "python"
+ },
+ {
+  "args": [
+   "import type { Task } from './task.js'\n\n/** Where the tasks are kept. */\nexport interface TaskRepository {\n  findById(id: number): Promise<Task | null>\n  findByTitle(title: string): Promise<Task | undefined>\n  listByListId(listId: number, limit?: number): Promise<Task[]>\n  save(task: Task): Promise<Task>\n  remove(id: number): Promise<void>\n}\n\n/** A task of a to-do list. */\nexport class Task {\n  id!: number\n  title!: string\n  done = false\n  dueAt?: Date\n}\n"
+  ],
+  "result": "typescript"
+ },
+ {
+  "args": [
+   "namespace Shop.Entities;\n\n/// <summary>An order of the shop.</summary>\npublic class Order\n{\n    public Guid Id { get; set; }\n    public Guid CustomerId { get; set; }\n    public string Number { get; set; } = \"\";\n    public decimal Total { get; set; }\n}\n\nusing Shop.Entities;\n\nnamespace Shop.Services;\n\n/// <summary>What the shop does with its orders.</summary>\npublic interface IOrderService\n{\n    Task<Order?> FindByIdAsync(Guid id);\n    Task<IReadOnlyList<Order>> ListByCustomerIdAsync(Guid customerId);\n    Order Create(Order order);\n    Task CancelAsync(Guid id);\n}\n"
+  ],
+  "result": "csharp"
+ },
+ {
+  "args": [
+   "<?php\n\ndeclare(strict_types=1);\n\nnamespace App\\Entity;\n\nclass Book\n{\n    private ?int $id = null;\n    private string $isbn = '';\n    private string $title = '';\n\n    public function getId(): ?int { return $this->id; }\n    public function getIsbn(): string { return $this->isbn; }\n    public function setIsbn(string $isbn): void { $this->isbn = $isbn; }\n    public function getTitle(): string { return $this->title; }\n    public function setTitle(string $title): void { $this->title = $title; }\n}\n\n<?php\n\ndeclare(strict_types=1);\n\nnamespace App\\Service;\n\nuse App\\Entity\\Book;\n\nclass BookService\n{\n    public function findOneByIsbn(string $isbn): ?Book { return null; }\n\n    /** @return list<Book> */\n    public function listBooks(int $page = 1): array { return []; }\n\n    public function createBook(Book $book): Book { return $book; }\n\n    public function deleteBook(int $id): void {}\n}\n"
+  ],
+  "result": "php"
+ }
+]

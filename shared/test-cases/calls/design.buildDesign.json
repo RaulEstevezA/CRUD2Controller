@@ -1,0 +1,7388 @@
+[
+ {
+  "args": [
+   {
+    "sources": [
+     {
+      "text": "package com.example.shop;\n\nimport java.math.BigDecimal;\nimport java.util.List;\nimport java.util.Optional;\nimport org.springframework.data.jpa.repository.JpaRepository;\nimport org.springframework.stereotype.Service;\n\n@Entity\npublic class Product {\n    @Id @GeneratedValue private Long id;\n    private String sku;\n    private String name;\n    private BigDecimal price;\n    private Long categoryId;\n}\n\npublic record ProductCreate(String sku, String name, BigDecimal price, Long categoryId) {}\n\npublic record ProductRead(Long id, String sku, String name, BigDecimal price) {}\n\npublic interface ProductRepository extends JpaRepository<Product, Long> {\n    Optional<Product> findBySku(String sku);\n    List<Product> findByCategoryId(Long categoryId);\n}\n\n@Service\npublic class ProductService {\n    private final ProductRepository products;\n\n    public ProductService(ProductRepository products) {\n        this.products = products;\n    }\n\n    public ProductRead createProduct(ProductCreate input) { return null; }\n\n    public ProductRead getProduct(Long id) throws ProductNotFoundException { return null; }\n\n    public List<ProductRead> listProductsByCategoryId(Long categoryId) { return List.of(); }\n\n    public ProductRead updatePrice(Long id, BigDecimal price) { return null; }\n\n    public void deleteProduct(Long id) {}\n\n    /** Hides the product from the catalogue without deleting it. */\n    public void archiveProduct(Long id) {}\n}\n"
+     }
+    ],
+    "language": "java"
+   },
+   {
+    "operations": {
+     "ProductService": {
+      "archiveProduct(Long)": {
+       "included": false
+      },
+      "updatePrice(Long, BigDecimal)": {
+       "kind": "custom"
+      }
+     }
+    },
+    "confirmedResources": []
+   }
+  ],
+  "result": {
+   "components": [
+    {
+     "component": {
+      "name": "ProductRepository",
+      "module": "com.example.shop",
+      "role": "repository",
+      "signal": {
+       "kind": "framework",
+       "base": "JpaRepository"
+      },
+      "declaration": {
+       "name": "ProductRepository",
+       "kind": "interface",
+       "abstract": false,
+       "typeParameters": [],
+       "supertypes": [
+        {
+         "name": "JpaRepository",
+         "args": [
+          {
+           "name": "Product",
+           "args": []
+          },
+          {
+           "name": "Long",
+           "args": []
+          }
+         ]
+        }
+       ],
+       "annotations": [],
+       "fields": [],
+       "methods": [
+        {
+         "name": "findBySku",
+         "constructor": false,
+         "parameters": [
+          {
+           "name": "sku",
+           "type": {
+            "name": "String",
+            "args": []
+           },
+           "typeText": "String",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "Optional",
+          "args": [
+           {
+            "name": "Product",
+            "args": []
+           }
+          ]
+         },
+         "returnsText": "Optional<Product>",
+         "throws": [],
+         "typeParameters": [],
+         "annotations": [],
+         "static": false,
+         "private": false,
+         "async": false,
+         "source": {
+          "line": 23,
+          "column": 5
+         }
+        },
+        {
+         "name": "findByCategoryId",
+         "constructor": false,
+         "parameters": [
+          {
+           "name": "categoryId",
+           "type": {
+            "name": "Long",
+            "args": []
+           },
+           "typeText": "Long",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "List",
+          "args": [
+           {
+            "name": "Product",
+            "args": []
+           }
+          ]
+         },
+         "returnsText": "List<Product>",
+         "throws": [],
+         "typeParameters": [],
+         "annotations": [],
+         "static": false,
+         "private": false,
+         "async": false,
+         "source": {
+          "line": 24,
+          "column": 5
+         }
+        }
+       ],
+       "enumValues": [],
+       "source": {
+        "line": 22,
+        "column": 1
+       }
+      },
+      "operations": [
+       {
+        "name": "findBySku",
+        "parameters": [
+         {
+          "name": "sku",
+          "type": {
+           "name": "String",
+           "args": []
+          },
+          "typeText": "String",
+          "annotations": [],
+          "variadic": false
+         }
+        ],
+        "returns": {
+         "name": "Optional",
+         "args": [
+          {
+           "name": "Product",
+           "args": []
+          }
+         ]
+        },
+        "returnsText": "Optional<Product>",
+        "async": false,
+        "throws": [],
+        "annotations": [],
+        "origin": "declared",
+        "source": {
+         "line": 23,
+         "column": 5
+        }
+       },
+       {
+        "name": "findByCategoryId",
+        "parameters": [
+         {
+          "name": "categoryId",
+          "type": {
+           "name": "Long",
+           "args": []
+          },
+          "typeText": "Long",
+          "annotations": [],
+          "variadic": false
+         }
+        ],
+        "returns": {
+         "name": "List",
+         "args": [
+          {
+           "name": "Product",
+           "args": []
+          }
+         ]
+        },
+        "returnsText": "List<Product>",
+        "async": false,
+        "throws": [],
+        "annotations": [],
+        "origin": "declared",
+        "source": {
+         "line": 24,
+         "column": 5
+        }
+       },
+       {
+        "name": "flush",
+        "parameters": [],
+        "returns": {
+         "name": "void",
+         "args": []
+        },
+        "returnsText": "void",
+        "async": false,
+        "throws": [],
+        "annotations": [],
+        "origin": "inherited",
+        "source": {
+         "line": 22,
+         "column": 1
+        }
+       },
+       {
+        "name": "saveAndFlush",
+        "parameters": [
+         {
+          "name": "entity",
+          "type": {
+           "name": "Product",
+           "args": []
+          },
+          "typeText": "Product",
+          "annotations": [],
+          "variadic": false
+         }
+        ],
+        "returns": {
+         "name": "Product",
+         "args": []
+        },
+        "returnsText": "Product",
+        "async": false,
+        "throws": [],
+        "annotations": [],
+        "origin": "inherited",
+        "source": {
+         "line": 22,
+         "column": 1
+        }
+       },
+       {
+        "name": "getReferenceById",
+        "parameters": [
+         {
+          "name": "id",
+          "type": {
+           "name": "Long",
+           "args": []
+          },
+          "typeText": "Long",
+          "annotations": [],
+          "variadic": false
+         }
+        ],
+        "returns": {
+         "name": "Product",
+         "args": []
+        },
+        "returnsText": "Product",
+        "async": false,
+        "throws": [],
+        "annotations": [],
+        "origin": "inherited",
+        "source": {
+         "line": 22,
+         "column": 1
+        }
+       },
+       {
+        "name": "deleteAllInBatch",
+        "parameters": [
+         {
+          "name": "entities",
+          "type": {
+           "name": "Iterable",
+           "args": [
+            {
+             "name": "Product",
+             "args": []
+            }
+           ]
+          },
+          "typeText": "Iterable<Product>",
+          "annotations": [],
+          "variadic": false
+         }
+        ],
+        "returns": {
+         "name": "void",
+         "args": []
+        },
+        "returnsText": "void",
+        "async": false,
+        "throws": [],
+        "annotations": [],
+        "origin": "inherited",
+        "source": {
+         "line": 22,
+         "column": 1
+        }
+       },
+       {
+        "name": "deleteAllInBatch",
+        "parameters": [],
+        "returns": {
+         "name": "void",
+         "args": []
+        },
+        "returnsText": "void",
+        "async": false,
+        "throws": [],
+        "annotations": [],
+        "origin": "inherited",
+        "source": {
+         "line": 22,
+         "column": 1
+        }
+       },
+       {
+        "name": "saveAll",
+        "parameters": [
+         {
+          "name": "entities",
+          "type": {
+           "name": "Iterable",
+           "args": [
+            {
+             "name": "Product",
+             "args": []
+            }
+           ]
+          },
+          "typeText": "Iterable<Product>",
+          "annotations": [],
+          "variadic": false
+         }
+        ],
+        "returns": {
+         "name": "List",
+         "args": [
+          {
+           "name": "Product",
+           "args": []
+          }
+         ]
+        },
+        "returnsText": "List<Product>",
+        "async": false,
+        "throws": [],
+        "annotations": [],
+        "origin": "inherited",
+        "source": {
+         "line": 22,
+         "column": 1
+        }
+       },
+       {
+        "name": "findAll",
+        "parameters": [],
+        "returns": {
+         "name": "List",
+         "args": [
+          {
+           "name": "Product",
+           "args": []
+          }
+         ]
+        },
+        "returnsText": "List<Product>",
+        "async": false,
+        "throws": [],
+        "annotations": [],
+        "origin": "inherited",
+        "source": {
+         "line": 22,
+         "column": 1
+        }
+       },
+       {
+        "name": "findAllById",
+        "parameters": [
+         {
+          "name": "ids",
+          "type": {
+           "name": "Iterable",
+           "args": [
+            {
+             "name": "Long",
+             "args": []
+            }
+           ]
+          },
+          "typeText": "Iterable<Long>",
+          "annotations": [],
+          "variadic": false
+         }
+        ],
+        "returns": {
+         "name": "List",
+         "args": [
+          {
+           "name": "Product",
+           "args": []
+          }
+         ]
+        },
+        "returnsText": "List<Product>",
+        "async": false,
+        "throws": [],
+        "annotations": [],
+        "origin": "inherited",
+        "source": {
+         "line": 22,
+         "column": 1
+        }
+       },
+       {
+        "name": "save",
+        "parameters": [
+         {
+          "name": "entity",
+          "type": {
+           "name": "Product",
+           "args": []
+          },
+          "typeText": "Product",
+          "annotations": [],
+          "variadic": false
+         }
+        ],
+        "returns": {
+         "name": "Product",
+         "args": []
+        },
+        "returnsText": "Product",
+        "async": false,
+        "throws": [],
+        "annotations": [],
+        "origin": "inherited",
+        "source": {
+         "line": 22,
+         "column": 1
+        }
+       },
+       {
+        "name": "findById",
+        "parameters": [
+         {
+          "name": "id",
+          "type": {
+           "name": "Long",
+           "args": []
+          },
+          "typeText": "Long",
+          "annotations": [],
+          "variadic": false
+         }
+        ],
+        "returns": {
+         "name": "Optional",
+         "args": [
+          {
+           "name": "Product",
+           "args": []
+          }
+         ]
+        },
+        "returnsText": "Optional<Product>",
+        "async": false,
+        "throws": [],
+        "annotations": [],
+        "origin": "inherited",
+        "source": {
+         "line": 22,
+         "column": 1
+        }
+       },
+       {
+        "name": "existsById",
+        "parameters": [
+         {
+          "name": "id",
+          "type": {
+           "name": "Long",
+           "args": []
+          },
+          "typeText": "Long",
+          "annotations": [],
+          "variadic": false
+         }
+        ],
+        "returns": {
+         "name": "boolean",
+         "args": []
+        },
+        "returnsText": "boolean",
+        "async": false,
+        "throws": [],
+        "annotations": [],
+        "origin": "inherited",
+        "source": {
+         "line": 22,
+         "column": 1
+        }
+       },
+       {
+        "name": "count",
+        "parameters": [],
+        "returns": {
+         "name": "long",
+         "args": []
+        },
+        "returnsText": "long",
+        "async": false,
+        "throws": [],
+        "annotations": [],
+        "origin": "inherited",
+        "source": {
+         "line": 22,
+         "column": 1
+        }
+       },
+       {
+        "name": "deleteById",
+        "parameters": [
+         {
+          "name": "id",
+          "type": {
+           "name": "Long",
+           "args": []
+          },
+          "typeText": "Long",
+          "annotations": [],
+          "variadic": false
+         }
+        ],
+        "returns": {
+         "name": "void",
+         "args": []
+        },
+        "returnsText": "void",
+        "async": false,
+        "throws": [],
+        "annotations": [],
+        "origin": "inherited",
+        "source": {
+         "line": 22,
+         "column": 1
+        }
+       },
+       {
+        "name": "delete",
+        "parameters": [
+         {
+          "name": "entity",
+          "type": {
+           "name": "Product",
+           "args": []
+          },
+          "typeText": "Product",
+          "annotations": [],
+          "variadic": false
+         }
+        ],
+        "returns": {
+         "name": "void",
+         "args": []
+        },
+        "returnsText": "void",
+        "async": false,
+        "throws": [],
+        "annotations": [],
+        "origin": "inherited",
+        "source": {
+         "line": 22,
+         "column": 1
+        }
+       },
+       {
+        "name": "deleteAllById",
+        "parameters": [
+         {
+          "name": "ids",
+          "type": {
+           "name": "Iterable",
+           "args": [
+            {
+             "name": "Long",
+             "args": []
+            }
+           ]
+          },
+          "typeText": "Iterable<Long>",
+          "annotations": [],
+          "variadic": false
+         }
+        ],
+        "returns": {
+         "name": "void",
+         "args": []
+        },
+        "returnsText": "void",
+        "async": false,
+        "throws": [],
+        "annotations": [],
+        "origin": "inherited",
+        "source": {
+         "line": 22,
+         "column": 1
+        }
+       },
+       {
+        "name": "deleteAll",
+        "parameters": [
+         {
+          "name": "entities",
+          "type": {
+           "name": "Iterable",
+           "args": [
+            {
+             "name": "Product",
+             "args": []
+            }
+           ]
+          },
+          "typeText": "Iterable<Product>",
+          "annotations": [],
+          "variadic": false
+         }
+        ],
+        "returns": {
+         "name": "void",
+         "args": []
+        },
+        "returnsText": "void",
+        "async": false,
+        "throws": [],
+        "annotations": [],
+        "origin": "inherited",
+        "source": {
+         "line": 22,
+         "column": 1
+        }
+       },
+       {
+        "name": "deleteAll",
+        "parameters": [],
+        "returns": {
+         "name": "void",
+         "args": []
+        },
+        "returnsText": "void",
+        "async": false,
+        "throws": [],
+        "annotations": [],
+        "origin": "inherited",
+        "source": {
+         "line": 22,
+         "column": 1
+        }
+       },
+       {
+        "name": "findAll",
+        "parameters": [
+         {
+          "name": "sort",
+          "type": {
+           "name": "Sort",
+           "args": []
+          },
+          "typeText": "Sort",
+          "annotations": [],
+          "variadic": false
+         }
+        ],
+        "returns": {
+         "name": "List",
+         "args": [
+          {
+           "name": "Product",
+           "args": []
+          }
+         ]
+        },
+        "returnsText": "List<Product>",
+        "async": false,
+        "throws": [],
+        "annotations": [],
+        "origin": "inherited",
+        "source": {
+         "line": 22,
+         "column": 1
+        }
+       },
+       {
+        "name": "findAll",
+        "parameters": [
+         {
+          "name": "pageable",
+          "type": {
+           "name": "Pageable",
+           "args": []
+          },
+          "typeText": "Pageable",
+          "annotations": [],
+          "variadic": false
+         }
+        ],
+        "returns": {
+         "name": "Page",
+         "args": [
+          {
+           "name": "Product",
+           "args": []
+          }
+         ]
+        },
+        "returnsText": "Page<Product>",
+        "async": false,
+        "throws": [],
+        "annotations": [],
+        "origin": "inherited",
+        "source": {
+         "line": 22,
+         "column": 1
+        }
+       }
+      ],
+      "base": {
+       "name": "JpaRepository",
+       "args": [
+        {
+         "name": "Product",
+         "args": []
+        },
+        {
+         "name": "Long",
+         "args": []
+        }
+       ]
+      }
+     },
+     "analysis": {
+      "component": {
+       "name": "ProductRepository",
+       "module": "com.example.shop",
+       "role": "repository",
+       "signal": {
+        "kind": "framework",
+        "base": "JpaRepository"
+       },
+       "declaration": {
+        "name": "ProductRepository",
+        "kind": "interface",
+        "abstract": false,
+        "typeParameters": [],
+        "supertypes": [
+         {
+          "name": "JpaRepository",
+          "args": [
+           {
+            "name": "Product",
+            "args": []
+           },
+           {
+            "name": "Long",
+            "args": []
+           }
+          ]
+         }
+        ],
+        "annotations": [],
+        "fields": [],
+        "methods": [
+         {
+          "name": "findBySku",
+          "constructor": false,
+          "parameters": [
+           {
+            "name": "sku",
+            "type": {
+             "name": "String",
+             "args": []
+            },
+            "typeText": "String",
+            "annotations": [],
+            "variadic": false
+           }
+          ],
+          "returns": {
+           "name": "Optional",
+           "args": [
+            {
+             "name": "Product",
+             "args": []
+            }
+           ]
+          },
+          "returnsText": "Optional<Product>",
+          "throws": [],
+          "typeParameters": [],
+          "annotations": [],
+          "static": false,
+          "private": false,
+          "async": false,
+          "source": {
+           "line": 23,
+           "column": 5
+          }
+         },
+         {
+          "name": "findByCategoryId",
+          "constructor": false,
+          "parameters": [
+           {
+            "name": "categoryId",
+            "type": {
+             "name": "Long",
+             "args": []
+            },
+            "typeText": "Long",
+            "annotations": [],
+            "variadic": false
+           }
+          ],
+          "returns": {
+           "name": "List",
+           "args": [
+            {
+             "name": "Product",
+             "args": []
+            }
+           ]
+          },
+          "returnsText": "List<Product>",
+          "throws": [],
+          "typeParameters": [],
+          "annotations": [],
+          "static": false,
+          "private": false,
+          "async": false,
+          "source": {
+           "line": 24,
+           "column": 5
+          }
+         }
+        ],
+        "enumValues": [],
+        "source": {
+         "line": 22,
+         "column": 1
+        }
+       },
+       "operations": [
+        {
+         "name": "findBySku",
+         "parameters": [
+          {
+           "name": "sku",
+           "type": {
+            "name": "String",
+            "args": []
+           },
+           "typeText": "String",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "Optional",
+          "args": [
+           {
+            "name": "Product",
+            "args": []
+           }
+          ]
+         },
+         "returnsText": "Optional<Product>",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "declared",
+         "source": {
+          "line": 23,
+          "column": 5
+         }
+        },
+        {
+         "name": "findByCategoryId",
+         "parameters": [
+          {
+           "name": "categoryId",
+           "type": {
+            "name": "Long",
+            "args": []
+           },
+           "typeText": "Long",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "List",
+          "args": [
+           {
+            "name": "Product",
+            "args": []
+           }
+          ]
+         },
+         "returnsText": "List<Product>",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "declared",
+         "source": {
+          "line": 24,
+          "column": 5
+         }
+        },
+        {
+         "name": "flush",
+         "parameters": [],
+         "returns": {
+          "name": "void",
+          "args": []
+         },
+         "returnsText": "void",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        {
+         "name": "saveAndFlush",
+         "parameters": [
+          {
+           "name": "entity",
+           "type": {
+            "name": "Product",
+            "args": []
+           },
+           "typeText": "Product",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "Product",
+          "args": []
+         },
+         "returnsText": "Product",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        {
+         "name": "getReferenceById",
+         "parameters": [
+          {
+           "name": "id",
+           "type": {
+            "name": "Long",
+            "args": []
+           },
+           "typeText": "Long",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "Product",
+          "args": []
+         },
+         "returnsText": "Product",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        {
+         "name": "deleteAllInBatch",
+         "parameters": [
+          {
+           "name": "entities",
+           "type": {
+            "name": "Iterable",
+            "args": [
+             {
+              "name": "Product",
+              "args": []
+             }
+            ]
+           },
+           "typeText": "Iterable<Product>",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "void",
+          "args": []
+         },
+         "returnsText": "void",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        {
+         "name": "deleteAllInBatch",
+         "parameters": [],
+         "returns": {
+          "name": "void",
+          "args": []
+         },
+         "returnsText": "void",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        {
+         "name": "saveAll",
+         "parameters": [
+          {
+           "name": "entities",
+           "type": {
+            "name": "Iterable",
+            "args": [
+             {
+              "name": "Product",
+              "args": []
+             }
+            ]
+           },
+           "typeText": "Iterable<Product>",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "List",
+          "args": [
+           {
+            "name": "Product",
+            "args": []
+           }
+          ]
+         },
+         "returnsText": "List<Product>",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        {
+         "name": "findAll",
+         "parameters": [],
+         "returns": {
+          "name": "List",
+          "args": [
+           {
+            "name": "Product",
+            "args": []
+           }
+          ]
+         },
+         "returnsText": "List<Product>",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        {
+         "name": "findAllById",
+         "parameters": [
+          {
+           "name": "ids",
+           "type": {
+            "name": "Iterable",
+            "args": [
+             {
+              "name": "Long",
+              "args": []
+             }
+            ]
+           },
+           "typeText": "Iterable<Long>",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "List",
+          "args": [
+           {
+            "name": "Product",
+            "args": []
+           }
+          ]
+         },
+         "returnsText": "List<Product>",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        {
+         "name": "save",
+         "parameters": [
+          {
+           "name": "entity",
+           "type": {
+            "name": "Product",
+            "args": []
+           },
+           "typeText": "Product",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "Product",
+          "args": []
+         },
+         "returnsText": "Product",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        {
+         "name": "findById",
+         "parameters": [
+          {
+           "name": "id",
+           "type": {
+            "name": "Long",
+            "args": []
+           },
+           "typeText": "Long",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "Optional",
+          "args": [
+           {
+            "name": "Product",
+            "args": []
+           }
+          ]
+         },
+         "returnsText": "Optional<Product>",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        {
+         "name": "existsById",
+         "parameters": [
+          {
+           "name": "id",
+           "type": {
+            "name": "Long",
+            "args": []
+           },
+           "typeText": "Long",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "boolean",
+          "args": []
+         },
+         "returnsText": "boolean",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        {
+         "name": "count",
+         "parameters": [],
+         "returns": {
+          "name": "long",
+          "args": []
+         },
+         "returnsText": "long",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        {
+         "name": "deleteById",
+         "parameters": [
+          {
+           "name": "id",
+           "type": {
+            "name": "Long",
+            "args": []
+           },
+           "typeText": "Long",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "void",
+          "args": []
+         },
+         "returnsText": "void",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        {
+         "name": "delete",
+         "parameters": [
+          {
+           "name": "entity",
+           "type": {
+            "name": "Product",
+            "args": []
+           },
+           "typeText": "Product",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "void",
+          "args": []
+         },
+         "returnsText": "void",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        {
+         "name": "deleteAllById",
+         "parameters": [
+          {
+           "name": "ids",
+           "type": {
+            "name": "Iterable",
+            "args": [
+             {
+              "name": "Long",
+              "args": []
+             }
+            ]
+           },
+           "typeText": "Iterable<Long>",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "void",
+          "args": []
+         },
+         "returnsText": "void",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        {
+         "name": "deleteAll",
+         "parameters": [
+          {
+           "name": "entities",
+           "type": {
+            "name": "Iterable",
+            "args": [
+             {
+              "name": "Product",
+              "args": []
+             }
+            ]
+           },
+           "typeText": "Iterable<Product>",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "void",
+          "args": []
+         },
+         "returnsText": "void",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        {
+         "name": "deleteAll",
+         "parameters": [],
+         "returns": {
+          "name": "void",
+          "args": []
+         },
+         "returnsText": "void",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        {
+         "name": "findAll",
+         "parameters": [
+          {
+           "name": "sort",
+           "type": {
+            "name": "Sort",
+            "args": []
+           },
+           "typeText": "Sort",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "List",
+          "args": [
+           {
+            "name": "Product",
+            "args": []
+           }
+          ]
+         },
+         "returnsText": "List<Product>",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        {
+         "name": "findAll",
+         "parameters": [
+          {
+           "name": "pageable",
+           "type": {
+            "name": "Pageable",
+            "args": []
+           },
+           "typeText": "Pageable",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "Page",
+          "args": [
+           {
+            "name": "Product",
+            "args": []
+           }
+          ]
+         },
+         "returnsText": "Page<Product>",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        }
+       ],
+       "base": {
+        "name": "JpaRepository",
+        "args": [
+         {
+          "name": "Product",
+          "args": []
+         },
+         {
+          "name": "Long",
+          "args": []
+         }
+        ]
+       }
+      },
+      "resource": {
+       "name": "Product",
+       "type": {
+        "name": "Product",
+        "kind": "class",
+        "abstract": false,
+        "typeParameters": [],
+        "supertypes": [],
+        "annotations": [
+         {
+          "name": "Entity"
+         }
+        ],
+        "fields": [
+         {
+          "name": "id",
+          "type": {
+           "name": "Long",
+           "args": []
+          },
+          "typeText": "Long",
+          "annotations": [
+           {
+            "name": "Id"
+           },
+           {
+            "name": "GeneratedValue"
+           }
+          ],
+          "static": false,
+          "public": false,
+          "source": {
+           "line": 11,
+           "column": 5
+          }
+         },
+         {
+          "name": "sku",
+          "type": {
+           "name": "String",
+           "args": []
+          },
+          "typeText": "String",
+          "annotations": [],
+          "static": false,
+          "public": false,
+          "source": {
+           "line": 12,
+           "column": 5
+          }
+         },
+         {
+          "name": "name",
+          "type": {
+           "name": "String",
+           "args": []
+          },
+          "typeText": "String",
+          "annotations": [],
+          "static": false,
+          "public": false,
+          "source": {
+           "line": 13,
+           "column": 5
+          }
+         },
+         {
+          "name": "price",
+          "type": {
+           "name": "BigDecimal",
+           "args": []
+          },
+          "typeText": "BigDecimal",
+          "annotations": [],
+          "static": false,
+          "public": false,
+          "source": {
+           "line": 14,
+           "column": 5
+          }
+         },
+         {
+          "name": "categoryId",
+          "type": {
+           "name": "Long",
+           "args": []
+          },
+          "typeText": "Long",
+          "annotations": [],
+          "static": false,
+          "public": false,
+          "source": {
+           "line": 15,
+           "column": 5
+          }
+         }
+        ],
+        "methods": [],
+        "enumValues": [],
+        "source": {
+         "line": 9,
+         "column": 1
+        }
+       },
+       "confidence": "exact",
+       "reason": "framework",
+       "key": {
+        "fields": [
+         "id"
+        ],
+        "type": {
+         "name": "Long",
+         "args": []
+        },
+        "confidence": "exact",
+        "reason": "annotation"
+       }
+      },
+      "operations": [
+       {
+        "operation": {
+         "name": "findBySku",
+         "parameters": [
+          {
+           "name": "sku",
+           "type": {
+            "name": "String",
+            "args": []
+           },
+           "typeText": "String",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "Optional",
+          "args": [
+           {
+            "name": "Product",
+            "args": []
+           }
+          ]
+         },
+         "returnsText": "Optional<Product>",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "declared",
+         "source": {
+          "line": 23,
+          "column": 5
+         }
+        },
+        "kind": "find",
+        "confidence": "probable",
+        "reasons": [
+         {
+          "code": "verb",
+          "verb": "find"
+         },
+         {
+          "code": "signature"
+         },
+         {
+          "code": "field",
+          "field": "sku"
+         }
+        ],
+        "result": {
+         "shape": "optional",
+         "item": {
+          "name": "Product",
+          "args": []
+         }
+        },
+        "by": [
+         "sku"
+        ]
+       },
+       {
+        "operation": {
+         "name": "findByCategoryId",
+         "parameters": [
+          {
+           "name": "categoryId",
+           "type": {
+            "name": "Long",
+            "args": []
+           },
+           "typeText": "Long",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "List",
+          "args": [
+           {
+            "name": "Product",
+            "args": []
+           }
+          ]
+         },
+         "returnsText": "List<Product>",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "declared",
+         "source": {
+          "line": 24,
+          "column": 5
+         }
+        },
+        "kind": "listByParent",
+        "confidence": "probable",
+        "reasons": [
+         {
+          "code": "verb",
+          "verb": "find"
+         },
+         {
+          "code": "signature"
+         },
+         {
+          "code": "field",
+          "field": "categoryId"
+         }
+        ],
+        "result": {
+         "shape": "many",
+         "item": {
+          "name": "Product",
+          "args": []
+         }
+        },
+        "by": [
+         "categoryId"
+        ]
+       },
+       {
+        "operation": {
+         "name": "flush",
+         "parameters": [],
+         "returns": {
+          "name": "void",
+          "args": []
+         },
+         "returnsText": "void",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        "kind": "custom",
+        "confidence": "none",
+        "reasons": [
+         {
+          "code": "noVerb"
+         }
+        ],
+        "result": {
+         "shape": "none",
+         "item": null
+        }
+       },
+       {
+        "operation": {
+         "name": "saveAndFlush",
+         "parameters": [
+          {
+           "name": "entity",
+           "type": {
+            "name": "Product",
+            "args": []
+           },
+           "typeText": "Product",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "Product",
+          "args": []
+         },
+         "returnsText": "Product",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        "kind": "create",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "framework",
+          "base": "JpaRepository"
+         }
+        ],
+        "result": {
+         "shape": "one",
+         "item": {
+          "name": "Product",
+          "args": []
+         }
+        }
+       },
+       {
+        "operation": {
+         "name": "getReferenceById",
+         "parameters": [
+          {
+           "name": "id",
+           "type": {
+            "name": "Long",
+            "args": []
+           },
+           "typeText": "Long",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "Product",
+          "args": []
+         },
+         "returnsText": "Product",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        "kind": "get",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "framework",
+          "base": "JpaRepository"
+         }
+        ],
+        "result": {
+         "shape": "one",
+         "item": {
+          "name": "Product",
+          "args": []
+         }
+        }
+       },
+       {
+        "operation": {
+         "name": "deleteAllInBatch",
+         "parameters": [
+          {
+           "name": "entities",
+           "type": {
+            "name": "Iterable",
+            "args": [
+             {
+              "name": "Product",
+              "args": []
+             }
+            ]
+           },
+           "typeText": "Iterable<Product>",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "void",
+          "args": []
+         },
+         "returnsText": "void",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        "kind": "delete",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "framework",
+          "base": "JpaRepository"
+         }
+        ],
+        "result": {
+         "shape": "none",
+         "item": null
+        }
+       },
+       {
+        "operation": {
+         "name": "deleteAllInBatch",
+         "parameters": [],
+         "returns": {
+          "name": "void",
+          "args": []
+         },
+         "returnsText": "void",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        "kind": "delete",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "framework",
+          "base": "JpaRepository"
+         }
+        ],
+        "result": {
+         "shape": "none",
+         "item": null
+        }
+       },
+       {
+        "operation": {
+         "name": "saveAll",
+         "parameters": [
+          {
+           "name": "entities",
+           "type": {
+            "name": "Iterable",
+            "args": [
+             {
+              "name": "Product",
+              "args": []
+             }
+            ]
+           },
+           "typeText": "Iterable<Product>",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "List",
+          "args": [
+           {
+            "name": "Product",
+            "args": []
+           }
+          ]
+         },
+         "returnsText": "List<Product>",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        "kind": "create",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "framework",
+          "base": "JpaRepository"
+         }
+        ],
+        "result": {
+         "shape": "many",
+         "item": {
+          "name": "Product",
+          "args": []
+         }
+        }
+       },
+       {
+        "operation": {
+         "name": "findAll",
+         "parameters": [],
+         "returns": {
+          "name": "List",
+          "args": [
+           {
+            "name": "Product",
+            "args": []
+           }
+          ]
+         },
+         "returnsText": "List<Product>",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        "kind": "list",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "framework",
+          "base": "JpaRepository"
+         }
+        ],
+        "result": {
+         "shape": "many",
+         "item": {
+          "name": "Product",
+          "args": []
+         }
+        }
+       },
+       {
+        "operation": {
+         "name": "findAllById",
+         "parameters": [
+          {
+           "name": "ids",
+           "type": {
+            "name": "Iterable",
+            "args": [
+             {
+              "name": "Long",
+              "args": []
+             }
+            ]
+           },
+           "typeText": "Iterable<Long>",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "List",
+          "args": [
+           {
+            "name": "Product",
+            "args": []
+           }
+          ]
+         },
+         "returnsText": "List<Product>",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        "kind": "list",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "framework",
+          "base": "JpaRepository"
+         }
+        ],
+        "result": {
+         "shape": "many",
+         "item": {
+          "name": "Product",
+          "args": []
+         }
+        },
+        "by": [
+         "id"
+        ]
+       },
+       {
+        "operation": {
+         "name": "save",
+         "parameters": [
+          {
+           "name": "entity",
+           "type": {
+            "name": "Product",
+            "args": []
+           },
+           "typeText": "Product",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "Product",
+          "args": []
+         },
+         "returnsText": "Product",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        "kind": "create",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "framework",
+          "base": "JpaRepository"
+         }
+        ],
+        "result": {
+         "shape": "one",
+         "item": {
+          "name": "Product",
+          "args": []
+         }
+        }
+       },
+       {
+        "operation": {
+         "name": "findById",
+         "parameters": [
+          {
+           "name": "id",
+           "type": {
+            "name": "Long",
+            "args": []
+           },
+           "typeText": "Long",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "Optional",
+          "args": [
+           {
+            "name": "Product",
+            "args": []
+           }
+          ]
+         },
+         "returnsText": "Optional<Product>",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        "kind": "get",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "framework",
+          "base": "JpaRepository"
+         }
+        ],
+        "result": {
+         "shape": "optional",
+         "item": {
+          "name": "Product",
+          "args": []
+         }
+        }
+       },
+       {
+        "operation": {
+         "name": "existsById",
+         "parameters": [
+          {
+           "name": "id",
+           "type": {
+            "name": "Long",
+            "args": []
+           },
+           "typeText": "Long",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "boolean",
+          "args": []
+         },
+         "returnsText": "boolean",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        "kind": "custom",
+        "confidence": "none",
+        "reasons": [
+         {
+          "code": "noVerb"
+         }
+        ],
+        "result": {
+         "shape": "one",
+         "item": {
+          "name": "boolean",
+          "args": []
+         }
+        }
+       },
+       {
+        "operation": {
+         "name": "count",
+         "parameters": [],
+         "returns": {
+          "name": "long",
+          "args": []
+         },
+         "returnsText": "long",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        "kind": "custom",
+        "confidence": "none",
+        "reasons": [
+         {
+          "code": "noVerb"
+         }
+        ],
+        "result": {
+         "shape": "one",
+         "item": {
+          "name": "long",
+          "args": []
+         }
+        }
+       },
+       {
+        "operation": {
+         "name": "deleteById",
+         "parameters": [
+          {
+           "name": "id",
+           "type": {
+            "name": "Long",
+            "args": []
+           },
+           "typeText": "Long",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "void",
+          "args": []
+         },
+         "returnsText": "void",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        "kind": "delete",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "framework",
+          "base": "JpaRepository"
+         }
+        ],
+        "result": {
+         "shape": "none",
+         "item": null
+        },
+        "by": [
+         "id"
+        ]
+       },
+       {
+        "operation": {
+         "name": "delete",
+         "parameters": [
+          {
+           "name": "entity",
+           "type": {
+            "name": "Product",
+            "args": []
+           },
+           "typeText": "Product",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "void",
+          "args": []
+         },
+         "returnsText": "void",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        "kind": "delete",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "framework",
+          "base": "JpaRepository"
+         }
+        ],
+        "result": {
+         "shape": "none",
+         "item": null
+        }
+       },
+       {
+        "operation": {
+         "name": "deleteAllById",
+         "parameters": [
+          {
+           "name": "ids",
+           "type": {
+            "name": "Iterable",
+            "args": [
+             {
+              "name": "Long",
+              "args": []
+             }
+            ]
+           },
+           "typeText": "Iterable<Long>",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "void",
+          "args": []
+         },
+         "returnsText": "void",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        "kind": "delete",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "framework",
+          "base": "JpaRepository"
+         }
+        ],
+        "result": {
+         "shape": "none",
+         "item": null
+        },
+        "by": [
+         "id"
+        ]
+       },
+       {
+        "operation": {
+         "name": "deleteAll",
+         "parameters": [
+          {
+           "name": "entities",
+           "type": {
+            "name": "Iterable",
+            "args": [
+             {
+              "name": "Product",
+              "args": []
+             }
+            ]
+           },
+           "typeText": "Iterable<Product>",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "void",
+          "args": []
+         },
+         "returnsText": "void",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        "kind": "delete",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "framework",
+          "base": "JpaRepository"
+         }
+        ],
+        "result": {
+         "shape": "none",
+         "item": null
+        }
+       },
+       {
+        "operation": {
+         "name": "deleteAll",
+         "parameters": [],
+         "returns": {
+          "name": "void",
+          "args": []
+         },
+         "returnsText": "void",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        "kind": "delete",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "framework",
+          "base": "JpaRepository"
+         }
+        ],
+        "result": {
+         "shape": "none",
+         "item": null
+        }
+       },
+       {
+        "operation": {
+         "name": "findAll",
+         "parameters": [
+          {
+           "name": "sort",
+           "type": {
+            "name": "Sort",
+            "args": []
+           },
+           "typeText": "Sort",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "List",
+          "args": [
+           {
+            "name": "Product",
+            "args": []
+           }
+          ]
+         },
+         "returnsText": "List<Product>",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        "kind": "list",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "framework",
+          "base": "JpaRepository"
+         }
+        ],
+        "result": {
+         "shape": "many",
+         "item": {
+          "name": "Product",
+          "args": []
+         }
+        }
+       },
+       {
+        "operation": {
+         "name": "findAll",
+         "parameters": [
+          {
+           "name": "pageable",
+           "type": {
+            "name": "Pageable",
+            "args": []
+           },
+           "typeText": "Pageable",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "Page",
+          "args": [
+           {
+            "name": "Product",
+            "args": []
+           }
+          ]
+         },
+         "returnsText": "Page<Product>",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        "kind": "list",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "framework",
+          "base": "JpaRepository"
+         }
+        ],
+        "result": {
+         "shape": "page",
+         "item": {
+          "name": "Product",
+          "args": []
+         }
+        }
+       }
+      ]
+     },
+     "resourceState": "exact",
+     "operations": [
+      {
+       "id": "findBySku(String)",
+       "analysis": {
+        "operation": {
+         "name": "findBySku",
+         "parameters": [
+          {
+           "name": "sku",
+           "type": {
+            "name": "String",
+            "args": []
+           },
+           "typeText": "String",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "Optional",
+          "args": [
+           {
+            "name": "Product",
+            "args": []
+           }
+          ]
+         },
+         "returnsText": "Optional<Product>",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "declared",
+         "source": {
+          "line": 23,
+          "column": 5
+         }
+        },
+        "kind": "find",
+        "confidence": "probable",
+        "reasons": [
+         {
+          "code": "verb",
+          "verb": "find"
+         },
+         {
+          "code": "signature"
+         },
+         {
+          "code": "field",
+          "field": "sku"
+         }
+        ],
+        "result": {
+         "shape": "optional",
+         "item": {
+          "name": "Product",
+          "args": []
+         }
+        },
+        "by": [
+         "sku"
+        ]
+       },
+       "kind": "find",
+       "state": "probable",
+       "included": true,
+       "edited": false
+      },
+      {
+       "id": "findByCategoryId(Long)",
+       "analysis": {
+        "operation": {
+         "name": "findByCategoryId",
+         "parameters": [
+          {
+           "name": "categoryId",
+           "type": {
+            "name": "Long",
+            "args": []
+           },
+           "typeText": "Long",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "List",
+          "args": [
+           {
+            "name": "Product",
+            "args": []
+           }
+          ]
+         },
+         "returnsText": "List<Product>",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "declared",
+         "source": {
+          "line": 24,
+          "column": 5
+         }
+        },
+        "kind": "listByParent",
+        "confidence": "probable",
+        "reasons": [
+         {
+          "code": "verb",
+          "verb": "find"
+         },
+         {
+          "code": "signature"
+         },
+         {
+          "code": "field",
+          "field": "categoryId"
+         }
+        ],
+        "result": {
+         "shape": "many",
+         "item": {
+          "name": "Product",
+          "args": []
+         }
+        },
+        "by": [
+         "categoryId"
+        ]
+       },
+       "kind": "listByParent",
+       "state": "probable",
+       "included": true,
+       "edited": false
+      },
+      {
+       "id": "flush()",
+       "analysis": {
+        "operation": {
+         "name": "flush",
+         "parameters": [],
+         "returns": {
+          "name": "void",
+          "args": []
+         },
+         "returnsText": "void",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        "kind": "custom",
+        "confidence": "none",
+        "reasons": [
+         {
+          "code": "noVerb"
+         }
+        ],
+        "result": {
+         "shape": "none",
+         "item": null
+        }
+       },
+       "kind": "custom",
+       "state": "none",
+       "included": false,
+       "edited": false
+      },
+      {
+       "id": "saveAndFlush(Product)",
+       "analysis": {
+        "operation": {
+         "name": "saveAndFlush",
+         "parameters": [
+          {
+           "name": "entity",
+           "type": {
+            "name": "Product",
+            "args": []
+           },
+           "typeText": "Product",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "Product",
+          "args": []
+         },
+         "returnsText": "Product",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        "kind": "create",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "framework",
+          "base": "JpaRepository"
+         }
+        ],
+        "result": {
+         "shape": "one",
+         "item": {
+          "name": "Product",
+          "args": []
+         }
+        }
+       },
+       "kind": "create",
+       "state": "exact",
+       "included": false,
+       "edited": false
+      },
+      {
+       "id": "getReferenceById(Long)",
+       "analysis": {
+        "operation": {
+         "name": "getReferenceById",
+         "parameters": [
+          {
+           "name": "id",
+           "type": {
+            "name": "Long",
+            "args": []
+           },
+           "typeText": "Long",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "Product",
+          "args": []
+         },
+         "returnsText": "Product",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        "kind": "get",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "framework",
+          "base": "JpaRepository"
+         }
+        ],
+        "result": {
+         "shape": "one",
+         "item": {
+          "name": "Product",
+          "args": []
+         }
+        }
+       },
+       "kind": "get",
+       "state": "exact",
+       "included": false,
+       "edited": false
+      },
+      {
+       "id": "deleteAllInBatch(Iterable<Product>)",
+       "analysis": {
+        "operation": {
+         "name": "deleteAllInBatch",
+         "parameters": [
+          {
+           "name": "entities",
+           "type": {
+            "name": "Iterable",
+            "args": [
+             {
+              "name": "Product",
+              "args": []
+             }
+            ]
+           },
+           "typeText": "Iterable<Product>",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "void",
+          "args": []
+         },
+         "returnsText": "void",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        "kind": "delete",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "framework",
+          "base": "JpaRepository"
+         }
+        ],
+        "result": {
+         "shape": "none",
+         "item": null
+        }
+       },
+       "kind": "delete",
+       "state": "exact",
+       "included": false,
+       "edited": false
+      },
+      {
+       "id": "deleteAllInBatch()",
+       "analysis": {
+        "operation": {
+         "name": "deleteAllInBatch",
+         "parameters": [],
+         "returns": {
+          "name": "void",
+          "args": []
+         },
+         "returnsText": "void",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        "kind": "delete",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "framework",
+          "base": "JpaRepository"
+         }
+        ],
+        "result": {
+         "shape": "none",
+         "item": null
+        }
+       },
+       "kind": "delete",
+       "state": "exact",
+       "included": false,
+       "edited": false
+      },
+      {
+       "id": "saveAll(Iterable<Product>)",
+       "analysis": {
+        "operation": {
+         "name": "saveAll",
+         "parameters": [
+          {
+           "name": "entities",
+           "type": {
+            "name": "Iterable",
+            "args": [
+             {
+              "name": "Product",
+              "args": []
+             }
+            ]
+           },
+           "typeText": "Iterable<Product>",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "List",
+          "args": [
+           {
+            "name": "Product",
+            "args": []
+           }
+          ]
+         },
+         "returnsText": "List<Product>",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        "kind": "create",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "framework",
+          "base": "JpaRepository"
+         }
+        ],
+        "result": {
+         "shape": "many",
+         "item": {
+          "name": "Product",
+          "args": []
+         }
+        }
+       },
+       "kind": "create",
+       "state": "exact",
+       "included": false,
+       "edited": false
+      },
+      {
+       "id": "findAll()",
+       "analysis": {
+        "operation": {
+         "name": "findAll",
+         "parameters": [],
+         "returns": {
+          "name": "List",
+          "args": [
+           {
+            "name": "Product",
+            "args": []
+           }
+          ]
+         },
+         "returnsText": "List<Product>",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        "kind": "list",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "framework",
+          "base": "JpaRepository"
+         }
+        ],
+        "result": {
+         "shape": "many",
+         "item": {
+          "name": "Product",
+          "args": []
+         }
+        }
+       },
+       "kind": "list",
+       "state": "exact",
+       "included": true,
+       "edited": false
+      },
+      {
+       "id": "findAllById(Iterable<Long>)",
+       "analysis": {
+        "operation": {
+         "name": "findAllById",
+         "parameters": [
+          {
+           "name": "ids",
+           "type": {
+            "name": "Iterable",
+            "args": [
+             {
+              "name": "Long",
+              "args": []
+             }
+            ]
+           },
+           "typeText": "Iterable<Long>",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "List",
+          "args": [
+           {
+            "name": "Product",
+            "args": []
+           }
+          ]
+         },
+         "returnsText": "List<Product>",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        "kind": "list",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "framework",
+          "base": "JpaRepository"
+         }
+        ],
+        "result": {
+         "shape": "many",
+         "item": {
+          "name": "Product",
+          "args": []
+         }
+        },
+        "by": [
+         "id"
+        ]
+       },
+       "kind": "list",
+       "state": "exact",
+       "included": false,
+       "edited": false
+      },
+      {
+       "id": "save(Product)",
+       "analysis": {
+        "operation": {
+         "name": "save",
+         "parameters": [
+          {
+           "name": "entity",
+           "type": {
+            "name": "Product",
+            "args": []
+           },
+           "typeText": "Product",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "Product",
+          "args": []
+         },
+         "returnsText": "Product",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        "kind": "create",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "framework",
+          "base": "JpaRepository"
+         }
+        ],
+        "result": {
+         "shape": "one",
+         "item": {
+          "name": "Product",
+          "args": []
+         }
+        }
+       },
+       "kind": "create",
+       "state": "exact",
+       "included": true,
+       "edited": false
+      },
+      {
+       "id": "findById(Long)",
+       "analysis": {
+        "operation": {
+         "name": "findById",
+         "parameters": [
+          {
+           "name": "id",
+           "type": {
+            "name": "Long",
+            "args": []
+           },
+           "typeText": "Long",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "Optional",
+          "args": [
+           {
+            "name": "Product",
+            "args": []
+           }
+          ]
+         },
+         "returnsText": "Optional<Product>",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        "kind": "get",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "framework",
+          "base": "JpaRepository"
+         }
+        ],
+        "result": {
+         "shape": "optional",
+         "item": {
+          "name": "Product",
+          "args": []
+         }
+        }
+       },
+       "kind": "get",
+       "state": "exact",
+       "included": true,
+       "edited": false
+      },
+      {
+       "id": "existsById(Long)",
+       "analysis": {
+        "operation": {
+         "name": "existsById",
+         "parameters": [
+          {
+           "name": "id",
+           "type": {
+            "name": "Long",
+            "args": []
+           },
+           "typeText": "Long",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "boolean",
+          "args": []
+         },
+         "returnsText": "boolean",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        "kind": "custom",
+        "confidence": "none",
+        "reasons": [
+         {
+          "code": "noVerb"
+         }
+        ],
+        "result": {
+         "shape": "one",
+         "item": {
+          "name": "boolean",
+          "args": []
+         }
+        }
+       },
+       "kind": "custom",
+       "state": "none",
+       "included": false,
+       "edited": false
+      },
+      {
+       "id": "count()",
+       "analysis": {
+        "operation": {
+         "name": "count",
+         "parameters": [],
+         "returns": {
+          "name": "long",
+          "args": []
+         },
+         "returnsText": "long",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        "kind": "custom",
+        "confidence": "none",
+        "reasons": [
+         {
+          "code": "noVerb"
+         }
+        ],
+        "result": {
+         "shape": "one",
+         "item": {
+          "name": "long",
+          "args": []
+         }
+        }
+       },
+       "kind": "custom",
+       "state": "none",
+       "included": false,
+       "edited": false
+      },
+      {
+       "id": "deleteById(Long)",
+       "analysis": {
+        "operation": {
+         "name": "deleteById",
+         "parameters": [
+          {
+           "name": "id",
+           "type": {
+            "name": "Long",
+            "args": []
+           },
+           "typeText": "Long",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "void",
+          "args": []
+         },
+         "returnsText": "void",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        "kind": "delete",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "framework",
+          "base": "JpaRepository"
+         }
+        ],
+        "result": {
+         "shape": "none",
+         "item": null
+        },
+        "by": [
+         "id"
+        ]
+       },
+       "kind": "delete",
+       "state": "exact",
+       "included": true,
+       "edited": false
+      },
+      {
+       "id": "delete(Product)",
+       "analysis": {
+        "operation": {
+         "name": "delete",
+         "parameters": [
+          {
+           "name": "entity",
+           "type": {
+            "name": "Product",
+            "args": []
+           },
+           "typeText": "Product",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "void",
+          "args": []
+         },
+         "returnsText": "void",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        "kind": "delete",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "framework",
+          "base": "JpaRepository"
+         }
+        ],
+        "result": {
+         "shape": "none",
+         "item": null
+        }
+       },
+       "kind": "delete",
+       "state": "exact",
+       "included": false,
+       "edited": false
+      },
+      {
+       "id": "deleteAllById(Iterable<Long>)",
+       "analysis": {
+        "operation": {
+         "name": "deleteAllById",
+         "parameters": [
+          {
+           "name": "ids",
+           "type": {
+            "name": "Iterable",
+            "args": [
+             {
+              "name": "Long",
+              "args": []
+             }
+            ]
+           },
+           "typeText": "Iterable<Long>",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "void",
+          "args": []
+         },
+         "returnsText": "void",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        "kind": "delete",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "framework",
+          "base": "JpaRepository"
+         }
+        ],
+        "result": {
+         "shape": "none",
+         "item": null
+        },
+        "by": [
+         "id"
+        ]
+       },
+       "kind": "delete",
+       "state": "exact",
+       "included": false,
+       "edited": false
+      },
+      {
+       "id": "deleteAll(Iterable<Product>)",
+       "analysis": {
+        "operation": {
+         "name": "deleteAll",
+         "parameters": [
+          {
+           "name": "entities",
+           "type": {
+            "name": "Iterable",
+            "args": [
+             {
+              "name": "Product",
+              "args": []
+             }
+            ]
+           },
+           "typeText": "Iterable<Product>",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "void",
+          "args": []
+         },
+         "returnsText": "void",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        "kind": "delete",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "framework",
+          "base": "JpaRepository"
+         }
+        ],
+        "result": {
+         "shape": "none",
+         "item": null
+        }
+       },
+       "kind": "delete",
+       "state": "exact",
+       "included": false,
+       "edited": false
+      },
+      {
+       "id": "deleteAll()",
+       "analysis": {
+        "operation": {
+         "name": "deleteAll",
+         "parameters": [],
+         "returns": {
+          "name": "void",
+          "args": []
+         },
+         "returnsText": "void",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        "kind": "delete",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "framework",
+          "base": "JpaRepository"
+         }
+        ],
+        "result": {
+         "shape": "none",
+         "item": null
+        }
+       },
+       "kind": "delete",
+       "state": "exact",
+       "included": false,
+       "edited": false
+      },
+      {
+       "id": "findAll(Sort)",
+       "analysis": {
+        "operation": {
+         "name": "findAll",
+         "parameters": [
+          {
+           "name": "sort",
+           "type": {
+            "name": "Sort",
+            "args": []
+           },
+           "typeText": "Sort",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "List",
+          "args": [
+           {
+            "name": "Product",
+            "args": []
+           }
+          ]
+         },
+         "returnsText": "List<Product>",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        "kind": "list",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "framework",
+          "base": "JpaRepository"
+         }
+        ],
+        "result": {
+         "shape": "many",
+         "item": {
+          "name": "Product",
+          "args": []
+         }
+        }
+       },
+       "kind": "list",
+       "state": "exact",
+       "included": false,
+       "edited": false
+      },
+      {
+       "id": "findAll(Pageable)",
+       "analysis": {
+        "operation": {
+         "name": "findAll",
+         "parameters": [
+          {
+           "name": "pageable",
+           "type": {
+            "name": "Pageable",
+            "args": []
+           },
+           "typeText": "Pageable",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "Page",
+          "args": [
+           {
+            "name": "Product",
+            "args": []
+           }
+          ]
+         },
+         "returnsText": "Page<Product>",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "inherited",
+         "source": {
+          "line": 22,
+          "column": 1
+         }
+        },
+        "kind": "list",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "framework",
+          "base": "JpaRepository"
+         }
+        ],
+        "result": {
+         "shape": "page",
+         "item": {
+          "name": "Product",
+          "args": []
+         }
+        }
+       },
+       "kind": "list",
+       "state": "exact",
+       "included": false,
+       "edited": false
+      }
+     ]
+    },
+    {
+     "component": {
+      "name": "ProductService",
+      "module": "com.example.shop",
+      "role": "service",
+      "signal": {
+       "kind": "annotation",
+       "annotation": "Service"
+      },
+      "declaration": {
+       "name": "ProductService",
+       "kind": "class",
+       "abstract": false,
+       "typeParameters": [],
+       "supertypes": [],
+       "annotations": [
+        {
+         "name": "Service"
+        }
+       ],
+       "fields": [
+        {
+         "name": "products",
+         "type": {
+          "name": "ProductRepository",
+          "args": []
+         },
+         "typeText": "ProductRepository",
+         "annotations": [],
+         "static": false,
+         "public": false,
+         "source": {
+          "line": 29,
+          "column": 5
+         }
+        }
+       ],
+       "methods": [
+        {
+         "name": "ProductService",
+         "constructor": true,
+         "parameters": [
+          {
+           "name": "products",
+           "type": {
+            "name": "ProductRepository",
+            "args": []
+           },
+           "typeText": "ProductRepository",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": null,
+         "returnsText": "",
+         "throws": [],
+         "typeParameters": [],
+         "annotations": [],
+         "static": false,
+         "private": false,
+         "async": false,
+         "source": {
+          "line": 31,
+          "column": 5
+         }
+        },
+        {
+         "name": "createProduct",
+         "constructor": false,
+         "parameters": [
+          {
+           "name": "input",
+           "type": {
+            "name": "ProductCreate",
+            "args": []
+           },
+           "typeText": "ProductCreate",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "ProductRead",
+          "args": []
+         },
+         "returnsText": "ProductRead",
+         "throws": [],
+         "typeParameters": [],
+         "annotations": [],
+         "static": false,
+         "private": false,
+         "async": false,
+         "source": {
+          "line": 35,
+          "column": 5
+         }
+        },
+        {
+         "name": "getProduct",
+         "constructor": false,
+         "parameters": [
+          {
+           "name": "id",
+           "type": {
+            "name": "Long",
+            "args": []
+           },
+           "typeText": "Long",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "ProductRead",
+          "args": []
+         },
+         "returnsText": "ProductRead",
+         "throws": [
+          {
+           "name": "ProductNotFoundException",
+           "args": []
+          }
+         ],
+         "typeParameters": [],
+         "annotations": [],
+         "static": false,
+         "private": false,
+         "async": false,
+         "source": {
+          "line": 37,
+          "column": 5
+         }
+        },
+        {
+         "name": "listProductsByCategoryId",
+         "constructor": false,
+         "parameters": [
+          {
+           "name": "categoryId",
+           "type": {
+            "name": "Long",
+            "args": []
+           },
+           "typeText": "Long",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "List",
+          "args": [
+           {
+            "name": "ProductRead",
+            "args": []
+           }
+          ]
+         },
+         "returnsText": "List<ProductRead>",
+         "throws": [],
+         "typeParameters": [],
+         "annotations": [],
+         "static": false,
+         "private": false,
+         "async": false,
+         "source": {
+          "line": 39,
+          "column": 5
+         }
+        },
+        {
+         "name": "updatePrice",
+         "constructor": false,
+         "parameters": [
+          {
+           "name": "id",
+           "type": {
+            "name": "Long",
+            "args": []
+           },
+           "typeText": "Long",
+           "annotations": [],
+           "variadic": false
+          },
+          {
+           "name": "price",
+           "type": {
+            "name": "BigDecimal",
+            "args": []
+           },
+           "typeText": "BigDecimal",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "ProductRead",
+          "args": []
+         },
+         "returnsText": "ProductRead",
+         "throws": [],
+         "typeParameters": [],
+         "annotations": [],
+         "static": false,
+         "private": false,
+         "async": false,
+         "source": {
+          "line": 41,
+          "column": 5
+         }
+        },
+        {
+         "name": "deleteProduct",
+         "constructor": false,
+         "parameters": [
+          {
+           "name": "id",
+           "type": {
+            "name": "Long",
+            "args": []
+           },
+           "typeText": "Long",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "void",
+          "args": []
+         },
+         "returnsText": "void",
+         "throws": [],
+         "typeParameters": [],
+         "annotations": [],
+         "static": false,
+         "private": false,
+         "async": false,
+         "source": {
+          "line": 43,
+          "column": 5
+         }
+        },
+        {
+         "name": "archiveProduct",
+         "constructor": false,
+         "parameters": [
+          {
+           "name": "id",
+           "type": {
+            "name": "Long",
+            "args": []
+           },
+           "typeText": "Long",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "void",
+          "args": []
+         },
+         "returnsText": "void",
+         "throws": [],
+         "typeParameters": [],
+         "annotations": [],
+         "static": false,
+         "private": false,
+         "async": false,
+         "source": {
+          "line": 46,
+          "column": 5
+         }
+        }
+       ],
+       "enumValues": [],
+       "source": {
+        "line": 27,
+        "column": 1
+       }
+      },
+      "operations": [
+       {
+        "name": "createProduct",
+        "parameters": [
+         {
+          "name": "input",
+          "type": {
+           "name": "ProductCreate",
+           "args": []
+          },
+          "typeText": "ProductCreate",
+          "annotations": [],
+          "variadic": false
+         }
+        ],
+        "returns": {
+         "name": "ProductRead",
+         "args": []
+        },
+        "returnsText": "ProductRead",
+        "async": false,
+        "throws": [],
+        "annotations": [],
+        "origin": "declared",
+        "source": {
+         "line": 35,
+         "column": 5
+        }
+       },
+       {
+        "name": "getProduct",
+        "parameters": [
+         {
+          "name": "id",
+          "type": {
+           "name": "Long",
+           "args": []
+          },
+          "typeText": "Long",
+          "annotations": [],
+          "variadic": false
+         }
+        ],
+        "returns": {
+         "name": "ProductRead",
+         "args": []
+        },
+        "returnsText": "ProductRead",
+        "async": false,
+        "throws": [
+         {
+          "name": "ProductNotFoundException",
+          "args": []
+         }
+        ],
+        "annotations": [],
+        "origin": "declared",
+        "source": {
+         "line": 37,
+         "column": 5
+        }
+       },
+       {
+        "name": "listProductsByCategoryId",
+        "parameters": [
+         {
+          "name": "categoryId",
+          "type": {
+           "name": "Long",
+           "args": []
+          },
+          "typeText": "Long",
+          "annotations": [],
+          "variadic": false
+         }
+        ],
+        "returns": {
+         "name": "List",
+         "args": [
+          {
+           "name": "ProductRead",
+           "args": []
+          }
+         ]
+        },
+        "returnsText": "List<ProductRead>",
+        "async": false,
+        "throws": [],
+        "annotations": [],
+        "origin": "declared",
+        "source": {
+         "line": 39,
+         "column": 5
+        }
+       },
+       {
+        "name": "updatePrice",
+        "parameters": [
+         {
+          "name": "id",
+          "type": {
+           "name": "Long",
+           "args": []
+          },
+          "typeText": "Long",
+          "annotations": [],
+          "variadic": false
+         },
+         {
+          "name": "price",
+          "type": {
+           "name": "BigDecimal",
+           "args": []
+          },
+          "typeText": "BigDecimal",
+          "annotations": [],
+          "variadic": false
+         }
+        ],
+        "returns": {
+         "name": "ProductRead",
+         "args": []
+        },
+        "returnsText": "ProductRead",
+        "async": false,
+        "throws": [],
+        "annotations": [],
+        "origin": "declared",
+        "source": {
+         "line": 41,
+         "column": 5
+        }
+       },
+       {
+        "name": "deleteProduct",
+        "parameters": [
+         {
+          "name": "id",
+          "type": {
+           "name": "Long",
+           "args": []
+          },
+          "typeText": "Long",
+          "annotations": [],
+          "variadic": false
+         }
+        ],
+        "returns": {
+         "name": "void",
+         "args": []
+        },
+        "returnsText": "void",
+        "async": false,
+        "throws": [],
+        "annotations": [],
+        "origin": "declared",
+        "source": {
+         "line": 43,
+         "column": 5
+        }
+       },
+       {
+        "name": "archiveProduct",
+        "parameters": [
+         {
+          "name": "id",
+          "type": {
+           "name": "Long",
+           "args": []
+          },
+          "typeText": "Long",
+          "annotations": [],
+          "variadic": false
+         }
+        ],
+        "returns": {
+         "name": "void",
+         "args": []
+        },
+        "returnsText": "void",
+        "async": false,
+        "throws": [],
+        "annotations": [],
+        "origin": "declared",
+        "source": {
+         "line": 46,
+         "column": 5
+        }
+       }
+      ]
+     },
+     "analysis": {
+      "component": {
+       "name": "ProductService",
+       "module": "com.example.shop",
+       "role": "service",
+       "signal": {
+        "kind": "annotation",
+        "annotation": "Service"
+       },
+       "declaration": {
+        "name": "ProductService",
+        "kind": "class",
+        "abstract": false,
+        "typeParameters": [],
+        "supertypes": [],
+        "annotations": [
+         {
+          "name": "Service"
+         }
+        ],
+        "fields": [
+         {
+          "name": "products",
+          "type": {
+           "name": "ProductRepository",
+           "args": []
+          },
+          "typeText": "ProductRepository",
+          "annotations": [],
+          "static": false,
+          "public": false,
+          "source": {
+           "line": 29,
+           "column": 5
+          }
+         }
+        ],
+        "methods": [
+         {
+          "name": "ProductService",
+          "constructor": true,
+          "parameters": [
+           {
+            "name": "products",
+            "type": {
+             "name": "ProductRepository",
+             "args": []
+            },
+            "typeText": "ProductRepository",
+            "annotations": [],
+            "variadic": false
+           }
+          ],
+          "returns": null,
+          "returnsText": "",
+          "throws": [],
+          "typeParameters": [],
+          "annotations": [],
+          "static": false,
+          "private": false,
+          "async": false,
+          "source": {
+           "line": 31,
+           "column": 5
+          }
+         },
+         {
+          "name": "createProduct",
+          "constructor": false,
+          "parameters": [
+           {
+            "name": "input",
+            "type": {
+             "name": "ProductCreate",
+             "args": []
+            },
+            "typeText": "ProductCreate",
+            "annotations": [],
+            "variadic": false
+           }
+          ],
+          "returns": {
+           "name": "ProductRead",
+           "args": []
+          },
+          "returnsText": "ProductRead",
+          "throws": [],
+          "typeParameters": [],
+          "annotations": [],
+          "static": false,
+          "private": false,
+          "async": false,
+          "source": {
+           "line": 35,
+           "column": 5
+          }
+         },
+         {
+          "name": "getProduct",
+          "constructor": false,
+          "parameters": [
+           {
+            "name": "id",
+            "type": {
+             "name": "Long",
+             "args": []
+            },
+            "typeText": "Long",
+            "annotations": [],
+            "variadic": false
+           }
+          ],
+          "returns": {
+           "name": "ProductRead",
+           "args": []
+          },
+          "returnsText": "ProductRead",
+          "throws": [
+           {
+            "name": "ProductNotFoundException",
+            "args": []
+           }
+          ],
+          "typeParameters": [],
+          "annotations": [],
+          "static": false,
+          "private": false,
+          "async": false,
+          "source": {
+           "line": 37,
+           "column": 5
+          }
+         },
+         {
+          "name": "listProductsByCategoryId",
+          "constructor": false,
+          "parameters": [
+           {
+            "name": "categoryId",
+            "type": {
+             "name": "Long",
+             "args": []
+            },
+            "typeText": "Long",
+            "annotations": [],
+            "variadic": false
+           }
+          ],
+          "returns": {
+           "name": "List",
+           "args": [
+            {
+             "name": "ProductRead",
+             "args": []
+            }
+           ]
+          },
+          "returnsText": "List<ProductRead>",
+          "throws": [],
+          "typeParameters": [],
+          "annotations": [],
+          "static": false,
+          "private": false,
+          "async": false,
+          "source": {
+           "line": 39,
+           "column": 5
+          }
+         },
+         {
+          "name": "updatePrice",
+          "constructor": false,
+          "parameters": [
+           {
+            "name": "id",
+            "type": {
+             "name": "Long",
+             "args": []
+            },
+            "typeText": "Long",
+            "annotations": [],
+            "variadic": false
+           },
+           {
+            "name": "price",
+            "type": {
+             "name": "BigDecimal",
+             "args": []
+            },
+            "typeText": "BigDecimal",
+            "annotations": [],
+            "variadic": false
+           }
+          ],
+          "returns": {
+           "name": "ProductRead",
+           "args": []
+          },
+          "returnsText": "ProductRead",
+          "throws": [],
+          "typeParameters": [],
+          "annotations": [],
+          "static": false,
+          "private": false,
+          "async": false,
+          "source": {
+           "line": 41,
+           "column": 5
+          }
+         },
+         {
+          "name": "deleteProduct",
+          "constructor": false,
+          "parameters": [
+           {
+            "name": "id",
+            "type": {
+             "name": "Long",
+             "args": []
+            },
+            "typeText": "Long",
+            "annotations": [],
+            "variadic": false
+           }
+          ],
+          "returns": {
+           "name": "void",
+           "args": []
+          },
+          "returnsText": "void",
+          "throws": [],
+          "typeParameters": [],
+          "annotations": [],
+          "static": false,
+          "private": false,
+          "async": false,
+          "source": {
+           "line": 43,
+           "column": 5
+          }
+         },
+         {
+          "name": "archiveProduct",
+          "constructor": false,
+          "parameters": [
+           {
+            "name": "id",
+            "type": {
+             "name": "Long",
+             "args": []
+            },
+            "typeText": "Long",
+            "annotations": [],
+            "variadic": false
+           }
+          ],
+          "returns": {
+           "name": "void",
+           "args": []
+          },
+          "returnsText": "void",
+          "throws": [],
+          "typeParameters": [],
+          "annotations": [],
+          "static": false,
+          "private": false,
+          "async": false,
+          "source": {
+           "line": 46,
+           "column": 5
+          }
+         }
+        ],
+        "enumValues": [],
+        "source": {
+         "line": 27,
+         "column": 1
+        }
+       },
+       "operations": [
+        {
+         "name": "createProduct",
+         "parameters": [
+          {
+           "name": "input",
+           "type": {
+            "name": "ProductCreate",
+            "args": []
+           },
+           "typeText": "ProductCreate",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "ProductRead",
+          "args": []
+         },
+         "returnsText": "ProductRead",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "declared",
+         "source": {
+          "line": 35,
+          "column": 5
+         }
+        },
+        {
+         "name": "getProduct",
+         "parameters": [
+          {
+           "name": "id",
+           "type": {
+            "name": "Long",
+            "args": []
+           },
+           "typeText": "Long",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "ProductRead",
+          "args": []
+         },
+         "returnsText": "ProductRead",
+         "async": false,
+         "throws": [
+          {
+           "name": "ProductNotFoundException",
+           "args": []
+          }
+         ],
+         "annotations": [],
+         "origin": "declared",
+         "source": {
+          "line": 37,
+          "column": 5
+         }
+        },
+        {
+         "name": "listProductsByCategoryId",
+         "parameters": [
+          {
+           "name": "categoryId",
+           "type": {
+            "name": "Long",
+            "args": []
+           },
+           "typeText": "Long",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "List",
+          "args": [
+           {
+            "name": "ProductRead",
+            "args": []
+           }
+          ]
+         },
+         "returnsText": "List<ProductRead>",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "declared",
+         "source": {
+          "line": 39,
+          "column": 5
+         }
+        },
+        {
+         "name": "updatePrice",
+         "parameters": [
+          {
+           "name": "id",
+           "type": {
+            "name": "Long",
+            "args": []
+           },
+           "typeText": "Long",
+           "annotations": [],
+           "variadic": false
+          },
+          {
+           "name": "price",
+           "type": {
+            "name": "BigDecimal",
+            "args": []
+           },
+           "typeText": "BigDecimal",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "ProductRead",
+          "args": []
+         },
+         "returnsText": "ProductRead",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "declared",
+         "source": {
+          "line": 41,
+          "column": 5
+         }
+        },
+        {
+         "name": "deleteProduct",
+         "parameters": [
+          {
+           "name": "id",
+           "type": {
+            "name": "Long",
+            "args": []
+           },
+           "typeText": "Long",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "void",
+          "args": []
+         },
+         "returnsText": "void",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "declared",
+         "source": {
+          "line": 43,
+          "column": 5
+         }
+        },
+        {
+         "name": "archiveProduct",
+         "parameters": [
+          {
+           "name": "id",
+           "type": {
+            "name": "Long",
+            "args": []
+           },
+           "typeText": "Long",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "void",
+          "args": []
+         },
+         "returnsText": "void",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "declared",
+         "source": {
+          "line": 46,
+          "column": 5
+         }
+        }
+       ]
+      },
+      "resource": {
+       "name": "Product",
+       "type": {
+        "name": "Product",
+        "kind": "class",
+        "abstract": false,
+        "typeParameters": [],
+        "supertypes": [],
+        "annotations": [
+         {
+          "name": "Entity"
+         }
+        ],
+        "fields": [
+         {
+          "name": "id",
+          "type": {
+           "name": "Long",
+           "args": []
+          },
+          "typeText": "Long",
+          "annotations": [
+           {
+            "name": "Id"
+           },
+           {
+            "name": "GeneratedValue"
+           }
+          ],
+          "static": false,
+          "public": false,
+          "source": {
+           "line": 11,
+           "column": 5
+          }
+         },
+         {
+          "name": "sku",
+          "type": {
+           "name": "String",
+           "args": []
+          },
+          "typeText": "String",
+          "annotations": [],
+          "static": false,
+          "public": false,
+          "source": {
+           "line": 12,
+           "column": 5
+          }
+         },
+         {
+          "name": "name",
+          "type": {
+           "name": "String",
+           "args": []
+          },
+          "typeText": "String",
+          "annotations": [],
+          "static": false,
+          "public": false,
+          "source": {
+           "line": 13,
+           "column": 5
+          }
+         },
+         {
+          "name": "price",
+          "type": {
+           "name": "BigDecimal",
+           "args": []
+          },
+          "typeText": "BigDecimal",
+          "annotations": [],
+          "static": false,
+          "public": false,
+          "source": {
+           "line": 14,
+           "column": 5
+          }
+         },
+         {
+          "name": "categoryId",
+          "type": {
+           "name": "Long",
+           "args": []
+          },
+          "typeText": "Long",
+          "annotations": [],
+          "static": false,
+          "public": false,
+          "source": {
+           "line": 15,
+           "column": 5
+          }
+         }
+        ],
+        "methods": [],
+        "enumValues": [],
+        "source": {
+         "line": 9,
+         "column": 1
+        }
+       },
+       "confidence": "probable",
+       "reason": "returns",
+       "key": {
+        "fields": [
+         "id"
+        ],
+        "type": {
+         "name": "Long",
+         "args": []
+        },
+        "confidence": "exact",
+        "reason": "annotation"
+       }
+      },
+      "operations": [
+       {
+        "operation": {
+         "name": "createProduct",
+         "parameters": [
+          {
+           "name": "input",
+           "type": {
+            "name": "ProductCreate",
+            "args": []
+           },
+           "typeText": "ProductCreate",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "ProductRead",
+          "args": []
+         },
+         "returnsText": "ProductRead",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "declared",
+         "source": {
+          "line": 35,
+          "column": 5
+         }
+        },
+        "kind": "create",
+        "confidence": "probable",
+        "reasons": [
+         {
+          "code": "verb",
+          "verb": "create"
+         },
+         {
+          "code": "signature"
+         }
+        ],
+        "result": {
+         "shape": "one",
+         "item": {
+          "name": "ProductRead",
+          "args": []
+         }
+        }
+       },
+       {
+        "operation": {
+         "name": "getProduct",
+         "parameters": [
+          {
+           "name": "id",
+           "type": {
+            "name": "Long",
+            "args": []
+           },
+           "typeText": "Long",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "ProductRead",
+          "args": []
+         },
+         "returnsText": "ProductRead",
+         "async": false,
+         "throws": [
+          {
+           "name": "ProductNotFoundException",
+           "args": []
+          }
+         ],
+         "annotations": [],
+         "origin": "declared",
+         "source": {
+          "line": 37,
+          "column": 5
+         }
+        },
+        "kind": "get",
+        "confidence": "probable",
+        "reasons": [
+         {
+          "code": "verb",
+          "verb": "get"
+         },
+         {
+          "code": "signature"
+         }
+        ],
+        "result": {
+         "shape": "one",
+         "item": {
+          "name": "ProductRead",
+          "args": []
+         }
+        }
+       },
+       {
+        "operation": {
+         "name": "listProductsByCategoryId",
+         "parameters": [
+          {
+           "name": "categoryId",
+           "type": {
+            "name": "Long",
+            "args": []
+           },
+           "typeText": "Long",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "List",
+          "args": [
+           {
+            "name": "ProductRead",
+            "args": []
+           }
+          ]
+         },
+         "returnsText": "List<ProductRead>",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "declared",
+         "source": {
+          "line": 39,
+          "column": 5
+         }
+        },
+        "kind": "listByParent",
+        "confidence": "probable",
+        "reasons": [
+         {
+          "code": "verb",
+          "verb": "list"
+         },
+         {
+          "code": "signature"
+         },
+         {
+          "code": "field",
+          "field": "categoryId"
+         }
+        ],
+        "result": {
+         "shape": "many",
+         "item": {
+          "name": "ProductRead",
+          "args": []
+         }
+        },
+        "by": [
+         "categoryId"
+        ]
+       },
+       {
+        "operation": {
+         "name": "updatePrice",
+         "parameters": [
+          {
+           "name": "id",
+           "type": {
+            "name": "Long",
+            "args": []
+           },
+           "typeText": "Long",
+           "annotations": [],
+           "variadic": false
+          },
+          {
+           "name": "price",
+           "type": {
+            "name": "BigDecimal",
+            "args": []
+           },
+           "typeText": "BigDecimal",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "ProductRead",
+          "args": []
+         },
+         "returnsText": "ProductRead",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "declared",
+         "source": {
+          "line": 41,
+          "column": 5
+         }
+        },
+        "kind": "update",
+        "confidence": "probable",
+        "reasons": [
+         {
+          "code": "verb",
+          "verb": "update"
+         },
+         {
+          "code": "signature"
+         }
+        ],
+        "result": {
+         "shape": "one",
+         "item": {
+          "name": "ProductRead",
+          "args": []
+         }
+        }
+       },
+       {
+        "operation": {
+         "name": "deleteProduct",
+         "parameters": [
+          {
+           "name": "id",
+           "type": {
+            "name": "Long",
+            "args": []
+           },
+           "typeText": "Long",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "void",
+          "args": []
+         },
+         "returnsText": "void",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "declared",
+         "source": {
+          "line": 43,
+          "column": 5
+         }
+        },
+        "kind": "delete",
+        "confidence": "probable",
+        "reasons": [
+         {
+          "code": "verb",
+          "verb": "delete"
+         },
+         {
+          "code": "signature"
+         }
+        ],
+        "result": {
+         "shape": "none",
+         "item": null
+        }
+       },
+       {
+        "operation": {
+         "name": "archiveProduct",
+         "parameters": [
+          {
+           "name": "id",
+           "type": {
+            "name": "Long",
+            "args": []
+           },
+           "typeText": "Long",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "void",
+          "args": []
+         },
+         "returnsText": "void",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "declared",
+         "source": {
+          "line": 46,
+          "column": 5
+         }
+        },
+        "kind": "custom",
+        "confidence": "none",
+        "reasons": [
+         {
+          "code": "noVerb"
+         }
+        ],
+        "result": {
+         "shape": "none",
+         "item": null
+        }
+       }
+      ]
+     },
+     "resourceState": "probable",
+     "operations": [
+      {
+       "id": "createProduct(ProductCreate)",
+       "analysis": {
+        "operation": {
+         "name": "createProduct",
+         "parameters": [
+          {
+           "name": "input",
+           "type": {
+            "name": "ProductCreate",
+            "args": []
+           },
+           "typeText": "ProductCreate",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "ProductRead",
+          "args": []
+         },
+         "returnsText": "ProductRead",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "declared",
+         "source": {
+          "line": 35,
+          "column": 5
+         }
+        },
+        "kind": "create",
+        "confidence": "probable",
+        "reasons": [
+         {
+          "code": "verb",
+          "verb": "create"
+         },
+         {
+          "code": "signature"
+         }
+        ],
+        "result": {
+         "shape": "one",
+         "item": {
+          "name": "ProductRead",
+          "args": []
+         }
+        }
+       },
+       "kind": "create",
+       "state": "probable",
+       "included": true,
+       "edited": false
+      },
+      {
+       "id": "getProduct(Long)",
+       "analysis": {
+        "operation": {
+         "name": "getProduct",
+         "parameters": [
+          {
+           "name": "id",
+           "type": {
+            "name": "Long",
+            "args": []
+           },
+           "typeText": "Long",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "ProductRead",
+          "args": []
+         },
+         "returnsText": "ProductRead",
+         "async": false,
+         "throws": [
+          {
+           "name": "ProductNotFoundException",
+           "args": []
+          }
+         ],
+         "annotations": [],
+         "origin": "declared",
+         "source": {
+          "line": 37,
+          "column": 5
+         }
+        },
+        "kind": "get",
+        "confidence": "probable",
+        "reasons": [
+         {
+          "code": "verb",
+          "verb": "get"
+         },
+         {
+          "code": "signature"
+         }
+        ],
+        "result": {
+         "shape": "one",
+         "item": {
+          "name": "ProductRead",
+          "args": []
+         }
+        }
+       },
+       "kind": "get",
+       "state": "probable",
+       "included": true,
+       "edited": false
+      },
+      {
+       "id": "listProductsByCategoryId(Long)",
+       "analysis": {
+        "operation": {
+         "name": "listProductsByCategoryId",
+         "parameters": [
+          {
+           "name": "categoryId",
+           "type": {
+            "name": "Long",
+            "args": []
+           },
+           "typeText": "Long",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "List",
+          "args": [
+           {
+            "name": "ProductRead",
+            "args": []
+           }
+          ]
+         },
+         "returnsText": "List<ProductRead>",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "declared",
+         "source": {
+          "line": 39,
+          "column": 5
+         }
+        },
+        "kind": "listByParent",
+        "confidence": "probable",
+        "reasons": [
+         {
+          "code": "verb",
+          "verb": "list"
+         },
+         {
+          "code": "signature"
+         },
+         {
+          "code": "field",
+          "field": "categoryId"
+         }
+        ],
+        "result": {
+         "shape": "many",
+         "item": {
+          "name": "ProductRead",
+          "args": []
+         }
+        },
+        "by": [
+         "categoryId"
+        ]
+       },
+       "kind": "listByParent",
+       "state": "probable",
+       "included": true,
+       "edited": false
+      },
+      {
+       "id": "updatePrice(Long, BigDecimal)",
+       "analysis": {
+        "operation": {
+         "name": "updatePrice",
+         "parameters": [
+          {
+           "name": "id",
+           "type": {
+            "name": "Long",
+            "args": []
+           },
+           "typeText": "Long",
+           "annotations": [],
+           "variadic": false
+          },
+          {
+           "name": "price",
+           "type": {
+            "name": "BigDecimal",
+            "args": []
+           },
+           "typeText": "BigDecimal",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "ProductRead",
+          "args": []
+         },
+         "returnsText": "ProductRead",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "declared",
+         "source": {
+          "line": 41,
+          "column": 5
+         }
+        },
+        "kind": "update",
+        "confidence": "probable",
+        "reasons": [
+         {
+          "code": "verb",
+          "verb": "update"
+         },
+         {
+          "code": "signature"
+         }
+        ],
+        "result": {
+         "shape": "one",
+         "item": {
+          "name": "ProductRead",
+          "args": []
+         }
+        }
+       },
+       "kind": "custom",
+       "state": "manual",
+       "included": true,
+       "edited": true
+      },
+      {
+       "id": "deleteProduct(Long)",
+       "analysis": {
+        "operation": {
+         "name": "deleteProduct",
+         "parameters": [
+          {
+           "name": "id",
+           "type": {
+            "name": "Long",
+            "args": []
+           },
+           "typeText": "Long",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "void",
+          "args": []
+         },
+         "returnsText": "void",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "declared",
+         "source": {
+          "line": 43,
+          "column": 5
+         }
+        },
+        "kind": "delete",
+        "confidence": "probable",
+        "reasons": [
+         {
+          "code": "verb",
+          "verb": "delete"
+         },
+         {
+          "code": "signature"
+         }
+        ],
+        "result": {
+         "shape": "none",
+         "item": null
+        }
+       },
+       "kind": "delete",
+       "state": "probable",
+       "included": true,
+       "edited": false
+      },
+      {
+       "id": "archiveProduct(Long)",
+       "analysis": {
+        "operation": {
+         "name": "archiveProduct",
+         "parameters": [
+          {
+           "name": "id",
+           "type": {
+            "name": "Long",
+            "args": []
+           },
+           "typeText": "Long",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "void",
+          "args": []
+         },
+         "returnsText": "void",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "declared",
+         "source": {
+          "line": 46,
+          "column": 5
+         }
+        },
+        "kind": "custom",
+        "confidence": "none",
+        "reasons": [
+         {
+          "code": "noVerb"
+         }
+        ],
+        "result": {
+         "shape": "none",
+         "item": null
+        }
+       },
+       "kind": "custom",
+       "state": "none",
+       "included": false,
+       "edited": true
+      }
+     ]
+    }
+   ],
+   "pending": 0,
+   "edited": true
+  }
+ },
+ {
+  "args": [
+   {
+    "sources": [
+     {
+      "text": "from dataclasses import dataclass\nfrom typing import Protocol\n\n\n@dataclass\nclass Book:\n    isbn: str\n    title: str\n    author_id: int\n    available: bool = True\n\n\nclass BookRepository(Protocol):\n    def find_by_isbn(self, isbn: str) -> Book | None: ...\n    def list_by_author_id(self, author_id: int) -> list[Book]: ...\n    def save(self, book: Book) -> Book: ...\n\n\nclass LoanService:\n    def __init__(self, books: BookRepository) -> None:\n        self._books = books\n\n    def get_loan(self, loan_id):\n        ...\n\n    def list_loans(self, member_id: int) -> list[\"Loan\"]:\n        ...\n\n    def lend_book(self, isbn: str, member_id: int) -> \"Loan\":\n        ...\n\n    def return_book(self, loan_id: int) -> None:\n        ...\n"
+     }
+    ],
+    "language": "python"
+   },
+   {
+    "operations": {
+     "LoanService": {
+      "get_loan(loan_id)": {
+       "confirmed": true
+      }
+     }
+    },
+    "confirmedResources": [
+     "LoanService"
+    ]
+   }
+  ],
+  "result": {
+   "components": [
+    {
+     "component": {
+      "name": "BookRepository",
+      "module": "",
+      "role": "repository",
+      "signal": {
+       "kind": "name",
+       "suffix": "Repository"
+      },
+      "declaration": {
+       "name": "BookRepository",
+       "kind": "interface",
+       "abstract": false,
+       "typeParameters": [],
+       "supertypes": [
+        {
+         "name": "Protocol",
+         "args": []
+        }
+       ],
+       "annotations": [],
+       "fields": [],
+       "methods": [
+        {
+         "name": "find_by_isbn",
+         "constructor": false,
+         "parameters": [
+          {
+           "name": "isbn",
+           "type": {
+            "name": "str",
+            "args": []
+           },
+           "typeText": "str",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "|",
+          "args": [
+           {
+            "name": "Book",
+            "args": []
+           },
+           {
+            "name": "None",
+            "args": []
+           }
+          ]
+         },
+         "returnsText": "Book | None",
+         "throws": [],
+         "typeParameters": [],
+         "annotations": [],
+         "static": false,
+         "private": false,
+         "async": false,
+         "source": {
+          "line": 14,
+          "column": 5
+         }
+        },
+        {
+         "name": "list_by_author_id",
+         "constructor": false,
+         "parameters": [
+          {
+           "name": "author_id",
+           "type": {
+            "name": "int",
+            "args": []
+           },
+           "typeText": "int",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "list",
+          "args": [
+           {
+            "name": "Book",
+            "args": []
+           }
+          ]
+         },
+         "returnsText": "list[Book]",
+         "throws": [],
+         "typeParameters": [],
+         "annotations": [],
+         "static": false,
+         "private": false,
+         "async": false,
+         "source": {
+          "line": 15,
+          "column": 5
+         }
+        },
+        {
+         "name": "save",
+         "constructor": false,
+         "parameters": [
+          {
+           "name": "book",
+           "type": {
+            "name": "Book",
+            "args": []
+           },
+           "typeText": "Book",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "Book",
+          "args": []
+         },
+         "returnsText": "Book",
+         "throws": [],
+         "typeParameters": [],
+         "annotations": [],
+         "static": false,
+         "private": false,
+         "async": false,
+         "source": {
+          "line": 16,
+          "column": 5
+         }
+        }
+       ],
+       "enumValues": [],
+       "source": {
+        "line": 13,
+        "column": 1
+       }
+      },
+      "operations": [
+       {
+        "name": "find_by_isbn",
+        "parameters": [
+         {
+          "name": "isbn",
+          "type": {
+           "name": "str",
+           "args": []
+          },
+          "typeText": "str",
+          "annotations": [],
+          "variadic": false
+         }
+        ],
+        "returns": {
+         "name": "|",
+         "args": [
+          {
+           "name": "Book",
+           "args": []
+          },
+          {
+           "name": "None",
+           "args": []
+          }
+         ]
+        },
+        "returnsText": "Book | None",
+        "async": false,
+        "throws": [],
+        "annotations": [],
+        "origin": "declared",
+        "source": {
+         "line": 14,
+         "column": 5
+        }
+       },
+       {
+        "name": "list_by_author_id",
+        "parameters": [
+         {
+          "name": "author_id",
+          "type": {
+           "name": "int",
+           "args": []
+          },
+          "typeText": "int",
+          "annotations": [],
+          "variadic": false
+         }
+        ],
+        "returns": {
+         "name": "list",
+         "args": [
+          {
+           "name": "Book",
+           "args": []
+          }
+         ]
+        },
+        "returnsText": "list[Book]",
+        "async": false,
+        "throws": [],
+        "annotations": [],
+        "origin": "declared",
+        "source": {
+         "line": 15,
+         "column": 5
+        }
+       },
+       {
+        "name": "save",
+        "parameters": [
+         {
+          "name": "book",
+          "type": {
+           "name": "Book",
+           "args": []
+          },
+          "typeText": "Book",
+          "annotations": [],
+          "variadic": false
+         }
+        ],
+        "returns": {
+         "name": "Book",
+         "args": []
+        },
+        "returnsText": "Book",
+        "async": false,
+        "throws": [],
+        "annotations": [],
+        "origin": "declared",
+        "source": {
+         "line": 16,
+         "column": 5
+        }
+       }
+      ]
+     },
+     "analysis": {
+      "component": {
+       "name": "BookRepository",
+       "module": "",
+       "role": "repository",
+       "signal": {
+        "kind": "name",
+        "suffix": "Repository"
+       },
+       "declaration": {
+        "name": "BookRepository",
+        "kind": "interface",
+        "abstract": false,
+        "typeParameters": [],
+        "supertypes": [
+         {
+          "name": "Protocol",
+          "args": []
+         }
+        ],
+        "annotations": [],
+        "fields": [],
+        "methods": [
+         {
+          "name": "find_by_isbn",
+          "constructor": false,
+          "parameters": [
+           {
+            "name": "isbn",
+            "type": {
+             "name": "str",
+             "args": []
+            },
+            "typeText": "str",
+            "annotations": [],
+            "variadic": false
+           }
+          ],
+          "returns": {
+           "name": "|",
+           "args": [
+            {
+             "name": "Book",
+             "args": []
+            },
+            {
+             "name": "None",
+             "args": []
+            }
+           ]
+          },
+          "returnsText": "Book | None",
+          "throws": [],
+          "typeParameters": [],
+          "annotations": [],
+          "static": false,
+          "private": false,
+          "async": false,
+          "source": {
+           "line": 14,
+           "column": 5
+          }
+         },
+         {
+          "name": "list_by_author_id",
+          "constructor": false,
+          "parameters": [
+           {
+            "name": "author_id",
+            "type": {
+             "name": "int",
+             "args": []
+            },
+            "typeText": "int",
+            "annotations": [],
+            "variadic": false
+           }
+          ],
+          "returns": {
+           "name": "list",
+           "args": [
+            {
+             "name": "Book",
+             "args": []
+            }
+           ]
+          },
+          "returnsText": "list[Book]",
+          "throws": [],
+          "typeParameters": [],
+          "annotations": [],
+          "static": false,
+          "private": false,
+          "async": false,
+          "source": {
+           "line": 15,
+           "column": 5
+          }
+         },
+         {
+          "name": "save",
+          "constructor": false,
+          "parameters": [
+           {
+            "name": "book",
+            "type": {
+             "name": "Book",
+             "args": []
+            },
+            "typeText": "Book",
+            "annotations": [],
+            "variadic": false
+           }
+          ],
+          "returns": {
+           "name": "Book",
+           "args": []
+          },
+          "returnsText": "Book",
+          "throws": [],
+          "typeParameters": [],
+          "annotations": [],
+          "static": false,
+          "private": false,
+          "async": false,
+          "source": {
+           "line": 16,
+           "column": 5
+          }
+         }
+        ],
+        "enumValues": [],
+        "source": {
+         "line": 13,
+         "column": 1
+        }
+       },
+       "operations": [
+        {
+         "name": "find_by_isbn",
+         "parameters": [
+          {
+           "name": "isbn",
+           "type": {
+            "name": "str",
+            "args": []
+           },
+           "typeText": "str",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "|",
+          "args": [
+           {
+            "name": "Book",
+            "args": []
+           },
+           {
+            "name": "None",
+            "args": []
+           }
+          ]
+         },
+         "returnsText": "Book | None",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "declared",
+         "source": {
+          "line": 14,
+          "column": 5
+         }
+        },
+        {
+         "name": "list_by_author_id",
+         "parameters": [
+          {
+           "name": "author_id",
+           "type": {
+            "name": "int",
+            "args": []
+           },
+           "typeText": "int",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "list",
+          "args": [
+           {
+            "name": "Book",
+            "args": []
+           }
+          ]
+         },
+         "returnsText": "list[Book]",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "declared",
+         "source": {
+          "line": 15,
+          "column": 5
+         }
+        },
+        {
+         "name": "save",
+         "parameters": [
+          {
+           "name": "book",
+           "type": {
+            "name": "Book",
+            "args": []
+           },
+           "typeText": "Book",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "Book",
+          "args": []
+         },
+         "returnsText": "Book",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "declared",
+         "source": {
+          "line": 16,
+          "column": 5
+         }
+        }
+       ]
+      },
+      "resource": {
+       "name": "Book",
+       "type": {
+        "name": "Book",
+        "kind": "class",
+        "abstract": false,
+        "typeParameters": [],
+        "supertypes": [],
+        "annotations": [
+         {
+          "name": "dataclass"
+         }
+        ],
+        "fields": [
+         {
+          "name": "isbn",
+          "type": {
+           "name": "str",
+           "args": []
+          },
+          "typeText": "str",
+          "annotations": [],
+          "static": false,
+          "source": {
+           "line": 7,
+           "column": 5
+          }
+         },
+         {
+          "name": "title",
+          "type": {
+           "name": "str",
+           "args": []
+          },
+          "typeText": "str",
+          "annotations": [],
+          "static": false,
+          "source": {
+           "line": 8,
+           "column": 5
+          }
+         },
+         {
+          "name": "author_id",
+          "type": {
+           "name": "int",
+           "args": []
+          },
+          "typeText": "int",
+          "annotations": [],
+          "static": false,
+          "source": {
+           "line": 9,
+           "column": 5
+          }
+         },
+         {
+          "name": "available",
+          "type": {
+           "name": "bool",
+           "args": []
+          },
+          "typeText": "bool",
+          "annotations": [],
+          "static": false,
+          "source": {
+           "line": 10,
+           "column": 5
+          }
+         }
+        ],
+        "methods": [],
+        "enumValues": [],
+        "source": {
+         "line": 6,
+         "column": 1
+        }
+       },
+       "confidence": "probable",
+       "reason": "returns",
+       "key": null
+      },
+      "operations": [
+       {
+        "operation": {
+         "name": "find_by_isbn",
+         "parameters": [
+          {
+           "name": "isbn",
+           "type": {
+            "name": "str",
+            "args": []
+           },
+           "typeText": "str",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "|",
+          "args": [
+           {
+            "name": "Book",
+            "args": []
+           },
+           {
+            "name": "None",
+            "args": []
+           }
+          ]
+         },
+         "returnsText": "Book | None",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "declared",
+         "source": {
+          "line": 14,
+          "column": 5
+         }
+        },
+        "kind": "find",
+        "confidence": "probable",
+        "reasons": [
+         {
+          "code": "verb",
+          "verb": "find"
+         },
+         {
+          "code": "signature"
+         },
+         {
+          "code": "field",
+          "field": "isbn"
+         }
+        ],
+        "result": {
+         "shape": "optional",
+         "item": {
+          "name": "Book",
+          "args": []
+         }
+        },
+        "by": [
+         "isbn"
+        ]
+       },
+       {
+        "operation": {
+         "name": "list_by_author_id",
+         "parameters": [
+          {
+           "name": "author_id",
+           "type": {
+            "name": "int",
+            "args": []
+           },
+           "typeText": "int",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "list",
+          "args": [
+           {
+            "name": "Book",
+            "args": []
+           }
+          ]
+         },
+         "returnsText": "list[Book]",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "declared",
+         "source": {
+          "line": 15,
+          "column": 5
+         }
+        },
+        "kind": "listByParent",
+        "confidence": "probable",
+        "reasons": [
+         {
+          "code": "verb",
+          "verb": "list"
+         },
+         {
+          "code": "signature"
+         },
+         {
+          "code": "field",
+          "field": "author_id"
+         }
+        ],
+        "result": {
+         "shape": "many",
+         "item": {
+          "name": "Book",
+          "args": []
+         }
+        },
+        "by": [
+         "author_id"
+        ]
+       },
+       {
+        "operation": {
+         "name": "save",
+         "parameters": [
+          {
+           "name": "book",
+           "type": {
+            "name": "Book",
+            "args": []
+           },
+           "typeText": "Book",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "Book",
+          "args": []
+         },
+         "returnsText": "Book",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "declared",
+         "source": {
+          "line": 16,
+          "column": 5
+         }
+        },
+        "kind": "create",
+        "confidence": "probable",
+        "reasons": [
+         {
+          "code": "verb",
+          "verb": "save"
+         },
+         {
+          "code": "signature"
+         }
+        ],
+        "result": {
+         "shape": "one",
+         "item": {
+          "name": "Book",
+          "args": []
+         }
+        }
+       }
+      ]
+     },
+     "resourceState": "probable",
+     "operations": [
+      {
+       "id": "find_by_isbn(str)",
+       "analysis": {
+        "operation": {
+         "name": "find_by_isbn",
+         "parameters": [
+          {
+           "name": "isbn",
+           "type": {
+            "name": "str",
+            "args": []
+           },
+           "typeText": "str",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "|",
+          "args": [
+           {
+            "name": "Book",
+            "args": []
+           },
+           {
+            "name": "None",
+            "args": []
+           }
+          ]
+         },
+         "returnsText": "Book | None",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "declared",
+         "source": {
+          "line": 14,
+          "column": 5
+         }
+        },
+        "kind": "find",
+        "confidence": "probable",
+        "reasons": [
+         {
+          "code": "verb",
+          "verb": "find"
+         },
+         {
+          "code": "signature"
+         },
+         {
+          "code": "field",
+          "field": "isbn"
+         }
+        ],
+        "result": {
+         "shape": "optional",
+         "item": {
+          "name": "Book",
+          "args": []
+         }
+        },
+        "by": [
+         "isbn"
+        ]
+       },
+       "kind": "find",
+       "state": "probable",
+       "included": true,
+       "edited": false
+      },
+      {
+       "id": "list_by_author_id(int)",
+       "analysis": {
+        "operation": {
+         "name": "list_by_author_id",
+         "parameters": [
+          {
+           "name": "author_id",
+           "type": {
+            "name": "int",
+            "args": []
+           },
+           "typeText": "int",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "list",
+          "args": [
+           {
+            "name": "Book",
+            "args": []
+           }
+          ]
+         },
+         "returnsText": "list[Book]",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "declared",
+         "source": {
+          "line": 15,
+          "column": 5
+         }
+        },
+        "kind": "listByParent",
+        "confidence": "probable",
+        "reasons": [
+         {
+          "code": "verb",
+          "verb": "list"
+         },
+         {
+          "code": "signature"
+         },
+         {
+          "code": "field",
+          "field": "author_id"
+         }
+        ],
+        "result": {
+         "shape": "many",
+         "item": {
+          "name": "Book",
+          "args": []
+         }
+        },
+        "by": [
+         "author_id"
+        ]
+       },
+       "kind": "listByParent",
+       "state": "probable",
+       "included": true,
+       "edited": false
+      },
+      {
+       "id": "save(Book)",
+       "analysis": {
+        "operation": {
+         "name": "save",
+         "parameters": [
+          {
+           "name": "book",
+           "type": {
+            "name": "Book",
+            "args": []
+           },
+           "typeText": "Book",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "Book",
+          "args": []
+         },
+         "returnsText": "Book",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "declared",
+         "source": {
+          "line": 16,
+          "column": 5
+         }
+        },
+        "kind": "create",
+        "confidence": "probable",
+        "reasons": [
+         {
+          "code": "verb",
+          "verb": "save"
+         },
+         {
+          "code": "signature"
+         }
+        ],
+        "result": {
+         "shape": "one",
+         "item": {
+          "name": "Book",
+          "args": []
+         }
+        }
+       },
+       "kind": "create",
+       "state": "probable",
+       "included": true,
+       "edited": false
+      }
+     ]
+    },
+    {
+     "component": {
+      "name": "LoanService",
+      "module": "",
+      "role": "service",
+      "signal": {
+       "kind": "name",
+       "suffix": "Service"
+      },
+      "declaration": {
+       "name": "LoanService",
+       "kind": "class",
+       "abstract": false,
+       "typeParameters": [],
+       "supertypes": [],
+       "annotations": [],
+       "fields": [],
+       "methods": [
+        {
+         "name": "__init__",
+         "constructor": true,
+         "parameters": [
+          {
+           "name": "books",
+           "type": {
+            "name": "BookRepository",
+            "args": []
+           },
+           "typeText": "BookRepository",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "None",
+          "args": []
+         },
+         "returnsText": "None",
+         "throws": [],
+         "typeParameters": [],
+         "annotations": [],
+         "static": false,
+         "private": false,
+         "async": false,
+         "source": {
+          "line": 20,
+          "column": 5
+         }
+        },
+        {
+         "name": "get_loan",
+         "constructor": false,
+         "parameters": [
+          {
+           "name": "loan_id",
+           "type": null,
+           "typeText": "",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": null,
+         "returnsText": "",
+         "throws": [],
+         "typeParameters": [],
+         "annotations": [],
+         "static": false,
+         "private": false,
+         "async": false,
+         "source": {
+          "line": 23,
+          "column": 5
+         }
+        },
+        {
+         "name": "list_loans",
+         "constructor": false,
+         "parameters": [
+          {
+           "name": "member_id",
+           "type": {
+            "name": "int",
+            "args": []
+           },
+           "typeText": "int",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "list",
+          "args": [
+           {
+            "name": "\"Loan\"",
+            "args": []
+           }
+          ]
+         },
+         "returnsText": "list[\"Loan\"]",
+         "throws": [],
+         "typeParameters": [],
+         "annotations": [],
+         "static": false,
+         "private": false,
+         "async": false,
+         "source": {
+          "line": 26,
+          "column": 5
+         }
+        },
+        {
+         "name": "lend_book",
+         "constructor": false,
+         "parameters": [
+          {
+           "name": "isbn",
+           "type": {
+            "name": "str",
+            "args": []
+           },
+           "typeText": "str",
+           "annotations": [],
+           "variadic": false
+          },
+          {
+           "name": "member_id",
+           "type": {
+            "name": "int",
+            "args": []
+           },
+           "typeText": "int",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "\"Loan\"",
+          "args": []
+         },
+         "returnsText": "\"Loan\"",
+         "throws": [],
+         "typeParameters": [],
+         "annotations": [],
+         "static": false,
+         "private": false,
+         "async": false,
+         "source": {
+          "line": 29,
+          "column": 5
+         }
+        },
+        {
+         "name": "return_book",
+         "constructor": false,
+         "parameters": [
+          {
+           "name": "loan_id",
+           "type": {
+            "name": "int",
+            "args": []
+           },
+           "typeText": "int",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "None",
+          "args": []
+         },
+         "returnsText": "None",
+         "throws": [],
+         "typeParameters": [],
+         "annotations": [],
+         "static": false,
+         "private": false,
+         "async": false,
+         "source": {
+          "line": 32,
+          "column": 5
+         }
+        }
+       ],
+       "enumValues": [],
+       "source": {
+        "line": 19,
+        "column": 1
+       }
+      },
+      "operations": [
+       {
+        "name": "get_loan",
+        "parameters": [
+         {
+          "name": "loan_id",
+          "type": null,
+          "typeText": "",
+          "annotations": [],
+          "variadic": false
+         }
+        ],
+        "returns": null,
+        "returnsText": "",
+        "async": false,
+        "throws": [],
+        "annotations": [],
+        "origin": "declared",
+        "source": {
+         "line": 23,
+         "column": 5
+        }
+       },
+       {
+        "name": "list_loans",
+        "parameters": [
+         {
+          "name": "member_id",
+          "type": {
+           "name": "int",
+           "args": []
+          },
+          "typeText": "int",
+          "annotations": [],
+          "variadic": false
+         }
+        ],
+        "returns": {
+         "name": "list",
+         "args": [
+          {
+           "name": "\"Loan\"",
+           "args": []
+          }
+         ]
+        },
+        "returnsText": "list[\"Loan\"]",
+        "async": false,
+        "throws": [],
+        "annotations": [],
+        "origin": "declared",
+        "source": {
+         "line": 26,
+         "column": 5
+        }
+       },
+       {
+        "name": "lend_book",
+        "parameters": [
+         {
+          "name": "isbn",
+          "type": {
+           "name": "str",
+           "args": []
+          },
+          "typeText": "str",
+          "annotations": [],
+          "variadic": false
+         },
+         {
+          "name": "member_id",
+          "type": {
+           "name": "int",
+           "args": []
+          },
+          "typeText": "int",
+          "annotations": [],
+          "variadic": false
+         }
+        ],
+        "returns": {
+         "name": "\"Loan\"",
+         "args": []
+        },
+        "returnsText": "\"Loan\"",
+        "async": false,
+        "throws": [],
+        "annotations": [],
+        "origin": "declared",
+        "source": {
+         "line": 29,
+         "column": 5
+        }
+       },
+       {
+        "name": "return_book",
+        "parameters": [
+         {
+          "name": "loan_id",
+          "type": {
+           "name": "int",
+           "args": []
+          },
+          "typeText": "int",
+          "annotations": [],
+          "variadic": false
+         }
+        ],
+        "returns": {
+         "name": "None",
+         "args": []
+        },
+        "returnsText": "None",
+        "async": false,
+        "throws": [],
+        "annotations": [],
+        "origin": "declared",
+        "source": {
+         "line": 32,
+         "column": 5
+        }
+       }
+      ]
+     },
+     "analysis": {
+      "component": {
+       "name": "LoanService",
+       "module": "",
+       "role": "service",
+       "signal": {
+        "kind": "name",
+        "suffix": "Service"
+       },
+       "declaration": {
+        "name": "LoanService",
+        "kind": "class",
+        "abstract": false,
+        "typeParameters": [],
+        "supertypes": [],
+        "annotations": [],
+        "fields": [],
+        "methods": [
+         {
+          "name": "__init__",
+          "constructor": true,
+          "parameters": [
+           {
+            "name": "books",
+            "type": {
+             "name": "BookRepository",
+             "args": []
+            },
+            "typeText": "BookRepository",
+            "annotations": [],
+            "variadic": false
+           }
+          ],
+          "returns": {
+           "name": "None",
+           "args": []
+          },
+          "returnsText": "None",
+          "throws": [],
+          "typeParameters": [],
+          "annotations": [],
+          "static": false,
+          "private": false,
+          "async": false,
+          "source": {
+           "line": 20,
+           "column": 5
+          }
+         },
+         {
+          "name": "get_loan",
+          "constructor": false,
+          "parameters": [
+           {
+            "name": "loan_id",
+            "type": null,
+            "typeText": "",
+            "annotations": [],
+            "variadic": false
+           }
+          ],
+          "returns": null,
+          "returnsText": "",
+          "throws": [],
+          "typeParameters": [],
+          "annotations": [],
+          "static": false,
+          "private": false,
+          "async": false,
+          "source": {
+           "line": 23,
+           "column": 5
+          }
+         },
+         {
+          "name": "list_loans",
+          "constructor": false,
+          "parameters": [
+           {
+            "name": "member_id",
+            "type": {
+             "name": "int",
+             "args": []
+            },
+            "typeText": "int",
+            "annotations": [],
+            "variadic": false
+           }
+          ],
+          "returns": {
+           "name": "list",
+           "args": [
+            {
+             "name": "\"Loan\"",
+             "args": []
+            }
+           ]
+          },
+          "returnsText": "list[\"Loan\"]",
+          "throws": [],
+          "typeParameters": [],
+          "annotations": [],
+          "static": false,
+          "private": false,
+          "async": false,
+          "source": {
+           "line": 26,
+           "column": 5
+          }
+         },
+         {
+          "name": "lend_book",
+          "constructor": false,
+          "parameters": [
+           {
+            "name": "isbn",
+            "type": {
+             "name": "str",
+             "args": []
+            },
+            "typeText": "str",
+            "annotations": [],
+            "variadic": false
+           },
+           {
+            "name": "member_id",
+            "type": {
+             "name": "int",
+             "args": []
+            },
+            "typeText": "int",
+            "annotations": [],
+            "variadic": false
+           }
+          ],
+          "returns": {
+           "name": "\"Loan\"",
+           "args": []
+          },
+          "returnsText": "\"Loan\"",
+          "throws": [],
+          "typeParameters": [],
+          "annotations": [],
+          "static": false,
+          "private": false,
+          "async": false,
+          "source": {
+           "line": 29,
+           "column": 5
+          }
+         },
+         {
+          "name": "return_book",
+          "constructor": false,
+          "parameters": [
+           {
+            "name": "loan_id",
+            "type": {
+             "name": "int",
+             "args": []
+            },
+            "typeText": "int",
+            "annotations": [],
+            "variadic": false
+           }
+          ],
+          "returns": {
+           "name": "None",
+           "args": []
+          },
+          "returnsText": "None",
+          "throws": [],
+          "typeParameters": [],
+          "annotations": [],
+          "static": false,
+          "private": false,
+          "async": false,
+          "source": {
+           "line": 32,
+           "column": 5
+          }
+         }
+        ],
+        "enumValues": [],
+        "source": {
+         "line": 19,
+         "column": 1
+        }
+       },
+       "operations": [
+        {
+         "name": "get_loan",
+         "parameters": [
+          {
+           "name": "loan_id",
+           "type": null,
+           "typeText": "",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": null,
+         "returnsText": "",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "declared",
+         "source": {
+          "line": 23,
+          "column": 5
+         }
+        },
+        {
+         "name": "list_loans",
+         "parameters": [
+          {
+           "name": "member_id",
+           "type": {
+            "name": "int",
+            "args": []
+           },
+           "typeText": "int",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "list",
+          "args": [
+           {
+            "name": "\"Loan\"",
+            "args": []
+           }
+          ]
+         },
+         "returnsText": "list[\"Loan\"]",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "declared",
+         "source": {
+          "line": 26,
+          "column": 5
+         }
+        },
+        {
+         "name": "lend_book",
+         "parameters": [
+          {
+           "name": "isbn",
+           "type": {
+            "name": "str",
+            "args": []
+           },
+           "typeText": "str",
+           "annotations": [],
+           "variadic": false
+          },
+          {
+           "name": "member_id",
+           "type": {
+            "name": "int",
+            "args": []
+           },
+           "typeText": "int",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "\"Loan\"",
+          "args": []
+         },
+         "returnsText": "\"Loan\"",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "declared",
+         "source": {
+          "line": 29,
+          "column": 5
+         }
+        },
+        {
+         "name": "return_book",
+         "parameters": [
+          {
+           "name": "loan_id",
+           "type": {
+            "name": "int",
+            "args": []
+           },
+           "typeText": "int",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "None",
+          "args": []
+         },
+         "returnsText": "None",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "declared",
+         "source": {
+          "line": 32,
+          "column": 5
+         }
+        }
+       ]
+      },
+      "resource": {
+       "name": "Loan",
+       "type": null,
+       "confidence": "review",
+       "reason": "name",
+       "key": null
+      },
+      "operations": [
+       {
+        "operation": {
+         "name": "get_loan",
+         "parameters": [
+          {
+           "name": "loan_id",
+           "type": null,
+           "typeText": "",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": null,
+         "returnsText": "",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "declared",
+         "source": {
+          "line": 23,
+          "column": 5
+         }
+        },
+        "kind": "get",
+        "confidence": "review",
+        "reasons": [
+         {
+          "code": "verb",
+          "verb": "get"
+         },
+         {
+          "code": "noTypes"
+         }
+        ],
+        "result": {
+         "shape": "one",
+         "item": null
+        }
+       },
+       {
+        "operation": {
+         "name": "list_loans",
+         "parameters": [
+          {
+           "name": "member_id",
+           "type": {
+            "name": "int",
+            "args": []
+           },
+           "typeText": "int",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "list",
+          "args": [
+           {
+            "name": "\"Loan\"",
+            "args": []
+           }
+          ]
+         },
+         "returnsText": "list[\"Loan\"]",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "declared",
+         "source": {
+          "line": 26,
+          "column": 5
+         }
+        },
+        "kind": "list",
+        "confidence": "probable",
+        "reasons": [
+         {
+          "code": "verb",
+          "verb": "list"
+         },
+         {
+          "code": "signature"
+         }
+        ],
+        "result": {
+         "shape": "many",
+         "item": {
+          "name": "\"Loan\"",
+          "args": []
+         }
+        }
+       },
+       {
+        "operation": {
+         "name": "lend_book",
+         "parameters": [
+          {
+           "name": "isbn",
+           "type": {
+            "name": "str",
+            "args": []
+           },
+           "typeText": "str",
+           "annotations": [],
+           "variadic": false
+          },
+          {
+           "name": "member_id",
+           "type": {
+            "name": "int",
+            "args": []
+           },
+           "typeText": "int",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "\"Loan\"",
+          "args": []
+         },
+         "returnsText": "\"Loan\"",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "declared",
+         "source": {
+          "line": 29,
+          "column": 5
+         }
+        },
+        "kind": "custom",
+        "confidence": "none",
+        "reasons": [
+         {
+          "code": "noVerb"
+         }
+        ],
+        "result": {
+         "shape": "one",
+         "item": {
+          "name": "\"Loan\"",
+          "args": []
+         }
+        }
+       },
+       {
+        "operation": {
+         "name": "return_book",
+         "parameters": [
+          {
+           "name": "loan_id",
+           "type": {
+            "name": "int",
+            "args": []
+           },
+           "typeText": "int",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "None",
+          "args": []
+         },
+         "returnsText": "None",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "declared",
+         "source": {
+          "line": 32,
+          "column": 5
+         }
+        },
+        "kind": "custom",
+        "confidence": "none",
+        "reasons": [
+         {
+          "code": "noVerb"
+         }
+        ],
+        "result": {
+         "shape": "none",
+         "item": null
+        }
+       }
+      ]
+     },
+     "resourceState": "manual",
+     "operations": [
+      {
+       "id": "get_loan(loan_id)",
+       "analysis": {
+        "operation": {
+         "name": "get_loan",
+         "parameters": [
+          {
+           "name": "loan_id",
+           "type": null,
+           "typeText": "",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": null,
+         "returnsText": "",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "declared",
+         "source": {
+          "line": 23,
+          "column": 5
+         }
+        },
+        "kind": "get",
+        "confidence": "review",
+        "reasons": [
+         {
+          "code": "verb",
+          "verb": "get"
+         },
+         {
+          "code": "noTypes"
+         }
+        ],
+        "result": {
+         "shape": "one",
+         "item": null
+        }
+       },
+       "kind": "get",
+       "state": "manual",
+       "included": true,
+       "edited": true
+      },
+      {
+       "id": "list_loans(int)",
+       "analysis": {
+        "operation": {
+         "name": "list_loans",
+         "parameters": [
+          {
+           "name": "member_id",
+           "type": {
+            "name": "int",
+            "args": []
+           },
+           "typeText": "int",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "list",
+          "args": [
+           {
+            "name": "\"Loan\"",
+            "args": []
+           }
+          ]
+         },
+         "returnsText": "list[\"Loan\"]",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "declared",
+         "source": {
+          "line": 26,
+          "column": 5
+         }
+        },
+        "kind": "list",
+        "confidence": "probable",
+        "reasons": [
+         {
+          "code": "verb",
+          "verb": "list"
+         },
+         {
+          "code": "signature"
+         }
+        ],
+        "result": {
+         "shape": "many",
+         "item": {
+          "name": "\"Loan\"",
+          "args": []
+         }
+        }
+       },
+       "kind": "list",
+       "state": "probable",
+       "included": true,
+       "edited": false
+      },
+      {
+       "id": "lend_book(str, int)",
+       "analysis": {
+        "operation": {
+         "name": "lend_book",
+         "parameters": [
+          {
+           "name": "isbn",
+           "type": {
+            "name": "str",
+            "args": []
+           },
+           "typeText": "str",
+           "annotations": [],
+           "variadic": false
+          },
+          {
+           "name": "member_id",
+           "type": {
+            "name": "int",
+            "args": []
+           },
+           "typeText": "int",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "\"Loan\"",
+          "args": []
+         },
+         "returnsText": "\"Loan\"",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "declared",
+         "source": {
+          "line": 29,
+          "column": 5
+         }
+        },
+        "kind": "custom",
+        "confidence": "none",
+        "reasons": [
+         {
+          "code": "noVerb"
+         }
+        ],
+        "result": {
+         "shape": "one",
+         "item": {
+          "name": "\"Loan\"",
+          "args": []
+         }
+        }
+       },
+       "kind": "custom",
+       "state": "none",
+       "included": true,
+       "edited": false
+      },
+      {
+       "id": "return_book(int)",
+       "analysis": {
+        "operation": {
+         "name": "return_book",
+         "parameters": [
+          {
+           "name": "loan_id",
+           "type": {
+            "name": "int",
+            "args": []
+           },
+           "typeText": "int",
+           "annotations": [],
+           "variadic": false
+          }
+         ],
+         "returns": {
+          "name": "None",
+          "args": []
+         },
+         "returnsText": "None",
+         "async": false,
+         "throws": [],
+         "annotations": [],
+         "origin": "declared",
+         "source": {
+          "line": 32,
+          "column": 5
+         }
+        },
+        "kind": "custom",
+        "confidence": "none",
+        "reasons": [
+         {
+          "code": "noVerb"
+         }
+        ],
+        "result": {
+         "shape": "none",
+         "item": null
+        }
+       },
+       "kind": "custom",
+       "state": "none",
+       "included": true,
+       "edited": false
+      }
+     ]
+    }
+   ],
+   "pending": 0,
+   "edited": true
+  }
+ }
+]
