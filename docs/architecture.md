@@ -4,7 +4,7 @@ CRUD2Controller writes the controllers of a program over a CRUD that already exi
 
 Everything runs locally, in the browser or in the desktop version; there is no backend. The user's code is read by hand-written parsers and is never executed, and every proposal comes from explicit, deterministic rules that can be explained.
 
-The web screen exists (header, presentation, the three panes and the links), and the code of the five languages is read into the CRUD surface; the later stages are not written yet. This page describes the stages to build, the internal model they share and the folders they will live in; each stage is documented in detail as it is written. The decisions behind it are in `decisions.md`, and the files read from and left for the other apps in `interoperability.md`.
+The web screen exists (header, presentation, the three panes and the links), the code of the five languages is read into the CRUD surface, and the analysis is shown in the design pane; the later stages are not written yet. This page describes the stages to build, the internal model they share and the folders they will live in; each stage is documented in detail as it is written. The decisions behind it are in `decisions.md`, and the files read from and left for the other apps in `interoperability.md`.
 
 ## Stages
 
@@ -20,7 +20,7 @@ crud-contract.json ──► Contract importer ┘                              
 |---|---|---|---|
 | Code importing | Services, repositories and the types of their signatures, in Python, Java, C#, PHP or TypeScript | CRUD surface | Works: `core/importers/code/` (one reader per language and their registry), `core/surface/` (components, and the repositories of Spring Data, Panache, TypeORM, MikroORM, Django, Ardalis and Doctrine in `vocabularies/`); not shown in the interface yet |
 | Contract importing | `crud-contract.json` of a DB2CRUD project | CRUD surface, every operation `exact` | To write |
-| Analysis | CRUD surface | The kind of each operation, the resource and key of each component, with confidence and reasons; pending decisions | To write |
+| Analysis | CRUD surface | The kind of each operation, the resource and key of each component, with confidence and reasons; pending decisions | Works: `core/analysis/`; shown in the design pane, not editable yet |
 | Controller design | CRUD surface + analysis + user edits | Controllers, their methods and the decisions left | To write |
 | Generation | Controller design + settings | Controllers, response DTOs when asked, tests over a simulated CRUD, `controller-contract.json` | To write |
 | Export | Project files | ZIP, single file | To copy from Controller2API |
