@@ -100,6 +100,83 @@ class Product(models.Model):
     ])
   })
 
+  it('reads the signatures of methods, never their bodies', () => {
+    const [service] = read(`
+class ProductService:
+    def __init__(self, products: ProductRepository, *, clock: Clock = SYSTEM) -> None:
+        self._products = products
+
+    async def get_product(self, product_id: int) -> ProductRead:
+        product = await self._products.find_by_id(product_id)
+        if product is None:
+            raise NotFoundError("product", product_id)
+        return ProductRead.model_validate(product)
+
+    def list_products(
+        self,
+        page: int = 1,
+        size: int = 20,
+    ) -> Page[ProductRead]:
+        ...
+
+    def add_tags(self, product_id: int, *tags: str, **options) -> None: ...
+
+    @staticmethod
+    def max_page() -> int:
+        return 100
+
+    @classmethod
+    def create(cls, settings: Settings) -> "ProductService": ...
+
+    @property
+    def products(self) -> ProductRepository:
+        return self._products
+
+    def _audit(self, action: str) -> None: ...
+
+    def __repr__(self) -> str: ...
+`).types
+    expect(service.methods.map((method) => [method.name, method.async, method.static, method.private, method.constructor])).toEqual([
+      ['__init__', false, false, false, true],
+      ['get_product', true, false, false, false],
+      ['list_products', false, false, false, false],
+      ['add_tags', false, false, false, false],
+      ['max_page', false, true, false, false],
+      ['create', false, true, false, false],
+      ['_audit', false, false, true, false],
+      ['__repr__', false, false, true, false],
+    ])
+    const [init, get, list, addTags, , create] = service.methods
+    expect(init.parameters.map((parameter) => [parameter.name, parameter.typeText])).toEqual([
+      ['products', 'ProductRepository'],
+      ['clock', 'Clock'],
+    ])
+    expect(get).toMatchObject({ returnsText: 'ProductRead', parameters: [{ name: 'product_id', typeText: 'int' }] })
+    expect(list).toMatchObject({ returnsText: 'Page[ProductRead]', parameters: [{ name: 'page' }, { name: 'size' }] })
+    expect(addTags.parameters.map((parameter) => [parameter.name, parameter.variadic])).toEqual([
+      ['product_id', false],
+      ['tags', true],
+      ['options', true],
+    ])
+    expect(create.parameters).toEqual([expect.objectContaining({ name: 'settings' })])
+  })
+
+  it('reads the abstract operations of a repository protocol', () => {
+    const [repository] = read(`
+class ProductRepository(ABC):
+    @abstractmethod
+    def find_by_id(self, product_id: int) -> Product | None: ...
+
+    @abstractmethod
+    async def save(self, product: Product) -> Product:
+        raise NotImplementedError
+`).types
+    expect(repository.methods.map((method) => [method.name, method.returnsText, method.async, method.annotations])).toEqual([
+      ['find_by_id', 'Product | None', false, [{ name: 'abstractmethod' }]],
+      ['save', 'Product', true, [{ name: 'abstractmethod' }]],
+    ])
+  })
+
   it('says why a text cannot be read', () => {
     expect(pythonReader.read('')).toEqual({ ok: false, error: { code: 'empty' } })
     expect(pythonReader.read('answer = 42')).toEqual({ ok: false, error: { code: 'noTypes' } })

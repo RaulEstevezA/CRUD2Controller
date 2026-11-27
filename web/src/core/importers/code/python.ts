@@ -8,7 +8,7 @@
  * One of the code readers (`CodeReader`); it only finds declarations; what they are for is decided later.
  */
 import { readAtAnnotation } from '../../code/annotations.ts'
-import type { Annotation, CodeFile, TypeDecl, TypeRef } from '../../code/declarations.ts'
+import type { Annotation, CodeFile, MethodDecl, ParameterDecl, TypeDecl, TypeRef } from '../../code/declarations.ts'
 import { Cursor, LexError, tokenize, type LexerConfig, type Token } from '../../code/lexer.ts'
 import { positionAt, type CodeReader, type ReadResult } from '../../code/reader.ts'
 import { readType, type TypeSyntax } from '../../code/typeSyntax.ts'
@@ -32,6 +32,12 @@ const ENUM_BASES = new Set(['Enum', 'IntEnum', 'StrEnum', 'Flag', 'IntFlag', 'Te
 
 /** Bases that make a class a contract to implement rather than code to run. */
 const INTERFACE_BASES = new Set(['Protocol', 'ABC'])
+
+/** Decorators that make a method belong to the class, not to its values. */
+const STATIC_DECORATORS = new Set(['staticmethod', 'classmethod'])
+
+/** Decorators that turn a method into a value read or written like a field: not an operation. */
+const PROPERTY_DECORATORS = /^(property|cached_property|functools\.cached_property|\w+\.(setter|getter|deleter))$/
 
 /** A logical line: from `start` to `end` (exclusive) in the tokens. */
 interface Statement {
@@ -193,11 +199,16 @@ class PythonReader {
     return [type, ...nested]
   }
 
-  /** A statement of a class body: a field or an enum value. */
+  /** A statement of a class body: a method, a field or an enum value. */
   private classMember(type: TypeDecl, statement: Statement, decorators: Annotation[]): void {
     const { tokens, cursor } = this
     const first = tokens[statement.start]
-    if (first.kind !== 'ident' || first.value === 'def' || first.value === 'async' || first.value === 'pass') return
+    if (first.value === 'def' || (first.value === 'async' && tokens[statement.start + 1]?.value === 'def')) {
+      if (!decorators.some((decorator) => PROPERTY_DECORATORS.test(decorator.name)))
+        type.methods.push(this.method(statement.start, decorators))
+      return
+    }
+    if (first.kind !== 'ident' || first.value === 'pass') return
     const second = tokens[statement.start + 1]
     if (type.kind === 'enum') {
       // NAME = value; auto() and plain values alike
@@ -223,6 +234,70 @@ class PythonReader {
       static: annotation !== null && /^(typing\.)?ClassVar$/.test(annotation.name),
       source: { line: first.line, column: first.column },
     })
+  }
+  /** The signature of the `def` (or `async def`) at `start`; its body is skipped. */
+  private method(start: number, decorators: Annotation[]): MethodDecl {
+    const { tokens, cursor } = this
+    const first = tokens[start]
+    const async = first.value === 'async'
+    cursor.index = start + (async ? 2 : 1)
+    const name = cursor.next().value
+    const isStatic = decorators.some((decorator) => STATIC_DECORATORS.has(decorator.name))
+    const parameters = this.parameters()
+    // An instance or class method receives the object or the class first; callers never pass it
+    if (!decorators.some((decorator) => decorator.name === 'staticmethod') && ['self', 'cls'].includes(parameters[0]?.name))
+      parameters.shift()
+    let returns: TypeRef | null = null
+    let returnsText = ''
+    if (cursor.eat('->')) {
+      const typeStart = cursor.index
+      returns = readType(cursor, SYNTAX)
+      returnsText = cursor.textBetween(this.source, typeStart, cursor.index)
+    }
+    return {
+      name,
+      constructor: name === '__init__',
+      parameters,
+      returns,
+      returnsText,
+      throws: [],
+      typeParameters: [],
+      annotations: decorators,
+      static: isStatic,
+      // `_name` is private by convention; `__eq__` and the other dunders are called by Python, not by callers
+      private: name.startsWith('_') && name !== '__init__',
+      async: async || /^(typing\.)?(Awaitable|Coroutine)$/.test(returns?.name ?? ''),
+      source: { line: first.line, column: first.column },
+    }
+  }
+
+  /** The parameters of a `def`, from its `(`. The bare `*` and `/` markers are not parameters. */
+  private parameters(): ParameterDecl[] {
+    const { cursor } = this
+    const parameters: ParameterDecl[] = []
+    if (!cursor.eat('(')) return parameters
+    while (!cursor.done && !cursor.is(')')) {
+      const variadic = cursor.eat('*')
+      if (variadic) cursor.eat('*')
+      if (!cursor.isIdent()) {
+        cursor.skipUntil([','])
+        cursor.eat(',')
+        continue
+      }
+      const name = cursor.next().value
+      let type: TypeRef | null = null
+      let typeText = ''
+      if (cursor.eat(':')) {
+        const typeStart = cursor.index
+        type = readType(cursor, SYNTAX)
+        typeText = cursor.textBetween(this.source, typeStart, cursor.index)
+      }
+      if (cursor.eat('=')) cursor.skipUntil([','])
+      parameters.push({ name, type, typeText, annotations: [], variadic })
+      if (!cursor.eat(',')) break
+    }
+    cursor.eat(')')
+    return parameters
   }
 }
 
