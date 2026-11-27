@@ -443,7 +443,8 @@ class Reader {
     return {
       name,
       constructor: name === 'constructor',
-      parameters,
+      // The modifiers of a parameter only matter in a constructor, where they declare fields
+      parameters: name === 'constructor' ? parameters : parameters.map(({ modifiers: _modifiers, ...parameter }) => parameter),
       returns,
       returnsText,
       throws: [],
