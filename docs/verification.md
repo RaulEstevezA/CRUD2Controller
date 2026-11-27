@@ -21,4 +21,4 @@ Only the controllers' tests run: the CRUD's own may need a database, and they ar
 
 ## Last run
 
-2026-11-27: the 46 scenarios pass.
+2026-11-27: the 45 scenarios pass.
