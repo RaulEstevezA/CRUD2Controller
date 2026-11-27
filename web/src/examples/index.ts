@@ -8,6 +8,8 @@ export interface Example {
   id: 'shop' | 'library'
   language: LanguageId
   text: string
+  /** Outside objects the controllers take and return (decision 7), when the example shows them */
+  objects?: string
 }
 
 export type ExampleId = Example['id']
@@ -62,6 +64,12 @@ public class ProductService {
 }
 `
 
+/** The shop's outside objects: a request that matches the entity, and a response with a field it lacks. */
+const SHOP_OBJECTS = `public record CreateProductRequest(String sku, String name, BigDecimal price, Long categoryId) {}
+
+public record ProductResponse(Long id, String sku, String name, BigDecimal price, String displayPrice) {}
+`
+
 /** A library in Python, written without type hints in places: the reading asks for review there. */
 const LIBRARY = `from dataclasses import dataclass
 from typing import Protocol
@@ -99,6 +107,6 @@ class LoanService:
 `
 
 export const EXAMPLES: readonly Example[] = [
-  { id: 'shop', language: 'java', text: SHOP },
+  { id: 'shop', language: 'java', text: SHOP, objects: SHOP_OBJECTS },
   { id: 'library', language: 'python', text: LIBRARY },
 ]

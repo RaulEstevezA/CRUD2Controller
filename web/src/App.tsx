@@ -46,7 +46,7 @@ export default function App() {
     // Replacing the user's own code needs their consent (personal_web_style components/modals.md)
     if (input.text.trim() !== '' && input.text !== example.text && !window.confirm(t.confirmReplace)) return
     edits.reset(NO_EDITS)
-    setInput({ text: example.text, language: example.language, objects: '' })
+    setInput({ text: example.text, language: example.language, objects: example.objects ?? '' })
   }
 
   return (

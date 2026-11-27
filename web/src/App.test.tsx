@@ -71,13 +71,11 @@ describe('App', () => {
     expect(screen.getByText('The objects are read once the CRUD can be read.')).not.toBeNull()
   })
 
-  it('relates the outside objects to the components in the design pane', async () => {
+  it('relates the outside objects of an example to the components in the design pane', async () => {
     renderApp()
     fireEvent.click(screen.getByRole('button', { name: 'Online shop (Java)' }))
-    await screen.findByRole('region', { name: 'ProductService' })
-    fireEvent.click(screen.getByRole('tab', { name: 'Objects' }))
-    // The editor is CodeMirror: its text is set through the input, as pasting would do
-    const editor = screen.getByRole('tabpanel').querySelector('.cm-content') as HTMLElement
-    expect(editor).not.toBeNull()
+    const objects = await screen.findByRole('list', { name: 'Outside objects of ProductRepository' })
+    expect(objects.textContent).toContain('CreateProductRequest')
+    expect(objects.textContent).toContain('no match for displayPrice')
   })
 })
