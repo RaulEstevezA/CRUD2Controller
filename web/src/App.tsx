@@ -7,7 +7,7 @@ import { EMPTY_INPUT, readCrud, type CrudInput } from './app/crudInput.ts'
 import { Pane } from './components/common/Pane.tsx'
 import { CrudPane } from './components/crud/CrudPane.tsx'
 import { DesignPane } from './components/design/DesignPane.tsx'
-import { buildDesign, editOperation, NO_EDITS, type DesignEdits } from './core/design/design.ts'
+import { buildDesign, confirmResource, editOperation, NO_EDITS, type DesignEdits } from './core/design/design.ts'
 import { useHistory } from './hooks/useHistory.ts'
 import { useUndoShortcuts } from './hooks/useUndoShortcuts.ts'
 import { AppFooter } from './components/layout/AppFooter.tsx'
@@ -64,6 +64,7 @@ export default function App() {
                 design={design}
                 history={edits}
                 onEdit={(component, operation, change) => edits.push(editOperation(edits.present, component, operation, change))}
+                onConfirmResource={(component) => edits.push(confirmResource(edits.present, component))}
                 onReset={() => edits.push(NO_EDITS)}
               />
             ),

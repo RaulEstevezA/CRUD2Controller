@@ -16,12 +16,14 @@ export interface OperationEdit {
   confirmed?: boolean
 }
 
-/** Every edit, by component name and operation id. */
+/** Every edit: operations by component name and operation id, and the resources the user confirmed. */
 export interface DesignEdits {
   operations: Record<string, Record<string, OperationEdit>>
+  /** Components whose resource, in review, the user accepted */
+  confirmedResources: string[]
 }
 
-export const NO_EDITS: DesignEdits = { operations: {} }
+export const NO_EDITS: DesignEdits = { operations: {}, confirmedResources: [] }
 
 /** An operation as the design shows and generates it. */
 export interface DesignOperation {
@@ -37,6 +39,8 @@ export interface DesignOperation {
 export interface DesignComponent {
   component: CrudComponent
   analysis: SurfaceAnalysis['components'][number]
+  /** The resource's confidence, `manual` once the user confirmed it; `null` without a resource */
+  resourceState: Confidence | 'manual' | null
   operations: DesignOperation[]
 }
 
@@ -92,7 +96,14 @@ export function buildDesign(analysis: SurfaceAnalysis, edits: DesignEdits): Desi
   const components = analysis.components.map((item): DesignComponent => {
     const componentEdits = edits.operations[item.component.name] ?? {}
     const inherited = defaultInherited(item.operations)
-    if (item.resource && waits(item.resource.confidence)) pending++
+    const resourceConfirmed = edits.confirmedResources.includes(item.component.name)
+    const resourceState = item.resource
+      ? resourceConfirmed && waits(item.resource.confidence)
+        ? 'manual'
+        : item.resource.confidence
+      : null
+    if (resourceState && waits(resourceState)) pending++
+    if (resourceState === 'manual') edited = true
     if (item.resource?.key && waits(item.resource.key.confidence)) pending++
     const operations = item.operations.map((operation): DesignOperation => {
       const id = operationId(operation.operation)
@@ -108,7 +119,7 @@ export function buildDesign(analysis: SurfaceAnalysis, edits: DesignEdits): Desi
       if (isEdited) edited = true
       return { id, analysis: operation, kind, state, included, edited: isEdited }
     })
-    return { component: item.component, analysis: item, operations }
+    return { component: item.component, analysis: item, resourceState, operations }
   })
   return { components, pending, edited }
 }
@@ -116,5 +127,10 @@ export function buildDesign(analysis: SurfaceAnalysis, edits: DesignEdits): Desi
 /** A new set of edits with one operation changed. */
 export function editOperation(edits: DesignEdits, component: string, id: string, change: OperationEdit): DesignEdits {
   const current = edits.operations[component]?.[id] ?? {}
-  return { operations: { ...edits.operations, [component]: { ...edits.operations[component], [id]: { ...current, ...change } } } }
+  return { ...edits, operations: { ...edits.operations, [component]: { ...edits.operations[component], [id]: { ...current, ...change } } } }
+}
+
+/** A new set of edits with the resource of a component confirmed. */
+export function confirmResource(edits: DesignEdits, component: string): DesignEdits {
+  return edits.confirmedResources.includes(component) ? edits : { ...edits, confirmedResources: [...edits.confirmedResources, component] }
 }

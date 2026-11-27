@@ -20,10 +20,11 @@ interface DesignPaneProps {
   design: Design | null
   history: Pick<History<unknown>, 'undo' | 'redo' | 'canUndo' | 'canRedo'>
   onEdit: (component: string, operation: string, change: OperationEdit) => void
+  onConfirmResource: (component: string) => void
   onReset: () => void
 }
 
-export function DesignPane({ design, history, onEdit, onReset }: DesignPaneProps) {
+export function DesignPane({ design, history, onEdit, onConfirmResource, onReset }: DesignPaneProps) {
   const { t } = useI18n()
   const actions = (
     <>
@@ -71,6 +72,7 @@ export function DesignPane({ design, history, onEdit, onReset }: DesignPaneProps
             key={item.component.name}
             item={item}
             onEdit={(operation, change) => onEdit(item.component.name, operation, change)}
+            onConfirmResource={() => onConfirmResource(item.component.name)}
           />
         ))}
       </div>
@@ -78,7 +80,13 @@ export function DesignPane({ design, history, onEdit, onReset }: DesignPaneProps
   )
 }
 
-function ComponentCard({ item, onEdit }: { item: DesignComponent; onEdit: (operation: string, change: OperationEdit) => void }) {
+interface ComponentCardProps {
+  item: DesignComponent
+  onEdit: (operation: string, change: OperationEdit) => void
+  onConfirmResource: () => void
+}
+
+function ComponentCard({ item, onEdit, onConfirmResource }: ComponentCardProps) {
   const { t } = useI18n()
   const { component, analysis, operations } = item
   const { resource } = analysis
@@ -98,7 +106,12 @@ function ComponentCard({ item, onEdit }: { item: DesignComponent; onEdit: (opera
         {resource ? (
           <>
             <span className="mono">{resource.name}</span>
-            <ConfidenceBadge confidence={resource.confidence} title={t.resourceReason[resource.reason]} />
+            <ConfidenceBadge confidence={item.resourceState ?? resource.confidence} title={t.resourceReason[resource.reason]} />
+            {item.resourceState !== null && waits(item.resourceState) && (
+              <button type="button" className="button button--small" onClick={onConfirmResource}>
+                {t.confirm}
+              </button>
+            )}
             <span className="design__label">{t.keyLabel}</span>
             {resource.key ? (
               <>

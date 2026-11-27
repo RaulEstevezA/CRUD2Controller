@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest'
 import { analyzeSurface } from '../analysis/analyze.ts'
 import { readSurface } from '../importers/code/registry.ts'
-import { buildDesign, editOperation, NO_EDITS } from './design.ts'
+import { buildDesign, confirmResource, editOperation, NO_EDITS } from './design.ts'
 
 function analysis(text: string, language: 'java' | 'python') {
   const result = readSurface([{ text }], language)
@@ -49,5 +49,12 @@ describe('buildDesign', () => {
     expect(
       repository.operations.filter((operation) => operation.analysis.operation.name === 'findAll').map((operation) => operation.id),
     ).toEqual(['findAll()', 'findAll(Sort)', 'findAll(Pageable)'])
+  })
+
+  it('stops counting a resource in review once the user confirms it', () => {
+    const library = analysis('class LoanService:\n    def lend_book(self, isbn: str) -> Loan: ...\n', 'python')
+    expect(buildDesign(library, NO_EDITS).pending).toBe(1)
+    const design = buildDesign(library, confirmResource(NO_EDITS, 'LoanService'))
+    expect([design.pending, design.components[0].resourceState, design.edited]).toEqual([0, 'manual', true])
   })
 })
