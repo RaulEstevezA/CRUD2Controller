@@ -6,6 +6,9 @@ import { describe, expect, it } from 'vitest'
 import { readCrud, type CrudInput } from '../../app/crudInput.ts'
 import { EXAMPLES } from '../../examples/index.ts'
 import { buildDesign, editOperation, NO_EDITS, type DesignEdits } from '../design/design.ts'
+import type { CodeFile } from '../code/declarations.ts'
+import { javaReader } from '../importers/code/java.ts'
+import { readConversions } from '../objects/conversions.ts'
 import { planProject } from './plan.ts'
 import { DEFAULT_SETTINGS, type GenerationSettings } from './settings.ts'
 
@@ -93,6 +96,33 @@ public record ProductResponse(Long id, String name, String label) {}
       { code: 'inputField', field: 'sku' },
       { code: 'outputField', field: 'label' },
     ])
+  })
+
+  it("calls the conversions of the user's Mapper code instead of copying fields, with no TODO left", () => {
+    const text = `package app;
+@Entity public class Product { @Id private Long id; private String name; private String sku; }
+public interface ProductService {
+    Product create(Product product);
+}
+`
+    const objects =
+      'public record CreateProductRequest(String name, String code) {}\npublic record ProductResponse(Long id, String label) {}\n'
+    const read = readCrud({ text, language: 'java', objects })
+    if (read.state !== 'read' || !read.result.ok || !read.analysis || read.objects.state !== 'read') throw new Error('not read')
+    const mapper =
+      'class ProductMapper { static Product toProduct(CreateProductRequest r) { return null; } static ProductResponse toResponse(Product p) { return null; } }'
+    const conversions = readConversions((javaReader.read(mapper) as { ok: true; file: CodeFile }).file)
+    const [controller] = planProject({
+      surface: read.result.surface,
+      design: buildDesign(read.analysis, NO_EDITS),
+      objects: read.objects.matches,
+      conversions,
+      settings: DEFAULT_SETTINGS,
+    }).controllers
+    const [create] = controller.methods
+    expect(create.input?.mapper?.call).toEqual({ kind: 'static', owner: 'ProductMapper', name: 'toProduct' })
+    expect(create.output.kind === 'object' && create.output.object.mapper?.call.name).toBe('toResponse')
+    expect(create.todos).toEqual([])
   })
 
   it('writes one response DTO per entity, or returns the entity when the settings say so', () => {

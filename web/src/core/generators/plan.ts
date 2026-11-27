@@ -17,6 +17,7 @@ import { resultShape, type Result } from '../analysis/shape.ts'
 import { operationWords, words } from '../analysis/words.ts'
 import type { FieldDecl, TypeDecl, TypeRef } from '../code/declarations.ts'
 import type { Design, DesignComponent, DesignOperation } from '../design/design.ts'
+import { conversionBetween, type Conversion } from '../objects/conversions.ts'
 import type { ObjectMatch } from '../objects/match.ts'
 import type { CrudComponent, CrudSurface, Operation } from '../surface/types.ts'
 import type { GenerationSettings } from './settings.ts'
@@ -37,6 +38,8 @@ export interface InputConversion {
   entity: TypeDecl
   /** One pair per entity field: the entity's fields with no value from the object are left out with a `TODO` */
   fields: { entity: string; field: string | null }[]
+  /** The conversion of the user's Mapper code that builds the entity, which the controller calls instead */
+  mapper: Conversion | null
 }
 
 /** How a method turns what the CRUD returns into what the controller returns. */
@@ -55,6 +58,8 @@ export interface ResponseObject {
   /** The type as the user wrote it; for a generated one, its fields are the entity's */
   declaration: TypeDecl | null
   fields: FieldPair[]
+  /** The conversion of the user's Mapper code that builds it from the entity, which the controller calls instead */
+  mapper: Conversion | null
 }
 
 export interface MethodPlan {
@@ -162,6 +167,7 @@ function inputFor(
   kind: OperationKind,
   resource: ResourceInfo | null,
   requests: ObjectMatch[],
+  conversions: Conversion[],
 ): InputConversion | null {
   const entity = resource?.type
   if (!entity || requests.length === 0) return null
@@ -184,6 +190,7 @@ function inputFor(
     fields: entity.fields
       .filter((field) => !field.static)
       .map((field) => ({ entity: field.name, field: byEntity.get(field.name) ?? null })),
+    mapper: conversionBetween(conversions, object.object.name, entity.name),
   }
 }
 
@@ -226,11 +233,13 @@ interface PlanInput {
   surface: CrudSurface
   design: Design
   objects: ObjectMatch[]
+  /** The conversions of the user's Mapper code, when given */
+  conversions?: Conversion[]
   settings: GenerationSettings
 }
 
 /** Builds the plan of every controller from the design, the outside objects and the settings. */
-export function planProject({ surface, design, objects, settings }: PlanInput): ProjectPlan {
+export function planProject({ surface, design, objects, conversions = [], settings }: PlanInput): ProjectPlan {
   const servedResources = new Set(
     design.components
       .filter((item) => item.component.role === 'service' && item.analysis.resource)
@@ -260,7 +269,7 @@ export function planProject({ surface, design, objects, settings }: PlanInput): 
       const fields = entity.fields
         .filter((field: FieldDecl) => !field.static && !refersToEntity(field.type))
         .map((field) => ({ field: field.name, entity: field.name }))
-      response = { name, entity, generated: true, declaration: null, fields }
+      response = { name, entity, generated: true, declaration: null, fields, mapper: null }
       responses.set(entity.name, response)
     }
     return response
@@ -294,6 +303,7 @@ export function planProject({ surface, design, objects, settings }: PlanInput): 
             generated: false,
             declaration: responseObjects[0].object,
             fields: pairs(responseObjects[0]),
+            mapper: conversionBetween(conversions, resource.type.name, responseObjects[0].object.name),
           } satisfies ResponseObject)
         : null
 
@@ -316,15 +326,17 @@ export function planProject({ surface, design, objects, settings }: PlanInput): 
       const todos: Todo[] = []
       if (pending) todos.push({ code: 'pending', state: pending, proposed: operation.kind })
       if (onlyRepository && WRITES.includes(kind)) todos.push({ code: 'noService' })
-      const input = pending ? null : inputFor(call, kind, resource, requests)
-      if (input) for (const field of input.fields) if (field.field === null) todos.push({ code: 'inputField', field: field.entity })
+      const input = pending ? null : inputFor(call, kind, resource, requests, conversions)
+      // A conversion of Mapper gives every field its value: nothing is left to the user
+      if (input && !input.mapper)
+        for (const field of input.fields) if (field.field === null) todos.push({ code: 'inputField', field: field.entity })
       let output: OutputConversion = { kind: 'none' }
       if (!pending && !unawaited && returnsEntity(result, resource)) {
         if (userResponse) output = { kind: 'object', object: userResponse }
         else if (settings.response === 'dto' && resource!.type!.fields.length > 0)
           output = { kind: 'object', object: responseOf(resource!.type!) }
       }
-      if (output.kind === 'object')
+      if (output.kind === 'object' && !output.object.mapper)
         for (const field of output.object.fields) if (field.entity === null) todos.push({ code: 'outputField', field: field.field })
       return {
         name: named[index],
