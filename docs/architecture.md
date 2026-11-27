@@ -4,7 +4,7 @@ CRUD2Controller writes the controllers of a program over a CRUD that already exi
 
 Everything runs locally, in the browser or in the desktop version; there is no backend. The user's code is read by hand-written parsers and is never executed, and every proposal comes from explicit, deterministic rules that can be explained.
 
-Nothing is written yet. This page describes the stages to build, the internal model they share and the folders they will live in; each stage is documented in detail as it is written. The decisions behind it are in `decisions.md`, and the files read from and left for the other apps in `interoperability.md`.
+The web screen exists (header, presentation, the three panes and the links); the core is not written yet. This page describes the stages to build, the internal model they share and the folders they will live in; each stage is documented in detail as it is written. The decisions behind it are in `decisions.md`, and the files read from and left for the other apps in `interoperability.md`.
 
 ## Stages
 
@@ -158,7 +158,7 @@ verification/               Docker runners that build the generated projects and
 - **Verified means verified.** A combination is recorded as verified only when `verification/` has built a generated project with it and its tests have passed.
 - **Local first.** Inputs stay in memory. Only preferences are stored.
 
-## Interface (planned)
+## Interface
 
 One screen, following personal_web_style (`layouts/tool-page.md`). The header, the presentation, the links and the footer are those of every tool, exactly as the rest of the site has them, and the workspace is 1440px wide. Its panes are arranged as DB2CRUD's, the previous tool of the chain: the project pane spans the whole width because it holds the settings, the file tree and the code at once.
 
