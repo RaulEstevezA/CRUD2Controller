@@ -87,14 +87,15 @@ function sample(type: TypeRef, project: JavaProject, imports: JavaImports, depth
     const diamond = declared.typeParameters.length > 0 ? '<>' : ''
     return `new ${imports.name(name)}${diamond}(${fields.map((field) => (field.type ? sample(field.type, project, imports, depth + 1) : 'null')).join(', ')})`
   }
-  imports.name(name)
-  return `mock(${name}.class)`
+  // A nested type (`Order.Line`) is named through its outer type
+  imports.type(type)
+  return `mock(${type.name}.class)`
 }
 
 /** The argument matcher of a value the controller builds itself, which the test cannot hold. */
 function anyOf(type: TypeRef): string {
   if (isPrimitive(type)) return `any${type.name[0].toUpperCase()}${type.name.slice(1)}()`
-  return `any(${simple(type.name)}.class)`
+  return `any(${type.name}.class)`
 }
 
 /** The name of a test: `getThrowsNotFoundWhenNothingIsFound`. */

@@ -130,7 +130,12 @@ export class JavaImports {
   }
 
   private add(name: string): void {
-    if (name.includes('.')) return
+    // A nested type of the CRUD (`Order.Line`) is imported through its outer type; a qualified name needs nothing
+    const outer = name.split('.')[0]
+    if (name.includes('.')) {
+      if (this.surface.locations[outer]) this.add(outer)
+      return
+    }
     if (JAVA_LANG.has(name) || PRIMITIVES.has(name) || name === '?' || /^[A-Z]$/.test(name)) return
     const location =
       this.surface.locations[name] ?? (this.objects?.types.some((type) => type.name === name) ? { module: this.objects.module } : null)
