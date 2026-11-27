@@ -13,6 +13,7 @@ import type { Confidence } from '../core/analysis/confidence.ts'
 import type { OperationKind, Reason } from '../core/analysis/operations.ts'
 import type { KeyReason, ResourceReason } from '../core/analysis/resource.ts'
 import type { ComponentRole, RoleSignal } from '../core/surface/types.ts'
+import type { ContainerId, ResponseChoice } from '../core/generators/settings.ts'
 
 /** A number with the language's thousands separator. */
 const number = (locale: string) => (value: number) => value.toLocaleString(locale)
@@ -168,6 +169,29 @@ const en = {
     unknownLanguage: 'The language of the code is not recognized: choose it.',
   } satisfies Record<ReadErrorCode | 'unknownLanguage', string>,
   projectEmpty: 'The generated controllers will appear here.',
+  settingsLabel: 'Settings of the generated controllers',
+  containerLabel: 'Container',
+  containers: {
+    none: 'None: built by hand',
+    spring: 'Spring',
+    cdi: 'Jakarta CDI',
+    aspnet: 'ASP.NET Core',
+    nestjs: 'NestJS',
+    laravel: 'Laravel',
+    symfony: 'Symfony',
+  } satisfies Record<ContainerId, string>,
+  responseLabel: 'Entities returned',
+  responses: { dto: 'As a response DTO', entity: 'As they are' } satisfies Record<ResponseChoice, string>,
+  entityNotice: 'The controllers return the entities as the CRUD gives them: every field goes out, also those meant to stay inside.',
+  verified: 'Verified: controllers with these settings build and pass their tests in Docker.',
+  notVerified: 'Not verified yet with these settings.',
+  copy: 'Copy',
+  copied: 'Copied',
+  downloadFile: 'Download file',
+  downloadZip: (count: number) => `Download .zip (${en$(count)} ${plural(count, 'file', 'files')})`,
+  fileTreeLabel: 'Generated files',
+  fileLabel: (path: string) => `Contents of ${path}`,
+  todoCount: (count: number) => `${en$(count)} TODO`,
 }
 
 /** The shape every language must follow. */
@@ -299,6 +323,30 @@ const es: Messages = {
     unknownLanguage: 'No se reconoce el lenguaje del código: elígelo.',
   },
   projectEmpty: 'Los controladores generados aparecerán aquí.',
+  settingsLabel: 'Ajustes de los controladores generados',
+  containerLabel: 'Contenedor',
+  containers: {
+    none: 'Ninguno: se crean a mano',
+    spring: 'Spring',
+    cdi: 'Jakarta CDI',
+    aspnet: 'ASP.NET Core',
+    nestjs: 'NestJS',
+    laravel: 'Laravel',
+    symfony: 'Symfony',
+  },
+  responseLabel: 'Entidades devueltas',
+  responses: { dto: 'Como DTO de respuesta', entity: 'Tal cual' },
+  entityNotice:
+    'Los controladores devuelven las entidades tal como las da el CRUD: salen todos sus campos, también los que deberían quedarse dentro.',
+  verified: 'Verificado: los controladores con estos ajustes compilan y pasan sus pruebas en Docker.',
+  notVerified: 'Aún no verificado con estos ajustes.',
+  copy: 'Copiar',
+  copied: 'Copiado',
+  downloadFile: 'Descargar archivo',
+  downloadZip: (count: number) => `Descargar .zip (${es$(count)} ${plural(count, 'archivo', 'archivos')})`,
+  fileTreeLabel: 'Archivos generados',
+  fileLabel: (path: string) => `Contenido de ${path}`,
+  todoCount: (count: number) => `${es$(count)} TODO`,
 }
 
 /** Texts of every language, by language. */
