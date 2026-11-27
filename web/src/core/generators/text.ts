@@ -44,3 +44,20 @@ export function compareText(a: string, b: string): number {
   if (x !== y) return x < y ? -1 : 1
   return a < b ? -1 : a > b ? 1 : 0
 }
+
+/** Splits a text into lines of at most `width` characters, at spaces; a longer word keeps its own line. */
+export function wrap(text: string, width: number): string[] {
+  const result: string[] = []
+  let current = ''
+  for (const word of text.split(' ')) {
+    if (current !== '' && current.length + 1 + word.length > width) {
+      result.push(current)
+      current = word
+    } else current = current === '' ? word : `${current} ${word}`
+  }
+  if (current !== '') result.push(current)
+  return result
+}
+
+/** The longest line the generated code writes before breaking it, as the usual style guides of the five languages do. */
+export const LINE_WIDTH = 120

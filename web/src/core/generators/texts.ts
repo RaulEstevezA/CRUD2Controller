@@ -10,6 +10,9 @@ export function resourceText(controller: ControllerPlan): string {
   return controller.resource ? words(controller.resource.name).join(' ') : words(controller.component.name).join(' ')
 }
 
+/** A noun with its article: `a product`, `an order`. */
+export const article = (text: string) => `${/^[aeiou]/i.test(text) ? 'an' : 'a'} ${text}`
+
 /** The plural of the last word: `order line` gives `order lines`, `category` gives `categories`. */
 export function plural(text: string): string {
   if (/[^aeiou]y$/.test(text)) return `${text.slice(0, -1)}ies`
@@ -34,7 +37,7 @@ export function describeMethod(controller: ControllerPlan, method: MethodPlan, n
   const missing = method.notFound ? `; ${notFound} when there is none` : ''
   switch (method.kind) {
     case 'create':
-      return `Creates a ${one}.`
+      return `Creates ${article(one)}.`
     case 'get':
       return `The ${one} with this key${missing}.`
     case 'find':
@@ -44,13 +47,13 @@ export function describeMethod(controller: ControllerPlan, method: MethodPlan, n
     case 'listByParent':
       return `The ${many} with this ${byText(method)}.`
     case 'update':
-      return `Changes a ${one}.`
+      return `Changes ${article(one)}.`
     case 'delete':
-      return `Deletes a ${one}.`
+      return `Deletes ${article(one)}.`
     case 'link':
-      return `Links a ${one} to a ${words(method.call.name).slice(1).map(singular).join(' ')}.`
+      return `Links ${article(one)} to ${article(words(method.call.name).slice(1).map(singular).join(' '))}.`
     case 'unlink':
-      return `Removes the link between a ${one} and a ${words(method.call.name).slice(1).map(singular).join(' ')}.`
+      return `Removes the link between ${article(one)} and ${article(words(method.call.name).slice(1).map(singular).join(' '))}.`
     case 'custom':
       return method.pending ? `Passed on as it is: what it does waits for review.` : `An operation of its own of the ${one}.`
   }
