@@ -106,6 +106,8 @@ const en = {
         return 'No verb recognized: it keeps its own controller method.'
       case 'duplicate':
         return `Also gets by key: ${reason.others.join(', ')}. Choose one.`
+      case 'contract':
+        return 'The crud-contract of DB2CRUD says so.'
     }
   },
   designWaiting: 'The proposed controllers will appear here when the CRUD can be read.',
@@ -270,6 +272,8 @@ const es: Messages = {
         return 'No se reconoce el verbo: tendrá su propio método en el controlador.'
       case 'duplicate':
         return `También obtiene por clave: ${reason.others.join(', ')}. Elige una.`
+      case 'contract':
+        return 'Lo dice el crud-contract de DB2CRUD.'
     }
   },
   designWaiting: 'Los controladores propuestos aparecerán aquí cuando el CRUD se pueda leer.',

@@ -32,6 +32,8 @@ export type Reason =
   | { code: 'missingField'; field: string }
   | { code: 'noVerb' }
   | { code: 'duplicate'; others: string[] }
+  /** DB2CRUD's crud-contract says what the operation is */
+  | { code: 'contract' }
 
 export interface OperationAnalysis {
   operation: Operation
