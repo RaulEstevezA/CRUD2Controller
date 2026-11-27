@@ -223,6 +223,32 @@ class ProductRepository extends ServiceEntityRepository implements \\IteratorAgg
     ])
   })
 
+  it('takes what a method returns from its docblock when the signature says less', () => {
+    const [service] = read(`<?php
+final class ProductService
+{
+    public function __construct(private readonly ProductRepository $products, public int $limit = 50) {}
+
+    /** @return list<Product> */
+    public function listProducts(int $offset = 0): array { return []; }
+
+    /** @return Page<Product> */
+    public function page(): Page { return new Page(); }
+}`).types
+    expect(service.final).toBe(true)
+    const [constructor, list, page] = service.methods
+    expect(list.returns).toEqual({ name: 'list', args: [{ name: 'Product', args: [] }] })
+    expect(list.returnsText).toBe('array')
+    expect(page.returns).toEqual({ name: 'Page', args: [{ name: 'Product', args: [] }] })
+    // Defaults are kept, and which promoted properties can be read from outside
+    expect(list.parameters[0].default).toBe('0')
+    expect(constructor.parameters[1].default).toBe('50')
+    expect(service.fields.map((field) => [field.name, field.public, field.readonly ?? false])).toEqual([
+      ['products', false, true],
+      ['limit', true, false],
+    ])
+  })
+
   it('says why a text cannot be read', () => {
     expect(phpReader.read('')).toEqual({ ok: false, error: { code: 'empty' } })
     expect(phpReader.read('<?php\necho "hello";')).toEqual({ ok: false, error: { code: 'noTypes' } })

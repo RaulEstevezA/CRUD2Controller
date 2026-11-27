@@ -94,6 +94,8 @@ export interface TypeDecl {
   name: string
   kind: TypeKind
   abstract: boolean
+  /** Cannot be extended (`final`): a mocking library cannot stand in for it */
+  final?: boolean
   /** Generic parameters of the type (`<T, ID>`) */
   typeParameters: string[]
   /** Supertypes, extended or implemented, with their generic arguments */

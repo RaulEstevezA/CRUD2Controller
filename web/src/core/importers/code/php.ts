@@ -148,6 +148,7 @@ class Reader {
       name: cursor.next().value,
       kind: TYPE_KEYWORDS[keyword],
       abstract: prefix.modifiers.has('abstract'),
+      ...(prefix.modifiers.has('final') ? { final: true } : {}),
       typeParameters: [],
       supertypes: [],
       annotations: prefix.annotations,
@@ -233,6 +234,12 @@ class Reader {
       returns = readType(cursor, SYNTAX)
       returnsText = cursor.textBetween(this.source, start, cursor.index)
     }
+    // `array` and `Page` say no more; the docblock may: `@return list<Product>`, `@return Page<Product>`
+    const documented = /@(?:phpstan-|psalm-)?return\s+([\\\w]+<[^\n*]+>)/.exec(prefix.docRaw ?? '')
+    if (documented && returns && returns.args.length === 0) {
+      const parsed = readType(new Cursor(tokenize(documented[1], LEXER)), SYNTAX)
+      if (parsed) returns = { ...parsed, ...(returns.nullable ? { nullable: true } : {}) }
+    }
     cursor.skipUntil(['{', ';'])
     if (cursor.is('{')) cursor.skipGroup()
     else cursor.eat(';')
@@ -281,10 +288,24 @@ class Reader {
         continue
       }
       const name = variableName(cursor.next())
-      if (cursor.eat('=')) cursor.skipUntil([','])
-      parameters.push({ name, type: declared, typeText, annotations, variadic })
+      const parameter: ParameterDecl = { name, type: declared, typeText, annotations, variadic }
+      if (cursor.eat('=')) {
+        const valueStart = cursor.index
+        cursor.skipUntil([','])
+        parameter.default = cursor.textBetween(this.source, valueStart, cursor.index)
+      }
+      parameters.push(parameter)
       if (constructor && modifiers.size > 0) {
-        type.fields.push({ name, type: declared, typeText, annotations, static: false, source: { line: start.line, column: start.column } })
+        type.fields.push({
+          name,
+          type: declared,
+          typeText,
+          annotations,
+          static: false,
+          public: modifiers.has('public'),
+          ...(modifiers.has('readonly') ? { readonly: true } : {}),
+          source: { line: start.line, column: start.column },
+        })
       }
       if (!cursor.eat(',')) break
     }
@@ -333,6 +354,9 @@ class Reader {
         typeText,
         annotations: prefix.annotations,
         static: prefix.modifiers.has('static'),
+        // `var` and a property without visibility are public
+        public: !prefix.modifiers.has('private') && !prefix.modifiers.has('protected'),
+        ...(prefix.modifiers.has('readonly') ? { readonly: true } : {}),
         source: { line: prefix.start.line, column: prefix.start.column },
       })
       // A default value, or the hooks of PHP 8.4: `{ get => …; }`
