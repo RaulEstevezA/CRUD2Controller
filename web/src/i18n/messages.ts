@@ -148,7 +148,15 @@ const en = {
   fieldsWithoutMatch: (fields: string[]) => `no match for ${fields.join(', ')}: a TODO in the code`,
   objectsWithoutResource: (count: number) => `${en$(count)} ${plural(count, 'object relates', 'objects relate')} to no resource`,
   inputSectionsLabel: 'What to read',
-  inputSections: { crud: 'CRUD', objects: 'Objects' },
+  inputSections: { crud: 'CRUD', objects: 'Objects', mapper: 'Mapper' },
+  mapperInputLabel: "Mapper's conversions to read",
+  mapperPlaceholder:
+    'Optional: paste the conversions Mapper wrote for your project (toProduct, mapProductToProductResponse…), in the language of the CRUD. The controllers call them instead of copying fields.',
+  mapperWaitCrud: "Mapper's code is read once the CRUD can be read.",
+  mapperWaiting: 'Optional: without it, the controllers copy the fields with the same name and leave a TODO for the rest.',
+  mapperSummary: (count: number) => `${en$(count)} ${plural(count, 'conversion', 'conversions')} found`,
+  mapperNone: 'No conversion found: a function that takes one object and gives another.',
+  convertedByMapper: "converted by Mapper's code",
   objectsInputLabel: 'Outside objects to read',
   objectsPlaceholder:
     'Optional: paste the objects your controllers take and return (ProductRequest, ProductResponse…), in the language of the CRUD.',
@@ -302,7 +310,15 @@ const es: Messages = {
   objectsWithoutResource: (count: number) =>
     `${es$(count)} ${plural(count, 'objeto no se relaciona', 'objetos no se relacionan')} con ningún recurso`,
   inputSectionsLabel: 'Qué leer',
-  inputSections: { crud: 'CRUD', objects: 'Objetos' },
+  inputSections: { crud: 'CRUD', objects: 'Objetos', mapper: 'Mapper' },
+  mapperInputLabel: 'Conversiones de Mapper que leer',
+  mapperPlaceholder:
+    'Opcional: pega las conversiones que Mapper escribió para tu proyecto (toProduct, mapProductToProductResponse…), en el lenguaje del CRUD. Los controladores las llaman en vez de copiar campos.',
+  mapperWaitCrud: 'El código de Mapper se lee cuando el CRUD se puede leer.',
+  mapperWaiting: 'Opcional: sin él, los controladores copian los campos con el mismo nombre y dejan un TODO para el resto.',
+  mapperSummary: (count: number) => `${es$(count)} ${plural(count, 'conversión encontrada', 'conversiones encontradas')}`,
+  mapperNone: 'No se encuentra ninguna conversión: una función que recibe un objeto y devuelve otro.',
+  convertedByMapper: 'lo convierte el código de Mapper',
   objectsInputLabel: 'Objetos de fuera que leer',
   objectsPlaceholder:
     'Opcional: pega los objetos que reciben y devuelven tus controladores (ProductRequest, ProductResponse…), en el lenguaje del CRUD.',
