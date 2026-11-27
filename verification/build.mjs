@@ -2,7 +2,7 @@
  * What a project needs to build the controllers and run their tests, added as the generated CONTROLLERS.md tells the user
  * to: the container the settings register them in and the test libraries, in the language's own build file.
  */
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 /** Mockito for the Java tests, next to the JUnit the project already has. */
@@ -37,7 +37,35 @@ const dependency = ([group, artifact, version]) =>
 /** Packages each container needs, for the TypeScript projects. */
 const NODE_CONTAINERS = { nestjs: { '@nestjs/common': '^11.1.6', 'reflect-metadata': '^0.2.2', rxjs: '^7.8.2' } }
 
+/** Adds a package to a .csproj, unless it already has it. */
+function addPackage(path, name, version) {
+  let project = readFileSync(path, 'utf8')
+  if (project.includes(`Include="${name}"`)) return
+  project = project.replace('</Project>', `  <ItemGroup>\n    <PackageReference Include="${name}" Version="${version}" />\n  </ItemGroup>\n</Project>`)
+  writeFileSync(path, project)
+}
+
+/** Every file of a folder whose name matches, at any depth. */
+function find(folder, pattern) {
+  const found = []
+  const walk = (current) => {
+    for (const name of readdirSync(current)) {
+      const path = join(current, name)
+      if (statSync(path).isDirectory()) walk(path)
+      else if (pattern.test(name)) found.push(path)
+    }
+  }
+  walk(folder)
+  return found
+}
+
 export function addTestDependencies(language, folder, settings) {
+  if (language === 'csharp') {
+    for (const tests of find(folder, /\.Tests\.csproj$/)) addPackage(tests, 'NSubstitute', '5.3.0')
+    if (settings.container === 'aspnet')
+      for (const project of find(folder, /\.csproj$/).filter((path) => !path.endsWith('.Tests.csproj')))
+        addPackage(project, 'Microsoft.Extensions.DependencyInjection.Abstractions', '10.0.0')
+  }
   if (language === 'typescript') {
     const path = join(folder, 'package.json')
     const project = JSON.parse(readFileSync(path, 'utf8'))

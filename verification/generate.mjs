@@ -99,5 +99,6 @@ function objectPath(language, name, content) {
     const packageName = /^package\s+([\w.]+);/m.exec(content)?.[1] ?? ''
     return join('src', 'main', 'java', ...packageName.split('.'), name)
   }
+  // The other languages keep the objects at the path they have under objects/
   return name
 }

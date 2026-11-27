@@ -40,4 +40,11 @@ export const SCENARIOS = [
   { id: 'typescript-mongoose-cursor', language: 'typescript', db2crud: 'mongoose-mongodb-dtos-cursor-by-table', settings: { response: 'entity' } },
   { id: 'typescript-sql-services', language: 'typescript', db2crud: 'typescript-sql-sqlite-defaults' },
   { id: 'typescript-tasks', language: 'typescript', project: 'typescript-tasks', settings: { container: 'nestjs' } },
+  // C#: EF Core with services and with repositories only, record DTOs, plain SQL, the MongoDB driver
+  { id: 'csharp-efcore-services', language: 'csharp', db2crud: 'efcore-sqlite-defaults' },
+  { id: 'csharp-efcore-repositories-only', language: 'csharp', db2crud: 'efcore-sqlite-repositories-only', settings: { container: 'aspnet' } },
+  { id: 'csharp-efcore-record-dtos', language: 'csharp', db2crud: 'efcore-postgresql-record-dtos-patch' },
+  { id: 'csharp-sql-services', language: 'csharp', db2crud: 'csharp-sql-sqlite-defaults', settings: { response: 'entity' } },
+  { id: 'csharp-mongodriver-repositories-only', language: 'csharp', db2crud: 'mongodriver-mongodb-repositories-only' },
+  { id: 'csharp-orders', language: 'csharp', project: 'csharp-orders', settings: { container: 'aspnet' } },
 ].map((scenario) => ({ ...scenario, settings: { ...DEFAULTS, ...scenario.settings } }))
