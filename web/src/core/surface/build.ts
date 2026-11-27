@@ -9,7 +9,7 @@
 import type { CodeFile, MethodDecl, TypeDecl, TypeRef } from '../code/declarations.ts'
 import { C_LIKE, Cursor, tokenize } from '../code/lexer.ts'
 import { readType } from '../code/typeSyntax.ts'
-import type { ComponentRole, CrudComponent, CrudSurface, LanguageId, Operation, RoleSignal } from './types.ts'
+import type { ComponentRole, CrudComponent, CrudSurface, TypeLocation, LanguageId, Operation, RoleSignal } from './types.ts'
 
 /** An operation a framework interface gives, written with its generic parameters (`Optional<T>`). */
 export interface InheritedOperation {
@@ -191,11 +191,15 @@ function unique(inherited: Operation[], declared: Operation[]): Operation[] {
  * @param vocabulary What the language says about components.
  * @returns The components, with their operations, and the other types.
  */
-export function buildSurface(files: CodeFile[], vocabulary: Vocabulary): CrudSurface {
+export function buildSurface(files: (CodeFile & { name?: string })[], vocabulary: Vocabulary): CrudSurface {
   const index = frameworkIndex(vocabulary)
   const found: { type: TypeDecl; module: string; role: ReturnType<typeof roleOf> }[] = files.flatMap((file) =>
     file.types.map((type) => ({ type, module: file.module, role: roleOf(type, vocabulary, index) })),
   )
+  const locations: Record<string, TypeLocation> = {}
+  for (const file of files)
+    for (const type of file.types)
+      if (!type.outer) locations[type.name] = file.name ? { module: file.module, file: file.name } : { module: file.module }
   const interfaces = new Set(found.filter((item) => item.role && item.type.kind === 'interface').map((item) => item.type.name))
   const implementations = new Set(
     found
@@ -226,5 +230,5 @@ export function buildSurface(files: CodeFile[], vocabulary: Vocabulary): CrudSur
     if (role.base) component.base = role.base
     components.push(component)
   }
-  return { origin: 'code', language: vocabulary.language, components, types }
+  return { origin: 'code', language: vocabulary.language, components, types, locations }
 }

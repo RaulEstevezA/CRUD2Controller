@@ -35,6 +35,8 @@ describe('the language registry', () => {
       { name: 'app/service.py', text: SAMPLES.python },
     ])
     expect(result.ok && result.surface.components.map((component) => component.name)).toEqual(['ProductRepository', 'ProductService'])
+    // Where each one lives, to import it from the controllers
+    expect(result.ok && result.surface.locations.ProductRepository).toEqual({ module: '', file: 'app/repository.py' })
   })
 
   it('says which file cannot be read, and when no language is recognized', () => {

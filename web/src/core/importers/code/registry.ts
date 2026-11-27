@@ -72,11 +72,11 @@ export function readSurface(sources: SourceText[], languageId?: LanguageId): Sur
     ? LANGUAGES.find((item) => item.id === languageId)!
     : detectLanguage(sources.map((source) => source.text).join('\n'))
   if (!language) return { ok: false, error: { code: 'unknownLanguage' } }
-  const files: CodeFile[] = []
+  const files: (CodeFile & { name?: string })[] = []
   let lastEmpty: { error: ReadError; source?: string } | null = null
   for (const source of sources) {
     const result = language.reader.read(source.text)
-    if (result.ok) files.push(result.file)
+    if (result.ok) files.push(source.name ? { ...result.file, name: source.name } : result.file)
     else if (result.error.code === 'empty' || result.error.code === 'noTypes') lastEmpty = { error: result.error, source: source.name }
     else return { ok: false, error: result.error, source: source.name }
   }

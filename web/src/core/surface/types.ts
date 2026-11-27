@@ -56,4 +56,12 @@ export interface CrudSurface {
   components: CrudComponent[]
   /** DTOs, entities and enums: every read type that is not a component */
   types: TypeDecl[]
+  /** Where each type and component was declared, by name, to import it from the generated code */
+  locations: Record<string, TypeLocation>
+}
+
+/** Where a type was declared: its package, namespace or module, and its file when the input names it. */
+export interface TypeLocation {
+  module: string
+  file?: string
 }
