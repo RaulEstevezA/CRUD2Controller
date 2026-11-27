@@ -107,6 +107,19 @@ describe('buildSurface', () => {
     expect(surface.types).toEqual([])
   })
 
+  it('takes a class named after a component interface, with all its methods, as its implementation', () => {
+    // Python's protocols are implemented without saying so
+    const surface = buildSurface(
+      files(
+        'interface CustomerRepository { Optional<Customer> findById(Long id); }',
+        'class MemoryCustomerRepository { public Optional<Customer> findById(Long id) { return null; } }',
+        'class CachedCustomerRepository { public void clear() {} }',
+      ),
+      VOCABULARY,
+    )
+    expect(surface.components.map((component) => component.name)).toEqual(['CustomerRepository', 'CachedCustomerRepository'])
+  })
+
   it('keeps overloads that differ only in the type of their parameters', () => {
     const vocabulary: Vocabulary = {
       ...VOCABULARY,

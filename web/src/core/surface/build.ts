@@ -201,9 +201,25 @@ export function buildSurface(files: (CodeFile & { name?: string })[], vocabulary
     for (const type of file.types)
       if (!type.outer) locations[type.name] = file.name ? { module: file.module, file: file.name } : { module: file.module }
   const interfaces = new Set(found.filter((item) => item.role && item.type.kind === 'interface').map((item) => item.type.name))
+  // A class that offers every method of a component interface and is named after it (`SqlProductRepository`)
+  // implements it, also where the language does not say so (Python's protocols)
+  const interfaceMethods = new Map(
+    found
+      .filter((item) => item.role && item.type.kind === 'interface')
+      .map((item) => [item.type.name, item.type.methods.map((method) => method.name)]),
+  )
+  const implementsByName = (type: TypeDecl) =>
+    [...interfaceMethods.entries()].some(
+      ([name, methods]) =>
+        type.name !== name && type.name.endsWith(name) && methods.every((method) => type.methods.some((own) => own.name === method)),
+    )
   const implementations = new Set(
     found
-      .filter((item) => item.type.kind === 'class' && item.type.supertypes.some((supertype) => interfaces.has(simpleName(supertype.name))))
+      .filter(
+        (item) =>
+          item.type.kind === 'class' &&
+          (item.type.supertypes.some((supertype) => interfaces.has(simpleName(supertype.name))) || implementsByName(item.type)),
+      )
       .map((item) => item.type),
   )
 
