@@ -7,6 +7,7 @@
 import { analyzeSurface, type SurfaceAnalysis } from '../core/analysis/analyze.ts'
 import { detectLanguage, readSurface, type SurfaceResult } from '../core/importers/code/registry.ts'
 import { LANGUAGES } from '../core/importers/code/registry.ts'
+import { readConversions, type Conversion } from '../core/objects/conversions.ts'
 import { matchObjects, type ObjectMatch } from '../core/objects/match.ts'
 import type { CodeFile } from '../core/code/declarations.ts'
 import type { ReadError } from '../core/code/reader.ts'
@@ -17,9 +18,15 @@ export interface CrudInput {
   text: string
   language: LanguageId | 'auto'
   objects: string
+  /** The conversions Mapper wrote for the user's project, if any: the controllers call them */
+  mapper?: string
 }
 
-export const EMPTY_INPUT: CrudInput = { text: '', language: 'auto', objects: '' }
+export const EMPTY_INPUT: CrudInput = { text: '', language: 'auto', objects: '', mapper: '' }
+
+/** Mapper's code: none given, the conversions found in it, or why it cannot be read. */
+export type MapperRead =
+  { state: 'empty' } | { state: 'read'; conversions: Conversion[]; file: CodeFile } | { state: 'error'; error: ReadError }
 
 /** The outside objects: none given, related to the components, or why they cannot be read. */
 export type ObjectsRead =
@@ -31,7 +38,14 @@ export type ObjectsRead =
 /** What was read: nothing yet, or the result in a language, with its analysis and objects when it could be read. */
 export type CrudRead =
   | { state: 'empty' }
-  | { state: 'read'; language: LanguageId | null; result: SurfaceResult; analysis: SurfaceAnalysis | null; objects: ObjectsRead }
+  | {
+      state: 'read'
+      language: LanguageId | null
+      result: SurfaceResult
+      analysis: SurfaceAnalysis | null
+      objects: ObjectsRead
+      mapper: MapperRead
+    }
 
 /**
  * Reads the input. An empty text is not an error: it waits for the user. The objects are read in the
@@ -51,7 +65,15 @@ export function readCrud(input: CrudInput): CrudRead {
     result,
     analysis,
     objects: readObjects(input.objects, result.ok ? result.surface.language : null, analysis),
+    mapper: readMapper(input.mapper ?? '', result.ok ? result.surface.language : null),
   }
+}
+
+/** Reads Mapper's code in the language of the CRUD, as it belongs to the same program. */
+function readMapper(text: string, language: LanguageId | null): MapperRead {
+  if (text.trim() === '' || !language) return { state: 'empty' }
+  const read = LANGUAGES.find((item) => item.id === language)!.reader.read(text)
+  return read.ok ? { state: 'read', conversions: readConversions(read.file), file: read.file } : { state: 'error', error: read.error }
 }
 
 function readObjects(text: string, language: LanguageId | null, analysis: SurfaceAnalysis | null): ObjectsRead {
@@ -63,11 +85,36 @@ function readObjects(text: string, language: LanguageId | null, analysis: Surfac
 }
 
 /** Objects that wait for review: unsure of their component, or with fields that match nothing. */
-export function pendingObjects(objects: ObjectsRead): number {
+export function pendingObjects(objects: ObjectsRead, converted: ReadonlySet<string> = new Set()): number {
   if (objects.state !== 'read') return 0
+  // A field with no match is not pending when Mapper's code converts the object: it gives that field its value
   return objects.matches.filter(
-    (match) => match.component && (match.confidence !== 'exact' || match.fields.some((field) => field.confidence !== 'exact')),
+    (match) =>
+      match.component &&
+      (match.confidence !== 'exact' || (!converted.has(match.object.name) && match.fields.some((field) => field.confidence !== 'exact'))),
   ).length
+}
+
+/** The objects Mapper's code converts to or from the resource of their component. */
+export function convertedObjects(read: CrudRead): ReadonlySet<string> {
+  if (read.state !== 'read' || read.objects.state !== 'read' || read.mapper.state !== 'read' || !read.analysis) return new Set()
+  const { conversions } = read.mapper
+  const resources = new Map(read.analysis.components.map((item) => [item.component.name, item.resource?.name ?? null]))
+  return new Set(
+    read.objects.matches
+      .filter((match) => {
+        const resource = match.component ? resources.get(match.component) : null
+        return (
+          !!resource &&
+          conversions.some(
+            (conversion) =>
+              (conversion.from === match.object.name && conversion.to === resource) ||
+              (conversion.from === resource && conversion.to === match.object.name),
+          )
+        )
+      })
+      .map((match) => match.object.name),
+  )
 }
 
 /** The language a file is written in, by its extension; `null` when its name does not say. */
