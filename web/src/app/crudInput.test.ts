@@ -58,6 +58,25 @@ describe('readCrud', () => {
     expect(pendingObjects(read.objects, converted)).toBe(1)
   })
 
+  it("takes DB2CRUD's contract as sure for the operations it lists, and says why it cannot be read", () => {
+    const contract = JSON.stringify({
+      format: 'crud-contract',
+      version: 1,
+      stack: { language: 'java' },
+      services: [{ name: 'ProductRepository', operations: [{ name: 'deleteById', kind: 'delete' }] }],
+    })
+    const read = readCrud({ text: JAVA, language: 'auto', objects: '', contract })
+    if (read.state !== 'read' || !read.analysis) throw new Error('not read')
+    expect(read.contract).toEqual({ state: 'read', matched: 1 })
+    const deleteById = read.analysis.components[0].operations.find((operation) => operation.operation.name === 'deleteById')!
+    expect([deleteById.kind, deleteById.confidence, deleteById.reasons]).toEqual(['delete', 'exact', [{ code: 'contract' }]])
+    const other = readCrud({ text: JAVA, language: 'auto', objects: '', contract: contract.replace('"java"', '"python"') })
+    expect(other.state === 'read' && other.contract).toEqual({
+      state: 'error',
+      error: { ok: false, error: 'language', language: 'python' },
+    })
+  })
+
   it('tells the language of a file by its extension', () => {
     expect(['service.py', 'Repo.java', 'user.service.ts', 'Product.cs', 'Product.php', 'notes.txt'].map(languageOfName)).toEqual([
       'python',

@@ -7,6 +7,7 @@
 import { analyzeSurface, type SurfaceAnalysis } from '../core/analysis/analyze.ts'
 import { detectLanguage, readSurface, type SurfaceResult } from '../core/importers/code/registry.ts'
 import { LANGUAGES } from '../core/importers/code/registry.ts'
+import { applyCrudContract, readCrudContract, type ContractRead, type CrudContract } from '../core/importers/contract/crudContract.ts'
 import { readConversions, type Conversion } from '../core/objects/conversions.ts'
 import { matchObjects, type ObjectMatch } from '../core/objects/match.ts'
 import type { CodeFile } from '../core/code/declarations.ts'
@@ -20,6 +21,8 @@ export interface CrudInput {
   objects: string
   /** The conversions Mapper wrote for the user's project, if any: the controllers call them */
   mapper?: string
+  /** The crud-contract.json of DB2CRUD, if the CRUD comes from it: what each operation is */
+  contract?: string
 }
 
 export const EMPTY_INPUT: CrudInput = { text: '', language: 'auto', objects: '', mapper: '' }
@@ -45,7 +48,12 @@ export type CrudRead =
       analysis: SurfaceAnalysis | null
       objects: ObjectsRead
       mapper: MapperRead
+      contract: ContractState
     }
+
+/** DB2CRUD's contract: none given, how many operations of the code it made sure of, or why it cannot be read. */
+export type ContractState =
+  { state: 'empty' } | { state: 'read'; matched: number } | { state: 'error'; error: Extract<ContractRead, { ok: false }> }
 
 /**
  * Reads the input. An empty text is not an error: it waits for the user. The objects are read in the
@@ -58,7 +66,11 @@ export function readCrud(input: CrudInput): CrudRead {
   if (input.text.trim() === '') return { state: 'empty' }
   const language = input.language === 'auto' ? (detectLanguage(input.text)?.id ?? null) : input.language
   const result = language ? readSurface([{ text: input.text }], language) : readSurface([{ text: input.text }])
-  const analysis = result.ok ? analyzeSurface(result.surface) : null
+  const analyzed = result.ok ? analyzeSurface(result.surface) : null
+  // The contract, when given, says what each operation it lists is: the code says the rest
+  const contract = readContract(input.contract ?? '', result.ok ? result.surface.language : null)
+  const applied = analyzed && contract.state === 'read' ? applyCrudContract(analyzed, contract.contract) : null
+  const analysis = applied?.analysis ?? analyzed
   return {
     state: 'read',
     language,
@@ -66,7 +78,22 @@ export function readCrud(input: CrudInput): CrudRead {
     analysis,
     objects: readObjects(input.objects, result.ok ? result.surface.language : null, analysis),
     mapper: readMapper(input.mapper ?? '', result.ok ? result.surface.language : null),
+    contract:
+      contract.state === 'read'
+        ? { state: 'read', matched: applied?.matched ?? 0 }
+        : contract.state === 'error'
+          ? contract
+          : { state: 'empty' },
   }
+}
+
+function readContract(
+  text: string,
+  language: LanguageId | null,
+): { state: 'empty' } | { state: 'read'; contract: CrudContract } | Extract<ContractState, { state: 'error' }> {
+  if (text.trim() === '' || !language) return { state: 'empty' }
+  const read = readCrudContract(text, language)
+  return read.ok ? { state: 'read', contract: read.contract } : { state: 'error', error: read }
 }
 
 /** Reads Mapper's code in the language of the CRUD, as it belongs to the same program. */
