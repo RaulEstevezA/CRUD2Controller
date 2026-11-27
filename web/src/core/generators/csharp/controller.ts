@@ -98,7 +98,12 @@ export function responseValues(response: ResponseObject, variable: string): { va
 }
 
 /** The name of the conversion of an entity into a response: `ProductResponse.From`, or a helper for one the user gave. */
-const convert = (response: ResponseObject) => (response.generated ? `${response.name}.From` : `To${response.name}`)
+function convert(response: ResponseObject, usings: CSharpUsings): string {
+  // A conversion of Mapper's code: a static method, extension methods too, called as a method group
+  if (response.mapper && response.mapper.call.kind !== 'function')
+    return `${usings.name(response.mapper.call.owner)}.${response.mapper.call.name}`
+  return response.generated ? `${response.name}.From` : `To${response.name}`
+}
 
 /** Whether a page type can turn its rows into something else: one the CRUD gives a `Map`. */
 function pageMaps(type: TypeRef, project: CSharpProject): boolean {
@@ -123,7 +128,11 @@ function body(
 ): { returns: string; lines: string[] } {
   const { call, result, input, output } = method
   const args = call.parameters.map((parameter, index) =>
-    input && index === input.parameter ? `To${input.entity.name}(request)` : parameter.name,
+    input && index === input.parameter
+      ? input.mapper && input.mapper.call.kind !== 'function'
+        ? `${usings.name(input.mapper.call.owner)}.${input.mapper.call.name}(request)`
+        : `To${input.entity.name}(request)`
+      : parameter.name,
   )
   const awaited = call.async ? 'await ' : ''
   const invocation = `${awaited}${fieldName(controller)}.${call.name}(${args.join(', ')})`
@@ -140,22 +149,22 @@ function body(
     const item = result.item ? csharpType({ ...result.item, nullable: false }) : 'object'
     const throwing = `${invocation} ?? throw ${project.notFound.create(controller.resource?.name ?? controller.component.name, key)}`
     if (!response) return { returns: task(item), lines: [`return ${throwing};`] }
-    return { returns: task(response.name), lines: [`var found = ${throwing};`, `return ${convert(response)}(found);`] }
+    return { returns: task(response.name), lines: [`var found = ${throwing};`, `return ${convert(response, usings)}(found);`] }
   }
   if (!response || !value) return { returns: declared, lines: [`return ${invocation};`] }
   switch (result.shape) {
     case 'one':
-      return { returns: task(response.name), lines: [`return ${convert(response)}(${invocation});`] }
+      return { returns: task(response.name), lines: [`return ${convert(response, usings)}(${invocation});`] }
     case 'optional':
       return {
         returns: task(`${response.name}?`),
-        lines: [`var found = ${invocation};`, `return found is null ? null : ${convert(response)}(found);`],
+        lines: [`var found = ${invocation};`, `return found is null ? null : ${convert(response, usings)}(found);`],
       }
     case 'many':
-      return { returns: task(`List<${response.name}>`), lines: [`return (${invocation}).Select(${convert(response)}).ToList();`] }
+      return { returns: task(`List<${response.name}>`), lines: [`return (${invocation}).Select(${convert(response, usings)}).ToList();`] }
     case 'page':
       if (pageMaps(value, project))
-        return { returns: task(withItem(value, response.name)), lines: [`return (${invocation}).Map(${convert(response)});`] }
+        return { returns: task(withItem(value, response.name)), lines: [`return (${invocation}).Map(${convert(response, usings)});`] }
       return {
         returns: declared,
         lines: [
@@ -240,10 +249,13 @@ export function controllerFile(controller: ControllerPlan, project: CSharpProjec
   const name = controllerName(controller)
   const component = usings.name(controller.component.name)
   const methods = controller.methods.map((method) => methodText(controller, method, project, usings))
-  const inputs = new Map(controller.methods.filter((method) => method.input).map((method) => [method.input!.object.name, method.input!]))
+  // A conversion of Mapper's code takes the place of a helper
+  const inputs = new Map(
+    controller.methods.filter((method) => method.input && !method.input.mapper).map((method) => [method.input!.object.name, method.input!]),
+  )
   const responses = new Map(
     controller.methods.flatMap((method) =>
-      method.output.kind === 'object' && !method.output.object.generated
+      method.output.kind === 'object' && !method.output.object.generated && !method.output.object.mapper
         ? [[method.output.object.name, method.output.object] as const]
         : [],
     ),

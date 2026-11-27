@@ -98,9 +98,11 @@ export function responseValues(response: ResponseObject, variable: string): { va
 }
 
 /** The callable that turns an entity into its response: `ProductResponse::fromEntity(...)`. */
-const converter = (response: ResponseObject) => (response.generated ? `${response.name}::fromEntity(...)` : `self::to${response.name}(...)`)
-const convert = (response: ResponseObject, value: string) =>
-  response.generated ? `${response.name}::fromEntity(${value})` : `self::to${response.name}(${value})`
+function converter(response: ResponseObject): string {
+  if (response.mapper && response.mapper.call.kind !== 'function') return `${response.mapper.call.owner}::${response.mapper.call.name}(...)`
+  return response.generated ? `${response.name}::fromEntity(...)` : `self::to${response.name}(...)`
+}
+const convert = (response: ResponseObject, value: string) => converter(response).replace(/\(\.\.\.\)$/, `(${value})`)
 
 /** Whether a page type can turn its rows into something else: one the CRUD gives a `map`. */
 function pageMaps(type: TypeRef, project: PhpProject): boolean {
@@ -118,8 +120,15 @@ function body(
 ): { returns: string; tag: string | null; lines: string[] } {
   const { call, result, input, output } = method
   const args = call.parameters.map((parameter, index) =>
-    input && index === input.parameter ? `self::to${input.entity.name}($request)` : `${parameter.variadic ? '...' : ''}$${parameter.name}`,
+    input && index === input.parameter
+      ? input.mapper && input.mapper.call.kind !== 'function'
+        ? `${uses.name(input.mapper.call.owner)}::${input.mapper.call.name}($request)`
+        : `self::to${input.entity.name}($request)`
+      : `${parameter.variadic ? '...' : ''}$${parameter.name}`,
   )
+  // A conversion of Mapper's code from the entity, used where the response would be built
+  if (output.kind === 'object' && output.object.mapper && output.object.mapper.call.kind !== 'function')
+    uses.name(output.object.mapper.call.owner)
   const invocation = `$this->${propertyName(controller)}->${call.name}(${args.join(', ')})`
   uses.type(call.returns)
   const declared = call.returnsText || 'mixed'
@@ -252,10 +261,13 @@ export function controllerFile(controller: ControllerPlan, project: PhpProject):
   const name = controllerName(controller)
   const component = uses.name(controller.component.name)
   const methods = controller.methods.map((method) => methodText(controller, method, project, uses))
-  const inputs = new Map(controller.methods.filter((method) => method.input).map((method) => [method.input!.object.name, method.input!]))
+  // A conversion of Mapper's code takes the place of a helper
+  const inputs = new Map(
+    controller.methods.filter((method) => method.input && !method.input.mapper).map((method) => [method.input!.object.name, method.input!]),
+  )
   const responses = new Map(
     controller.methods.flatMap((method) =>
-      method.output.kind === 'object' && !method.output.object.generated
+      method.output.kind === 'object' && !method.output.object.generated && !method.output.object.mapper
         ? [[method.output.object.name, method.output.object] as const]
         : [],
     ),

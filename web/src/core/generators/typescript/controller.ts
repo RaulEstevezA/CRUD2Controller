@@ -10,6 +10,7 @@ import { lines, LINE_WIDTH, wrap, type Lines } from '../text.ts'
 import { pascal, type ControllerPlan, type InputConversion, type MethodPlan, type ResponseObject } from '../plan.ts'
 import { article, describeMethod, todoText } from '../texts.ts'
 import type { GeneratorInput } from '../types.ts'
+import type { Conversion } from '../../objects/conversions.ts'
 import { TypeScriptImports } from './modules.ts'
 
 const simple = (name: string) => name.split('.').pop()!
@@ -29,6 +30,13 @@ export const methodName = (method: MethodPlan) => camel(method.name)
 
 /** The function that turns an entity into its generated response: `toProductResponse`. */
 export const responseFunction = (response: ResponseObject) => `to${response.name}`
+
+/** A conversion of Mapper's code as a function to call: `mapUserDtoToUser`, `UserDtoMapper.toUser`. */
+function mapperReference(conversion: Conversion, imports: TypeScriptImports): string {
+  const { call } = conversion
+  if (call.kind === 'function') return imports.value(call.name)
+  return `${imports.value(call.owner)}.${call.name}`
+}
 
 /** A documentation comment: on one line when it fits, else wrapped. */
 export function jsdoc(text: string, indent: string): string[] {
@@ -141,7 +149,8 @@ function body(
 ): { returns: string | null; lines: string[] } {
   const { call, result, input, output } = method
   const args = call.parameters.map((parameter, index) => {
-    if (input && index === input.parameter) return `to${input.entity.name}(request)`
+    if (input && index === input.parameter)
+      return `${input.mapper ? mapperReference(input.mapper, imports) : `to${input.entity.name}`}(request)`
     return parameter.variadic ? `...${parameter.name}` : parameter.name
   })
   const awaited = call.async ? 'await ' : ''
@@ -151,11 +160,12 @@ function body(
   const wrapped = (type: string) => (call.async ? `Promise<${type}>` : type)
   if (result.shape === 'none') return { returns: declared, lines: [invocation] }
   const response = output.kind === 'object' ? output.object : null
-  const convert = (value: string) => `${responseFunction(response!)}(${value})`
-  if (response?.generated) {
-    imports.value(responseFunction(response))
-    imports.typeName(response.name)
-  }
+  // The function that turns an entity into its response: a conversion of Mapper's code, or the one written
+  const converter = response ? (response.mapper ? mapperReference(response.mapper, imports) : responseFunction(response)) : ''
+  const convert = (value: string) => `${converter}(${value})`
+  if (response?.generated && !response.mapper) imports.value(responseFunction(response))
+  // The type of the response is written in the signature, whoever builds it
+  if (response) imports.typeName(response.name)
   if (method.notFound) {
     imports.value(project.notFound.name)
     const names = call.parameters.map((parameter) => parameter.name)
@@ -180,13 +190,13 @@ function body(
         lines: [`const found = ${invocation}`, `return found === null || found === undefined ? null : ${convert('found')}`],
       }
     case 'many':
-      return { returns: wrapped(`${response.name}[]`), lines: [`return (${invocation}).map(${responseFunction(response)})`] }
+      return { returns: wrapped(`${response.name}[]`), lines: [`return (${invocation}).map(${converter})`] }
     case 'page': {
       const pageType = call.async ? call.returns.args[0] : call.returns
       if (pageType && pageItems(pageType, project)) {
         return {
           returns: wrapped(withItem(pageType, response.name)),
-          lines: [`const page = ${invocation}`, `return { ...page, items: page.items.map(${responseFunction(response)}) }`],
+          lines: [`const page = ${invocation}`, `return { ...page, items: page.items.map(${converter}) }`],
         }
       }
       return {
@@ -248,10 +258,13 @@ export function controllerFile(controller: ControllerPlan, project: TypeScriptPr
       ? `  // TODO: Nest cannot inject the interface ${controller.component.name} by its type: give it a token with @Inject.`
       : null
   const methods = controller.methods.map((method) => methodText(controller, method, project, imports))
-  const inputs = new Map(controller.methods.filter((method) => method.input).map((method) => [method.input!.object.name, method.input!]))
+  // A conversion of Mapper's code takes the place of a helper
+  const inputs = new Map(
+    controller.methods.filter((method) => method.input && !method.input.mapper).map((method) => [method.input!.object.name, method.input!]),
+  )
   const responses = new Map(
     controller.methods.flatMap((method) =>
-      method.output.kind === 'object' && !method.output.object.generated
+      method.output.kind === 'object' && !method.output.object.generated && !method.output.object.mapper
         ? [[method.output.object.name, method.output.object] as const]
         : [],
     ),

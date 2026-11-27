@@ -10,6 +10,7 @@ import { lines, LINE_WIDTH, wrap, type Lines } from '../text.ts'
 import { pascal, type ControllerPlan, type InputConversion, type MethodPlan, type ResponseObject } from '../plan.ts'
 import { article, describeMethod, todoText } from '../texts.ts'
 import type { GeneratorInput } from '../types.ts'
+import type { Conversion } from '../../objects/conversions.ts'
 import { PythonImports } from './modules.ts'
 
 const simple = (name: string) => name.split('.').pop()!
@@ -75,8 +76,16 @@ export function valueType(field: FieldDecl, imports: PythonImports, scope?: stri
 /** Whether a field of an object can be read from outside: not `_private`. */
 const readable = (field: FieldDecl) => !field.name.startsWith('_')
 
+/** The call of a conversion of Mapper's code on a value: `map_user_dto_to_user(request)`. */
+function mapperCall(conversion: Conversion, value: string, imports: PythonImports): string {
+  const { call } = conversion
+  if (call.kind === 'function') return `${imports.name(call.name)}(${value})`
+  return `${imports.name(call.owner)}.${call.name}(${value})`
+}
+
 /** The expression that turns an entity into its response: `ProductResponse.from_entity(product)`. */
-function convert(response: ResponseObject, value: string): string {
+function convert(response: ResponseObject, value: string, imports: PythonImports): string {
+  if (response.mapper) return mapperCall(response.mapper, value, imports)
   return response.generated ? `${response.name}.from_entity(${value})` : `_to_${snake(words(response.name))}(${value})`
 }
 
@@ -99,7 +108,8 @@ function body(
 ): { returns: string | null; lines: string[] } {
   const { call, result, input, output } = method
   const args = call.parameters.map((parameter, index) => {
-    if (input && index === input.parameter) return `_to_${snake(words(input.entity.name))}(request)`
+    if (input && index === input.parameter)
+      return input.mapper ? mapperCall(input.mapper, 'request', imports) : `_to_${snake(words(input.entity.name))}(request)`
     return parameter.variadic ? `*${parameter.name}` : parameter.name
   })
   const awaited = call.async ? 'await ' : ''
@@ -123,27 +133,27 @@ function body(
         'found = ' + invocation,
         'if found is None:',
         `    raise ${project.notFound.create(controller.resource?.name ?? controller.component.name, key)}`,
-        `return ${response ? convert(response, 'found') : 'found'}`,
+        `return ${response ? convert(response, 'found', imports) : 'found'}`,
       ],
     }
   }
   if (!response || !call.returns) return { returns: declared, lines: [`return ${invocation}`] }
   switch (result.shape) {
     case 'one':
-      return { returns: response.name, lines: [`return ${convert(response, invocation)}`] }
+      return { returns: response.name, lines: [`return ${convert(response, invocation, imports)}`] }
     case 'optional':
       return {
         returns: `${response.name} | None`,
-        lines: [`found = ${invocation}`, `return None if found is None else ${convert(response, 'found')}`],
+        lines: [`found = ${invocation}`, `return None if found is None else ${convert(response, 'found', imports)}`],
       }
     case 'many':
-      return { returns: `list[${response.name}]`, lines: [`return [${convert(response, 'item')} for item in ${invocation}]`] }
+      return { returns: `list[${response.name}]`, lines: [`return [${convert(response, 'item', imports)} for item in ${invocation}]`] }
     case 'page':
       if (pageItems(call.returns, project)) {
         imports.from('dataclasses', 'replace')
         return {
           returns: `${simple(call.returns.name)}[${response.name}]`,
-          lines: [`page = ${invocation}`, `return replace(page, items=[${convert(response, 'item')} for item in page.items])`],
+          lines: [`page = ${invocation}`, `return replace(page, items=[${convert(response, 'item', imports)} for item in page.items])`],
         }
       }
       return {
@@ -262,10 +272,13 @@ export function controllerFile(controller: ControllerPlan, project: PythonProjec
   const name = controllerName(controller)
   const component = imports.name(controller.component.name)
   const methods = controller.methods.map((method) => methodText(controller, method, project, imports))
-  const inputs = new Map(controller.methods.filter((method) => method.input).map((method) => [method.input!.object.name, method.input!]))
+  // A conversion of Mapper's code takes the place of a helper
+  const inputs = new Map(
+    controller.methods.filter((method) => method.input && !method.input.mapper).map((method) => [method.input!.object.name, method.input!]),
+  )
   const responses = new Map(
     controller.methods.flatMap((method) =>
-      method.output.kind === 'object' && !method.output.object.generated
+      method.output.kind === 'object' && !method.output.object.generated && !method.output.object.mapper
         ? [[method.output.object.name, method.output.object] as const]
         : [],
     ),

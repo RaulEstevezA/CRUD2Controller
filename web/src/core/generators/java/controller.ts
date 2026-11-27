@@ -9,6 +9,7 @@ import { lines, LINE_WIDTH, wrap, type Lines } from '../text.ts'
 import { pascal, type ControllerPlan, type InputConversion, type MethodPlan, type ResponseObject } from '../plan.ts'
 import { article, describeMethod, todoText } from '../texts.ts'
 import type { GeneratorInput } from '../types.ts'
+import type { Conversion } from '../../objects/conversions.ts'
 import { buildObject, readField, returnObject, sameType } from './access.ts'
 import { JavaImports } from './types.ts'
 
@@ -45,8 +46,25 @@ const entityHelper = (input: InputConversion) => `to${input.entity.name}`
 const responseHelper = (response: ResponseObject) => `to${response.name}`
 
 /** A reference to the function that turns an entity into its response: `ProductResponse::from`. */
-function responseReference(controller: ControllerPlan, response: ResponseObject): string {
+function responseReference(controller: ControllerPlan, response: ResponseObject, imports: JavaImports): string {
+  if (response.mapper) return mapperReference(response.mapper, imports)
   return response.generated ? `${response.name}::from` : `${controllerName(controller)}::${responseHelper(response)}`
+}
+
+/** The call of a conversion of Mapper's code on a value: `UserDtoMapper.toUser(request)`. */
+function mapperCall(conversion: Conversion, value: string, imports: JavaImports): string {
+  const { call } = conversion
+  if (call.kind === 'mapstruct')
+    return `${imports.qualified('org.mapstruct.factory.Mappers')}.getMapper(${imports.name(call.owner)}.class).${call.name}(${value})`
+  return `${call.kind === 'static' ? `${imports.name(call.owner)}.` : ''}${call.name}(${value})`
+}
+
+/** A reference to a conversion of Mapper's code, to map many values: `UserDtoMapper::toUser`. */
+function mapperReference(conversion: Conversion, imports: JavaImports): string {
+  const { call } = conversion
+  if (call.kind === 'mapstruct')
+    return `${imports.qualified('org.mapstruct.factory.Mappers')}.getMapper(${imports.name(call.owner)}.class)::${call.name}`
+  return `${call.kind === 'static' ? imports.name(call.owner) : 'this'}::${call.name}`
 }
 
 /** The type of the parameter the controller takes in place of the CRUD's one. */
@@ -87,7 +105,11 @@ function body(
 ): { returns: string; lines: string[] } {
   const { call, result, input, output } = method
   const args = call.parameters.map((parameter, index) =>
-    input && index === input.parameter ? `${entityHelper(input)}(request)` : parameter.name,
+    input && index === input.parameter
+      ? input.mapper
+        ? mapperCall(input.mapper, 'request', imports)
+        : `${entityHelper(input)}(request)`
+      : parameter.name,
   )
   const invocation = `${dependencyName(controller)}.${call.name}(${args.join(', ')})`
   const declared = call.returns ? imports.type(call.returns) : 'void'
@@ -106,16 +128,18 @@ function body(
     if (!response) return { returns: item, lines: [`return ${invocation}.orElseThrow(${notFound()});`] }
     return {
       returns: response.name,
-      lines: [`return ${invocation}.map(${responseReference(controller, response)}).orElseThrow(${notFound()});`],
+      lines: [`return ${invocation}.map(${responseReference(controller, response, imports)}).orElseThrow(${notFound()});`],
     }
   }
   if (!response) return { returns: declared, lines: [`return ${invocation};`] }
-  const reference = responseReference(controller, response)
+  const reference = responseReference(controller, response, imports)
   switch (result.shape) {
     case 'one':
       return {
         returns: response.name,
-        lines: [`return ${response.generated ? `${response.name}.from` : responseHelper(response)}(${invocation});`],
+        lines: [
+          `return ${response.mapper ? mapperCall(response.mapper, invocation, imports) : `${response.generated ? `${response.name}.from` : responseHelper(response)}(${invocation})`};`,
+        ],
       }
     case 'optional':
       return { returns: `${imports.name('Optional')}<${response.name}>`, lines: [`return ${invocation}.map(${reference});`] }
@@ -276,10 +300,13 @@ export function controllerFile(controller: ControllerPlan, project: JavaProject)
   const container = project.input.settings.container
   const methods = controller.methods.map((method) => methodText(controller, method, project, imports))
   // Helpers once per class, after the public methods
-  const inputs = new Map(controller.methods.filter((method) => method.input).map((method) => [method.input!.object.name, method.input!]))
+  // A conversion of Mapper's code takes the place of a helper
+  const inputs = new Map(
+    controller.methods.filter((method) => method.input && !method.input.mapper).map((method) => [method.input!.object.name, method.input!]),
+  )
   const responses = new Map(
     controller.methods.flatMap((method) =>
-      method.output.kind === 'object' && !method.output.object.generated
+      method.output.kind === 'object' && !method.output.object.generated && !method.output.object.mapper
         ? [[method.output.object.name, method.output.object] as const]
         : [],
     ),
