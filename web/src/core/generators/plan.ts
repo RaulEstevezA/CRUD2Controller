@@ -15,7 +15,7 @@ import type { OperationKind } from '../analysis/operations.ts'
 import type { ResourceInfo } from '../analysis/resource.ts'
 import { resultShape, type Result } from '../analysis/shape.ts'
 import { operationWords, words } from '../analysis/words.ts'
-import type { FieldDecl, TypeDecl } from '../code/declarations.ts'
+import type { FieldDecl, TypeDecl, TypeRef } from '../code/declarations.ts'
 import type { Design, DesignComponent, DesignOperation } from '../design/design.ts'
 import type { ObjectMatch } from '../objects/match.ts'
 import type { CrudComponent, CrudSurface, Operation } from '../surface/types.ts'
@@ -62,6 +62,8 @@ export interface MethodPlan {
   name: string[]
   /** The operation of the CRUD it calls */
   call: Operation
+  /** The fields a `find` or `listByParent` looks rows up by, as the entity names them */
+  by: string[]
   /** What the controller does with it: the kind proposed, or `custom` while it waits for review */
   kind: OperationKind
   /** The kind of the design, also when it waits */
@@ -121,6 +123,9 @@ const NAMED_BY_KIND: OperationKind[] = ['create', 'get', 'list', 'update', 'dele
 
 /** Kinds that write: a controller over a repository leaves a `TODO` where the service would check them. */
 const WRITES: OperationKind[] = ['create', 'update', 'delete', 'link', 'unlink']
+
+/** Futures and streams a method returns without awaiting them. */
+const UNAWAITED = /^(CompletableFuture|CompletionStage|Future|Mono|Flux|Uni|Multi)$/
 
 const waits = (state: DesignOperation['state']) => state === 'review' || state === 'conflict'
 
@@ -188,12 +193,26 @@ function returnsEntity(result: Result, resource: ResourceInfo | null): boolean {
 }
 
 /** The name of the controller method: the kind when it is the only one of its kind, else the operation's own name. */
-function methodNames(operations: { operation: Operation; kind: OperationKind; pending: boolean }[]): string[][] {
+function methodNames(operations: { operation: Operation; kind: OperationKind; pending: boolean; by: string[] }[]): string[][] {
   const count = (kind: OperationKind) => operations.filter((item) => item.kind === kind && !item.pending).length
-  const names = operations.map(({ operation, kind, pending }) => {
-    if (!pending && NAMED_BY_KIND.includes(kind) && count(kind) === 1) return [kind]
+  const proposed = operations.map(({ operation, kind, pending, by }) => {
+    if (pending) return operationWords(operation.name)
+    if (NAMED_BY_KIND.includes(kind) && count(kind) === 1) return [kind]
+    // `listProductsByCategoryId` and `findBySku` say their fields: `listByCategoryId`, `findBySku`
+    if ((kind === 'find' || kind === 'listByParent') && by.length > 0)
+      return [
+        kind === 'find' ? 'find' : 'list',
+        'by',
+        ...by.flatMap((field, index) => (index === 0 ? words(field) : ['and', ...words(field)])),
+      ]
     return operationWords(operation.name)
   })
+  // A name of fields that another method already has goes back to the operation's own
+  const names = proposed.map((name, index) =>
+    proposed.filter((other) => other.join(' ') === name.join(' ')).length > 1 && name.includes('by')
+      ? operationWords(operations[index].operation.name)
+      : name,
+  )
   // Overloads of one name (`findAll()` and `findAll(Sort)`): the types of their parameters tell them apart
   return names.map((name, index) => {
     const same = names.filter((other) => other.join(' ') === name.join(' '))
@@ -225,6 +244,8 @@ export function planProject({ surface, design, objects, settings }: PlanInput): 
     else if (item.operations.some((operation) => operation.included)) chosen.push(item)
   }
 
+  const classes = new Set(surface.types.filter((type) => type.kind === 'class').map((type) => type.name))
+  const refersToEntity = (type: TypeRef | null): boolean => !!type && (classes.has(simple(type.name)) || type.args.some(refersToEntity))
   const responses = new Map<string, ResponseObject>()
   const takenNames = new Set([...surface.types.map((type) => type.name), ...objects.map((match) => match.object.name)])
   /** The generated response DTO of an entity, written once for all its controllers. */
@@ -235,7 +256,10 @@ export function planProject({ surface, design, objects, settings }: PlanInput): 
       const name = [['response'], ['result'], ['view']]
         .map((ending) => pascal([...base, ...ending]))
         .find((candidate) => !takenNames.has(candidate))!
-      const fields = entity.fields.filter((field: FieldDecl) => !field.static).map((field) => ({ field: field.name, entity: field.name }))
+      // Relations to other entities are left out: a response carries values, not the entities behind them
+      const fields = entity.fields
+        .filter((field: FieldDecl) => !field.static && !refersToEntity(field.type))
+        .map((field) => ({ field: field.name, entity: field.name }))
       response = { name, entity, generated: true, declaration: null, fields }
       responses.set(entity.name, response)
     }
@@ -275,20 +299,27 @@ export function planProject({ surface, design, objects, settings }: PlanInput): 
 
     const included = item.operations.filter((operation) => operation.included)
     const named = methodNames(
-      included.map((operation) => ({ operation: operation.analysis.operation, kind: operation.kind, pending: waits(operation.state) })),
+      included.map((operation) => ({
+        operation: operation.analysis.operation,
+        kind: operation.kind,
+        pending: waits(operation.state),
+        by: operation.kind === operation.analysis.kind ? (operation.analysis.by ?? []) : [],
+      })),
     )
     const methods = included.map((operation, index): MethodPlan => {
       const call = operation.analysis.operation
       const pending = waits(operation.state) ? (operation.state as 'review' | 'conflict') : null
       const kind: OperationKind = pending ? 'custom' : operation.kind
       const result = resultShape(call.returns)
+      // A future the language does not await (`CompletableFuture` in Java) is returned as it comes
+      const unawaited = !call.async && call.returns !== null && UNAWAITED.test(simple(call.returns.name))
       const todos: Todo[] = []
       if (pending) todos.push({ code: 'pending', state: pending, proposed: operation.kind })
       if (onlyRepository && WRITES.includes(kind)) todos.push({ code: 'noService' })
       const input = pending ? null : inputFor(call, kind, resource, requests)
       if (input) for (const field of input.fields) if (field.field === null) todos.push({ code: 'inputField', field: field.entity })
       let output: OutputConversion = { kind: 'none' }
-      if (!pending && returnsEntity(result, resource)) {
+      if (!pending && !unawaited && returnsEntity(result, resource)) {
         if (userResponse) output = { kind: 'object', object: userResponse }
         else if (settings.response === 'dto' && resource!.type!.fields.length > 0)
           output = { kind: 'object', object: responseOf(resource!.type!) }
@@ -298,11 +329,12 @@ export function planProject({ surface, design, objects, settings }: PlanInput): 
       return {
         name: named[index],
         call,
+        by: operation.kind === operation.analysis.kind ? (operation.analysis.by ?? []) : [],
         kind,
         proposed: operation.kind,
         pending,
         result,
-        notFound: !pending && (kind === 'get' || kind === 'find') && result.shape === 'optional',
+        notFound: !pending && !unawaited && (kind === 'get' || kind === 'find') && result.shape === 'optional',
         input,
         output,
         todos,

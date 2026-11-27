@@ -49,7 +49,7 @@ describe('planProject', () => {
     expect(controller.methods.map((method) => [method.name.join(' '), method.call.name, method.kind])).toEqual([
       ['create', 'createProduct', 'create'],
       ['get', 'getProduct', 'get'],
-      ['list products by category id', 'listProductsByCategoryId', 'listByParent'],
+      ['list by category id', 'listProductsByCategoryId', 'listByParent'],
       ['update', 'updatePrice', 'update'],
       ['delete', 'deleteProduct', 'delete'],
       ['archive product', 'archiveProduct', 'custom'],
