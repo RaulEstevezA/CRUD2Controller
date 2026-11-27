@@ -30,4 +30,14 @@ export const SCENARIOS = [
   { id: 'python-sql-dtos', language: 'python', db2crud: 'python-sql-postgresql-dtos-cursor' },
   { id: 'python-beanie-repositories-only', language: 'python', db2crud: 'beanie-mongodb-repositories-only' },
   { id: 'python-library', language: 'python', project: 'python-library' },
+  // TypeScript: TypeORM, Prisma, Drizzle, Sequelize, Mongoose, plain SQL; services, repositories only, DTOs
+  { id: 'typescript-typeorm-services', language: 'typescript', db2crud: 'typeorm-sqlite-defaults' },
+  { id: 'typescript-typeorm-repositories-only', language: 'typescript', db2crud: 'typeorm-sqlite-repositories-only' },
+  { id: 'typescript-typeorm-class-dtos', language: 'typescript', db2crud: 'typeorm-postgresql-class-dtos', settings: { container: 'nestjs' } },
+  { id: 'typescript-prisma-services', language: 'typescript', db2crud: 'prisma-sqlite-defaults' },
+  { id: 'typescript-drizzle-services', language: 'typescript', db2crud: 'drizzle-sqlite-defaults' },
+  { id: 'typescript-sequelize-repositories-only', language: 'typescript', db2crud: 'sequelize-sqlite-repositories-only' },
+  { id: 'typescript-mongoose-cursor', language: 'typescript', db2crud: 'mongoose-mongodb-dtos-cursor-by-table', settings: { response: 'entity' } },
+  { id: 'typescript-sql-services', language: 'typescript', db2crud: 'typescript-sql-sqlite-defaults' },
+  { id: 'typescript-tasks', language: 'typescript', project: 'typescript-tasks', settings: { container: 'nestjs' } },
 ].map((scenario) => ({ ...scenario, settings: { ...DEFAULTS, ...scenario.settings } }))

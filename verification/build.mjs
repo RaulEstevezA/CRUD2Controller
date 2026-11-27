@@ -34,7 +34,17 @@ const CONTAINERS = {
 const dependency = ([group, artifact, version]) =>
   `    <dependency>\n      <groupId>${group}</groupId>\n      <artifactId>${artifact}</artifactId>\n      <version>${version}</version>\n    </dependency>\n`
 
+/** Packages each container needs, for the TypeScript projects. */
+const NODE_CONTAINERS = { nestjs: { '@nestjs/common': '^11.1.6', 'reflect-metadata': '^0.2.2', rxjs: '^7.8.2' } }
+
 export function addTestDependencies(language, folder, settings) {
+  if (language === 'typescript') {
+    const path = join(folder, 'package.json')
+    const project = JSON.parse(readFileSync(path, 'utf8'))
+    project.dependencies = { ...project.dependencies, ...(NODE_CONTAINERS[settings.container] ?? {}) }
+    project.devDependencies = { vitest: '^3.2.4', ...project.devDependencies }
+    writeFileSync(path, `${JSON.stringify(project, null, 2)}\n`)
+  }
   if (language === 'java') {
     const path = join(folder, 'pom.xml')
     let pom = readFileSync(path, 'utf8')
