@@ -147,6 +147,9 @@ public class Order {
     const [order, status] = file.types
     expect(order.fields.map((field) => field.name)).toEqual(['id', 'status', 'quantity', 'reserved'])
     expect(order.fields[0].annotations.map((annotation) => annotation.name)).toEqual(['Id', 'GeneratedValue'])
+    // Private fields are set through their setters; public ones (Panache) directly
+    expect(order.fields[0].public).toBe(false)
+    expect(read('public class Tag extends PanacheEntity { public String name; }').types[0].fields[0].public).toBe(true)
     expect(status).toMatchObject({ name: 'Status', kind: 'enum', outer: 'Order', enumValues: ['NEW', 'PAID'] })
     expect(status.methods.map((method) => method.name)).toEqual(['Status', 'open'])
   })

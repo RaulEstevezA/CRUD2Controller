@@ -293,6 +293,7 @@ class Reader {
         typeText,
         annotations: prefix.annotations,
         static: prefix.modifiers.has('static'),
+        public: prefix.modifiers.has('public'),
         source,
       })
       if (!(cursor.eat(',') && cursor.isIdent())) break

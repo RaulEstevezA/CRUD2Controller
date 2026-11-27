@@ -41,6 +41,8 @@ export interface FieldDecl {
   annotations: Annotation[]
   /** Belongs to the type, not to its values (`static`) */
   static: boolean
+  /** Can be read and set from any other code (`public`); unset when the reader does not tell */
+  public?: boolean
   source: SourceSpan
 }
 
