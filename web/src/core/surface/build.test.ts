@@ -9,6 +9,7 @@ import { buildSurface, type Vocabulary } from './build.ts'
 
 const VOCABULARY: Vocabulary = {
   language: 'java',
+  generics: '<>',
   roleAnnotations: { Service: 'service', Repository: 'repository' },
   frameworkInterfaces: [
     {

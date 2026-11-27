@@ -33,6 +33,9 @@ export interface FrameworkInterface {
 /** What a language says about components. */
 export interface Vocabulary {
   language: LanguageId
+  /** How the language writes generic arguments, to show inherited types as its code would: `List<T>` or
+   * `list[T]`. The vocabulary itself always writes them with `<>`. */
+  generics: '<>' | '[]'
   /** Annotation names (simple) that give a role: `Service` → service */
   roleAnnotations: Record<string, ComponentRole>
   frameworkInterfaces: FrameworkInterface[]
@@ -62,11 +65,13 @@ function substitute(type: TypeRef, bindings: Map<string, TypeRef>): TypeRef {
   return { ...type, args: type.args.map((arg) => substitute(arg, bindings)) }
 }
 
-/** Writes a type back as text, for display. */
-function typeText(type: TypeRef): string {
-  if (type.name === '[]') return `${typeText(type.args[0])}[]`
-  if (type.name === '|') return type.args.map(typeText).join(' | ')
-  return type.args.length === 0 ? type.name : `${type.name}<${type.args.map(typeText).join(', ')}>`
+/** Writes a type back as text, for display, with the generic brackets of the language. */
+function typeText(type: TypeRef, generics: '<>' | '[]'): string {
+  const text = (inner: TypeRef) => typeText(inner, generics)
+  if (type.name === '[]') return `${text(type.args[0])}[]`
+  if (type.name === '|') return type.args.map(text).join(' | ')
+  if (type.args.length === 0) return type.name
+  return `${type.name}${generics[0]}${type.args.map(text).join(', ')}${generics[1]}`
 }
 
 /** The framework interfaces of a vocabulary, by name. */
@@ -80,6 +85,7 @@ function inheritedOperations(
   args: TypeRef[],
   index: Map<string, FrameworkInterface>,
   owner: TypeDecl,
+  generics: '<>' | '[]',
 ): Operation[] {
   const bindings = new Map(framework.typeParameters.map((name, i) => [name, args[i] ?? { name, args: [] }]))
   const own = framework.operations.map((operation): Operation => {
@@ -88,10 +94,10 @@ function inheritedOperations(
       name: operation.name,
       parameters: operation.parameters.map((parameter) => {
         const type = substitute(parseType(parameter.type), bindings)
-        return { name: parameter.name, type, typeText: typeText(type), annotations: [], variadic: false }
+        return { name: parameter.name, type, typeText: typeText(type, generics), annotations: [], variadic: false }
       }),
       returns,
-      returnsText: typeText(returns),
+      returnsText: typeText(returns, generics),
       // A framework that returns promises is awaited (TypeORM's `Promise<T>`)
       async: returns.name === 'Promise',
       throws: [],
@@ -103,7 +109,7 @@ function inheritedOperations(
   const parents = framework.extends.flatMap((name) => {
     const parent = index.get(name)
     // A parent interface takes the same generic arguments (`CrudRepository<T, ID>`)
-    return parent ? inheritedOperations(parent, args, index, owner) : []
+    return parent ? inheritedOperations(parent, args, index, owner, generics) : []
   })
   return [...own, ...parents]
 }
@@ -200,7 +206,7 @@ export function buildSurface(files: CodeFile[], vocabulary: Vocabulary): CrudSur
     const declared = type.methods.filter(isOperation).map(declaredOperation)
     const framework = role.base && index.get(simpleName(role.base.name))
     // A declared method takes the place of the inherited one with the same name and number of parameters
-    const inherited = framework ? unique(inheritedOperations(framework, role.base!.args, index, type), declared) : []
+    const inherited = framework ? unique(inheritedOperations(framework, role.base!.args, index, type, vocabulary.generics), declared) : []
     const component: CrudComponent = {
       name: type.name,
       module,

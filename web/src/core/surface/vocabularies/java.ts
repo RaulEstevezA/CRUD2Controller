@@ -48,6 +48,7 @@ const PANACHE: InheritedOperation[] = [
 
 export const JAVA_VOCABULARY: Vocabulary = {
   language: 'java',
+  generics: '<>',
   roleAnnotations: {
     // Spring stereotypes; Micronaut Data and Jakarta Data mark their repositories with @Repository too
     Service: 'service',

@@ -15,6 +15,7 @@ const op = (name: string, returns: string, ...parameters: [string, string][]): I
 
 export const TYPESCRIPT_VOCABULARY: Vocabulary = {
   language: 'typescript',
+  generics: '<>',
   roleAnnotations: {},
   frameworkInterfaces: [
     {
