@@ -52,6 +52,9 @@ const ROLE_SUFFIXES: [string, ComponentRole][] = [
 
 const simpleName = (name: string) => name.split(/[.\\]/).pop()!
 
+/** Types a caller awaits: TypeScript's promises, Python's awaitables, C#'s tasks. */
+const AWAITED = new Set(['Promise', 'Awaitable', 'Coroutine', 'Task', 'ValueTask'])
+
 /** Reads a type written in a vocabulary (`Optional<T>`, `Promise<T | null>`), with the generic syntax every
  * vocabulary uses. */
 function parseType(text: string): TypeRef {
@@ -98,8 +101,7 @@ function inheritedOperations(
       }),
       returns,
       returnsText: typeText(returns, generics),
-      // A framework that returns promises is awaited (TypeORM's `Promise<T>`)
-      async: returns.name === 'Promise',
+      async: AWAITED.has(returns.name),
       throws: [],
       annotations: [],
       origin: 'inherited',
