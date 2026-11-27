@@ -1,0 +1,24 @@
+/**
+ * The verification scenarios: a CRUD, the settings to generate its controllers with, and the language that
+ * builds it. A CRUD comes from a project DB2CRUD generated (its shared outputs, read from the sibling
+ * repository) or from a hand-written project in verification/projects/.
+ *
+ * Only the controllers' tests run: the CRUD's own may need a database, and they are DB2CRUD's to verify.
+ */
+
+/** Settings of a scenario: the defaults, changed where a scenario says. */
+const DEFAULTS = { container: 'none', response: 'dto' }
+
+/** @type {{ id: string; language: string; db2crud?: string; project?: string; settings?: object }[]} */
+export const SCENARIOS = [
+  // Java: JPA with services, with repositories only, with DTOs; plain JDBC; Spring Data MongoDB; Spring Data JPA by hand
+  { id: 'java-jpa-services', language: 'java', db2crud: 'jpa-sqlite-defaults' },
+  { id: 'java-jpa-repositories-only', language: 'java', db2crud: 'jpa-sqlite-repositories-only' },
+  { id: 'java-jpa-record-dtos', language: 'java', db2crud: 'jpa-postgresql-record-dtos-patch', settings: { container: 'cdi' } },
+  { id: 'java-jpa-class-dtos', language: 'java', db2crud: 'jpa-mariadb-caller-class-dtos-full', settings: { response: 'entity' } },
+  { id: 'java-sql-services', language: 'java', db2crud: 'java-sql-sqlite-defaults' },
+  { id: 'java-sql-cursor', language: 'java', db2crud: 'java-sql-postgresql-record-dtos-patch-cursor' },
+  { id: 'java-springdata-mongodb', language: 'java', db2crud: 'springdata-mongodb-defaults', settings: { container: 'spring' } },
+  { id: 'java-springdata-mongodb-repositories-only', language: 'java', db2crud: 'springdata-mongodb-repositories-only' },
+  { id: 'java-spring-orders', language: 'java', project: 'java-spring-orders', settings: { container: 'spring' } },
+].map((scenario) => ({ ...scenario, settings: { ...DEFAULTS, ...scenario.settings } }))
