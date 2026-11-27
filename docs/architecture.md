@@ -4,7 +4,7 @@ CRUD2Controller writes the controllers of a program over a CRUD that already exi
 
 Everything runs locally, in the browser or in the desktop version; there is no backend. The user's code is read by hand-written parsers and is never executed, and every proposal comes from explicit, deterministic rules that can be explained.
 
-The web screen exists (header, presentation, the three panes and the links), the code of the five languages is read into the CRUD surface, and the analysis can be corrected in the design pane, with the outside objects related to it; generation is not written yet. This page describes the stages to build, the internal model they share and the folders they will live in; each stage is documented in detail as it is written. The decisions behind it are in `decisions.md`, and the files read from and left for the other apps in `interoperability.md`.
+The web version works from end to end: the code of the five languages is read into the CRUD surface, the analysis can be corrected in the design pane with the outside objects related to it, and the controllers are written in the same language, verified in Docker (`verification/`). This page describes the stages to build, the internal model they share and the folders they will live in; each stage is documented in detail as it is written. The decisions behind it are in `decisions.md`, and the files read from and left for the other apps in `interoperability.md`.
 
 ## Stages
 
@@ -22,8 +22,8 @@ crud-contract.json ──► Contract importer ┘                              
 | Contract importing | `crud-contract.json` of a DB2CRUD project | CRUD surface, every operation `exact` | To write |
 | Analysis | CRUD surface | The kind of each operation, the resource and key of each component, with confidence and reasons; pending decisions | Works: `core/analysis/` |
 | Controller design | CRUD surface + analysis + user edits | Controllers, their methods and the decisions left | Works: `core/design/` (edits with undo and redo), `core/objects/` (outside objects, decision 7); reading the conversion code of Mapper is still to write |
-| Generation | Controller design + settings | Controllers, response DTOs when asked, tests over a simulated CRUD, `controller-contract.json` | To write |
-| Export | Project files | ZIP, single file | To copy from Controller2API |
+| Generation | Controller design + settings | Controllers, response DTOs when asked, tests over a simulated CRUD, `controller-contract.json`, `CONTROLLERS.md` | Works: `core/generators/` (the plan shared by every language in `plan.ts`, one generator per language, their registry and the combinations verified), `core/contract/` |
+| Export | Project files | ZIP, single file | Works: `core/export/` |
 
 Decisions and their confidence (`core/decisions/`) are shared by every stage that proposes something.
 
@@ -106,6 +106,20 @@ A proposal the user can edit, with undo and redo:
 - When the input has only repositories, the controller calls them directly and leaves a `TODO` where service logic would go; no service layer is invented.
 - Dependencies always come through the constructor. A setting adds the registration in the framework's dependency container (`@Component` in Spring, `AddScoped` in ASP.NET Core, `@Injectable` in NestJS, Laravel service providers, Symfony autowiring). Nothing of the web framework is written.
 - A `review` or `conflict` is never applied on its own: the generated code leaves a `TODO` in its place.
+
+## Generation
+
+Generation has two steps. `planProject` (`core/generators/plan.ts`) takes every decision, the same for every language: which controllers are written, the name of each method, what it calls, converts and leaves as a `TODO`. Then the generator of the language only writes that plan in its syntax and its conventions:
+
+| Language | Controllers | Response DTO | Tests | Containers |
+|---|---|---|---|---|
+| Java | A class next to the layer (`app.services` → `app.controllers`) | `record` with `from` | JUnit 5 and Mockito | Spring (`@Component`), Jakarta CDI |
+| Python | A `controllers` package, one module per controller | Frozen `dataclass` with `from_entity` | pytest with `create_autospec`, `asyncio.run` for asynchronous CRUDs | None |
+| TypeScript | A `controllers` folder, imports with the CRUD's extension | `interface` and a `toXResponse` function | Vitest with `vi.fn()` | NestJS (`@Injectable`) |
+| C# | A `Controllers` namespace; `Async` names for awaited calls | `sealed record` with `From` | xUnit and NSubstitute, for interfaces and abstract classes | ASP.NET Core (`AddControllerLayer`) |
+| PHP | A `Controllers` namespace (PSR-4), final classes | `readonly` class with `fromEntity` | PHPUnit, for interfaces and classes that are not final | Laravel (a service provider), Symfony (autowiring) |
+
+Types are imported from where the CRUD declares or imports them; what cannot be placed is left as a `TODO`. Where the language's mocks cannot stand in for a component (a C# class without virtual methods, a final PHP class), its controller gets no tests and `CONTROLLERS.md` says why.
 
 ## Languages
 
