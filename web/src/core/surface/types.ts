@@ -60,6 +60,11 @@ export interface CrudSurface {
   locations: Record<string, TypeLocation>
   /** Every name the files import, as written (`java.util.Optional`), to import the same in the generated code */
   imports: string[]
+  /**
+   * Names the files import from modules, by name: the module as written and the file that imports it, to
+   * resolve a relative module (`'../paging.js'`). Only for languages that import names (Python, TypeScript).
+   */
+  imported: Record<string, { module: string; file?: string }>
 }
 
 /** Where a type was declared: its package, namespace or module, and its file when the input names it. */

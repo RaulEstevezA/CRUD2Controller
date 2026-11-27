@@ -114,11 +114,28 @@ class Reader {
   private importDeclaration(): void {
     const { cursor } = this
     cursor.next()
+    const names: string[] = []
     while (!cursor.done && !cursor.is(';') && cursor.peek()?.kind !== 'string') {
-      if (cursor.is('{')) cursor.skipGroup()
+      if (cursor.eat('{')) {
+        // `{ A, type B, C as D }`: the names this file uses are B, A and D
+        while (!cursor.done && !cursor.is('}')) {
+          cursor.eat('type')
+          const name = cursor.isIdent() ? cursor.next().value : null
+          const alias = cursor.eat('as') && cursor.isIdent() ? cursor.next().value : null
+          if (name) names.push(alias ?? name)
+          if (!cursor.eat(',')) break
+        }
+        cursor.eat('}')
+      } else if (cursor.is('type') && cursor.isIdent(1)) cursor.next()
+      else if (cursor.isIdent() && cursor.value() !== 'from' && cursor.value() !== 'as') names.push(cursor.next().value)
       else cursor.next()
     }
-    if (cursor.peek()?.kind === 'string') this.file.imports.push(cursor.next().value)
+    if (cursor.peek()?.kind === 'string') {
+      const module = cursor.next().value
+      this.file.imports.push(module)
+      const imported = (this.file.importedNames ??= {})
+      for (const name of names) imported[name] = module
+    }
     cursor.eat(';')
   }
 
@@ -354,6 +371,7 @@ class Reader {
       annotations: prefix.annotations,
       static: prefix.modifiers.has('static'),
       public: !isPrivate && !prefix.modifiers.has('protected'),
+      ...(typed ? { optional: true } : {}),
       source,
     })
     cursor.eat(';')

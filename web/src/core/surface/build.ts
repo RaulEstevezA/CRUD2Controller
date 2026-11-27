@@ -247,5 +247,9 @@ export function buildSurface(files: (CodeFile & { name?: string })[], vocabulary
     components.push(component)
   }
   const imports = [...new Set(files.flatMap((file) => file.imports))]
-  return { origin: 'code', language: vocabulary.language, components, types, locations, imports }
+  const imported: CrudSurface['imported'] = {}
+  for (const file of files)
+    for (const [name, module] of Object.entries(file.importedNames ?? {}))
+      if (!imported[name]) imported[name] = file.name ? { module, file: file.name } : { module }
+  return { origin: 'code', language: vocabulary.language, components, types, locations, imports, imported }
 }

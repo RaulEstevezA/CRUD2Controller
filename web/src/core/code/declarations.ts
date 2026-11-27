@@ -43,6 +43,8 @@ export interface FieldDecl {
   static: boolean
   /** Can be read and set from any other code (`public`); unset when the reader does not tell */
   public?: boolean
+  /** May have no value at all (`note?: string`), apart from being nullable */
+  optional?: boolean
   source: SourceSpan
 }
 
@@ -112,5 +114,7 @@ export interface CodeFile {
   module: string
   /** Imported names, as written (`java.util.Optional`, `org.springframework.data.jpa.repository.*`) */
   imports: string[]
+  /** The module each imported name comes from, where the language imports names from modules (`{ Page }` from `'../paging.js'`) */
+  importedNames?: Record<string, string>
   types: TypeDecl[]
 }

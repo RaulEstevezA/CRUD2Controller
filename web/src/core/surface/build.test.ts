@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest'
 import type { CodeFile } from '../code/declarations.ts'
 import { javaReader } from '../importers/code/java.ts'
+import { typescriptReader } from '../importers/code/typescript.ts'
 import { buildSurface, type Vocabulary } from './build.ts'
 
 const VOCABULARY: Vocabulary = {
@@ -62,6 +63,16 @@ describe('buildSurface', () => {
       VOCABULARY,
     )
     expect(surface.imports).toEqual(['java.util.List', 'app.A'])
+  })
+
+  it('keeps where each imported name comes from, for the languages that import names', () => {
+    const read = typescriptReader.read("import { Page, type Sort } from '../paging.js'\nexport class ProductService {}")
+    if (!read.ok) throw new Error(read.error.code)
+    const surface = buildSurface([{ ...read.file, name: 'src/services/product.ts' }], { ...VOCABULARY, language: 'typescript' })
+    expect(surface.imported).toEqual({
+      Page: { module: '../paging.js', file: 'src/services/product.ts' },
+      Sort: { module: '../paging.js', file: 'src/services/product.ts' },
+    })
   })
 
   it('gives the operations of the framework interface and its parents, bound to the generic arguments', () => {

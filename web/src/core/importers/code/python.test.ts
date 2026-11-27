@@ -46,6 +46,11 @@ class ProductRead(BaseModel):
 describe('pythonReader', () => {
   it('reads the imported modules', () => {
     expect(read(MODELS).imports).toEqual(['dataclasses', 'enum', 'typing', 'pydantic'])
+    // And the names taken from them, which the generated code imports from the same place
+    expect(read('from app.paging import Page, Cursor as PageCursor\nimport os\n\n\nclass A:\n    x: int\n').importedNames).toEqual({
+      Page: 'app.paging',
+      PageCursor: 'app.paging',
+    })
   })
 
   it('reads enums, dataclasses and Pydantic models with their fields', () => {

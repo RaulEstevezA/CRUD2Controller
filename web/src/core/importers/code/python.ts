@@ -134,6 +134,18 @@ class PythonReader {
     for (let index = start + 1; index < end && this.tokens[index].value !== 'import'; index++) names.push(this.tokens[index].value)
     const module = names.join('')
     if (module !== '') this.file.imports.push(module)
+    // `from a.b import C, D as E` makes C and E names of this module, taken from a.b
+    if (this.tokens[start].value !== 'from' || module === '') return
+    let index = start + 1 + names.length + 1
+    const imported = (this.file.importedNames ??= {})
+    while (index < end) {
+      const token = this.tokens[index]
+      if (token.kind === 'ident' && token.value !== 'as') {
+        const alias = this.tokens[index + 1]?.value === 'as' ? this.tokens[index + 2]?.value : undefined
+        imported[alias ?? token.value] = module
+        index += alias ? 3 : 1
+      } else index++
+    }
   }
 
   /** The class at `start`, and the classes nested in it. */
