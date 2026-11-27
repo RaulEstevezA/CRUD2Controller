@@ -191,6 +191,17 @@ class Reader {
       this.file.types.push(type)
       return true
     }
+    // `function toUser(source: UserDto): User { … }`: a function of the module
+    if (keyword === 'function' && (cursor.isIdent(1) || (cursor.is('*', 1) && cursor.isIdent(2)))) {
+      const source = { line: prefix.start.line, column: prefix.start.column }
+      cursor.next()
+      cursor.eat('*')
+      const name = cursor.next().value
+      const method = this.signature(name, prefix, source, [], false)
+      ;(this.file.functions ??= []).push({ ...method, static: true })
+      if (cursor.is('{')) cursor.skipGroup()
+      return true
+    }
     if (keyword === 'type' && cursor.isIdent(1)) {
       cursor.next()
       this.typeAlias(this.newType(cursor.next().value, 'interface', prefix))
@@ -530,7 +541,7 @@ export const typescriptReader: CodeReader = {
     }
     const reader = new Reader(text, tokens)
     reader.run()
-    if (reader.file.types.length === 0) return { ok: false, error: { code: 'noTypes' } }
+    if (reader.file.types.length === 0 && !reader.file.functions?.length) return { ok: false, error: { code: 'noTypes' } }
     return { ok: true, file: reader.file }
   },
 }

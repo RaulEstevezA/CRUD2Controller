@@ -106,6 +106,13 @@ class PythonReader {
         if (decorator) decorators.push(decorator)
         continue
       }
+      // A function of the module, outside any class
+      const isFunction = token.value === 'def' || (token.value === 'async' && tokens[statement.start + 1]?.value === 'def')
+      if (!owner && outer.length === 0 && isFunction) {
+        ;(this.file.functions ??= []).push({ ...this.method(statement.start, decorators), static: true })
+        decorators = []
+        continue
+      }
       if (token.kind === 'ident' && token.value === 'class' && tokens[statement.start + 1]?.kind === 'ident') {
         types.push(...this.classDeclaration(statement.start, decorators, outer))
       } else if (owner) this.classMember(owner, statement, decorators)
@@ -341,7 +348,7 @@ export const pythonReader: CodeReader = {
     }
     const reader = new PythonReader(text, tokens)
     reader.run()
-    if (reader.file.types.length === 0) return { ok: false, error: { code: 'noTypes' } }
+    if (reader.file.types.length === 0 && !reader.file.functions?.length) return { ok: false, error: { code: 'noTypes' } }
     return { ok: true, file: reader.file }
   },
 }

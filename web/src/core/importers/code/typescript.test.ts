@@ -152,6 +152,19 @@ export abstract class CrudService<T extends { id: number }, ID = number> {}`).ty
     expect(base).toMatchObject({ abstract: true, typeParameters: ['T', 'ID'] })
   })
 
+  it('reads the functions of a module, as Mapper writes its conversions', () => {
+    const file = read(`import type { User, UserDto } from './models'
+
+export function mapUserDtoToUser(source: UserDto): User {
+  return { id: source.userId }
+}
+`)
+    expect(file.types).toEqual([])
+    expect(file.functions?.map((fn) => [fn.name, fn.parameters.map((parameter) => parameter.typeText), fn.returnsText])).toEqual([
+      ['mapUserDtoToUser', ['UserDto'], 'User'],
+    ])
+  })
+
   it('says why a text cannot be read', () => {
     expect(typescriptReader.read('')).toEqual({ ok: false, error: { code: 'empty' } })
     expect(typescriptReader.read('export const answer = 42')).toEqual({ ok: false, error: { code: 'noTypes' } })

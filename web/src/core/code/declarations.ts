@@ -118,6 +118,8 @@ export interface CodeFile {
   module: string
   /** Imported names, as written (`java.util.Optional`, `org.springframework.data.jpa.repository.*`) */
   imports: string[]
+  /** Functions declared outside any type (`export function toUser(…)`, a module-level `def`): where Mapper writes its conversions */
+  functions?: MethodDecl[]
   /** The module each imported name comes from, where the language imports names from modules (`{ Page }` from `'../paging.js'`) */
   importedNames?: Record<string, string>
   types: TypeDecl[]

@@ -190,6 +190,15 @@ class ProductRepository(ABC):
     ])
   })
 
+  it('reads the functions of a module, as Mapper writes its conversions', () => {
+    const file = read(
+      'from models import User, UserDto\n\n\ndef map_user_dto_to_user(source: UserDto) -> User:\n    return User(id=source.user_id)\n',
+    )
+    expect(file.functions?.map((fn) => [fn.name, fn.parameters.map((parameter) => parameter.typeText), fn.returnsText])).toEqual([
+      ['map_user_dto_to_user', ['UserDto'], 'User'],
+    ])
+  })
+
   it('says why a text cannot be read', () => {
     expect(pythonReader.read('')).toEqual({ ok: false, error: { code: 'empty' } })
     expect(pythonReader.read('answer = 42')).toEqual({ ok: false, error: { code: 'noTypes' } })
