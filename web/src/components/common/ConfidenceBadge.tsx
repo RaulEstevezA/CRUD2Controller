@@ -1,0 +1,23 @@
+/**
+ * State of a proposal as text with a color (personal_web_style patterns/confidence-states.md): never
+ * color alone. Its explanation goes in the title.
+ */
+import type { Confidence } from '../../core/analysis/confidence.ts'
+import { useI18n } from '../../i18n/useI18n.ts'
+
+const VARIANT: Record<Confidence, string> = {
+  exact: 'badge--success',
+  probable: 'badge--accent',
+  review: 'badge--warning',
+  conflict: 'badge--warning',
+  none: '',
+}
+
+export function ConfidenceBadge({ confidence, title }: { confidence: Confidence; title?: string }) {
+  const { t } = useI18n()
+  return (
+    <span className={`badge ${VARIANT[confidence]}`} title={title}>
+      {t.status[confidence]}
+    </span>
+  )
+}

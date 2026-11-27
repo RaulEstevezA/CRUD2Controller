@@ -1,0 +1,68 @@
+/* Design pane: one card per component, inside the pane (personal_web_style components/cards.md, "Grupo"). */
+
+.design {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-16);
+}
+
+.design__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-12) 14px;
+  border: var(--border-line);
+  border-radius: var(--radius);
+  background: var(--page-bg);
+}
+
+.design__card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.design__name {
+  font-size: var(--font-body);
+  font-weight: var(--weight-semibold);
+}
+
+.design__signal,
+.design__label,
+.design__missing {
+  color: var(--muted);
+  font-size: var(--font-label);
+}
+
+.design__missing {
+  font-style: italic;
+}
+
+.design__resource {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-6);
+  font-size: var(--font-label);
+}
+
+.design__operations {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-label);
+}
+
+.design__operations td {
+  padding: var(--space-4) var(--space-8) var(--space-4) 0;
+  border-bottom: var(--border-line);
+}
+
+.design__operations tr:last-child td {
+  border-bottom: none;
+}
+
+.design__operations td:last-child {
+  text-align: right;
+}

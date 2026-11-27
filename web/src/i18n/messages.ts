@@ -9,6 +9,10 @@ import type { WorkspacePart } from '../app/workspaceParts.ts'
 import type { ReadErrorCode } from '../core/code/reader.ts'
 import type { LanguageId } from '../core/surface/types.ts'
 import type { ExampleId } from '../examples/index.ts'
+import type { Confidence } from '../core/analysis/confidence.ts'
+import type { OperationKind, Reason } from '../core/analysis/operations.ts'
+import type { KeyReason, ResourceReason } from '../core/analysis/resource.ts'
+import type { ComponentRole, RoleSignal } from '../core/surface/types.ts'
 
 /** A number with the language's thousands separator. */
 const number = (locale: string) => (value: number) => value.toLocaleString(locale)
@@ -41,6 +45,67 @@ const en = {
     library: 'Protocols and services partly without type hints: some operations wait for review',
   } satisfies Record<ExampleId, string>,
   confirmReplace: 'The code in the CRUD pane will be replaced by the example. Continue?',
+  status: { exact: 'Exact', probable: 'Likely', review: 'Review', conflict: 'Conflict', none: 'No match' } satisfies Record<
+    Confidence,
+    string
+  >,
+  roles: { service: 'Service', repository: 'Repository' } satisfies Record<ComponentRole, string>,
+  signal: (signal: RoleSignal): string =>
+    signal.kind === 'framework'
+      ? `extends ${signal.base}`
+      : signal.kind === 'annotation'
+        ? `marked @${signal.annotation}`
+        : `its name ends in ${signal.suffix}`,
+  kinds: {
+    create: 'create',
+    get: 'get by key',
+    list: 'list',
+    update: 'update',
+    delete: 'delete',
+    find: 'find by field',
+    listByParent: 'list by parent',
+    link: 'link',
+    unlink: 'unlink',
+    custom: 'own operation',
+  } satisfies Record<OperationKind, string>,
+  resourceLabel: 'Resource',
+  keyLabel: 'key',
+  noResource: 'No resource: only its own operations',
+  noKey: 'key not found',
+  resourceReason: {
+    framework: 'given by the framework interface',
+    returns: 'from what its operations return',
+    name: 'from its name',
+  } satisfies Record<ResourceReason, string>,
+  keyReason: { annotation: 'marked as the key', framework: 'key type given by the framework', name: 'from its name' } satisfies Record<
+    KeyReason,
+    string
+  >,
+  reason: (reason: Reason): string => {
+    switch (reason.code) {
+      case 'framework':
+        return `Inherited from ${reason.base}.`
+      case 'verb':
+        return `Its name starts with “${reason.verb}”.`
+      case 'signature':
+        return 'Its parameters and result fit.'
+      case 'noTypes':
+        return 'The code gives no types to check it: confirm it.'
+      case 'signatureMismatch':
+        return `Its result does not fit: one of ${reason.expected.join(', ')} was expected.`
+      case 'field':
+        return `Looks rows up by “${reason.field}”.`
+      case 'missingField':
+        return `The entity has no field “${reason.field}”.`
+      case 'noVerb':
+        return 'No verb recognized: it keeps its own controller method.'
+      case 'duplicate':
+        return `Also gets by key: ${reason.others.join(', ')}. Choose one.`
+    }
+  },
+  designWaiting: 'The proposed controllers will appear here when the CRUD can be read.',
+  pendingSummary: (count: number) => `${en$(count)} ${plural(count, 'proposal', 'proposals')} to review`,
+  operationsLabel: (name: string) => `Operations of ${name}`,
   linksLabel: 'Links',
   sourceCode: 'Source code',
   allTools: 'All tools',
@@ -74,7 +139,6 @@ const en = {
     unterminatedComment: 'A comment is not closed.',
     unknownLanguage: 'The language of the code is not recognized: choose it.',
   } satisfies Record<ReadErrorCode | 'unknownLanguage', string>,
-  designEmpty: 'The proposed controllers will appear here when the CRUD can be read.',
   projectEmpty: 'The generated controllers will appear here.',
 }
 
@@ -100,6 +164,57 @@ const es: Messages = {
     library: 'Protocolos y servicios en parte sin tipos: algunas operaciones esperan revisión',
   },
   confirmReplace: 'El código del panel CRUD se sustituirá por el ejemplo. ¿Continuar?',
+  status: { exact: 'Exacta', probable: 'Probable', review: 'Revisar', conflict: 'Conflicto', none: 'Sin coincidencia' },
+  roles: { service: 'Servicio', repository: 'Repositorio' },
+  signal: (signal: RoleSignal): string =>
+    signal.kind === 'framework'
+      ? `extiende ${signal.base}`
+      : signal.kind === 'annotation'
+        ? `marcado con @${signal.annotation}`
+        : `su nombre termina en ${signal.suffix}`,
+  kinds: {
+    create: 'crear',
+    get: 'obtener por clave',
+    list: 'listar',
+    update: 'actualizar',
+    delete: 'borrar',
+    find: 'buscar por campo',
+    listByParent: 'listar por padre',
+    link: 'enlazar',
+    unlink: 'desenlazar',
+    custom: 'operación propia',
+  },
+  resourceLabel: 'Recurso',
+  keyLabel: 'clave',
+  noResource: 'Sin recurso: solo operaciones propias',
+  noKey: 'clave no encontrada',
+  resourceReason: { framework: 'lo da la interfaz del framework', returns: 'por lo que devuelven sus operaciones', name: 'por su nombre' },
+  keyReason: { annotation: 'marcada como clave', framework: 'el framework da su tipo', name: 'por su nombre' },
+  reason: (reason: Reason): string => {
+    switch (reason.code) {
+      case 'framework':
+        return `Heredada de ${reason.base}.`
+      case 'verb':
+        return `Su nombre empieza por «${reason.verb}».`
+      case 'signature':
+        return 'Sus parámetros y su resultado encajan.'
+      case 'noTypes':
+        return 'El código no da tipos para comprobarla: confírmala.'
+      case 'signatureMismatch':
+        return `Su resultado no encaja: se esperaba ${reason.expected.join(', ')}.`
+      case 'field':
+        return `Busca por «${reason.field}».`
+      case 'missingField':
+        return `La entidad no tiene el campo «${reason.field}».`
+      case 'noVerb':
+        return 'No se reconoce el verbo: tendrá su propio método en el controlador.'
+      case 'duplicate':
+        return `También obtiene por clave: ${reason.others.join(', ')}. Elige una.`
+    }
+  },
+  designWaiting: 'Los controladores propuestos aparecerán aquí cuando el CRUD se pueda leer.',
+  pendingSummary: (count: number) => `${es$(count)} ${plural(count, 'propuesta', 'propuestas')} para revisar`,
+  operationsLabel: (name: string) => `Operaciones de ${name}`,
   linksLabel: 'Enlaces',
   sourceCode: 'Código fuente',
   allTools: 'Todas las herramientas',
@@ -130,7 +245,6 @@ const es: Messages = {
     unterminatedComment: 'Un comentario no está cerrado.',
     unknownLanguage: 'No se reconoce el lenguaje del código: elígelo.',
   },
-  designEmpty: 'Los controladores propuestos aparecerán aquí cuando el CRUD se pueda leer.',
   projectEmpty: 'Los controladores generados aparecerán aquí.',
 }
 

@@ -6,6 +6,7 @@ import { useDeferredValue, useMemo, useState } from 'react'
 import { EMPTY_INPUT, readCrud, type CrudInput } from './app/crudInput.ts'
 import { Pane } from './components/common/Pane.tsx'
 import { CrudPane } from './components/crud/CrudPane.tsx'
+import { DesignPane } from './components/design/DesignPane.tsx'
 import { AppFooter } from './components/layout/AppFooter.tsx'
 import { AppHeader } from './components/layout/AppHeader.tsx'
 import { IntroPanel } from './components/layout/IntroPanel.tsx'
@@ -41,11 +42,7 @@ export default function App() {
           errors={{ crud: read.state === 'read' && !read.result.ok }}
           panes={{
             crud: <CrudPane input={input} read={read} onChange={setInput} />,
-            design: (
-              <Pane title={t.workspaceParts.design}>
-                <p className="pane-empty">{t.designEmpty}</p>
-              </Pane>
-            ),
+            design: <DesignPane read={read} />,
             project: (
               <Pane title={t.workspaceParts.project}>
                 <p className="pane-empty">{t.projectEmpty}</p>

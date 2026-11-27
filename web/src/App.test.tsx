@@ -48,5 +48,7 @@ describe('App', () => {
     renderApp()
     fireEvent.click(screen.getByRole('button', { name: 'Online shop (Java)' }))
     expect(await screen.findByText('Java · 1 service, 1 repository, 3 other types')).not.toBeNull()
+    const service = screen.getByRole('region', { name: 'ProductService' })
+    expect(service.textContent).toContain('own operation')
   })
 })

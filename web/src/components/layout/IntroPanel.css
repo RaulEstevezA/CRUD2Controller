@@ -25,7 +25,7 @@
 
 .intro__privacy-title {
   color: var(--success);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 
 .intro__privacy ul {
