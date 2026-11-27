@@ -45,4 +45,8 @@ describe('resultShape', () => {
     for (const text of ['void', 'None', 'Task', 'Promise<void>', 'ValueTask']) expect(shapeOf(text)).toEqual(['none', null])
     expect(resultShape(null)).toEqual({ shape: 'one', item: null })
   })
+  it('reads a type of the CRUD named like a wrapper as a value inside a promise', () => {
+    expect(resultShape({ name: 'Promise', args: [{ name: 'Task', args: [] }] })).toEqual({ shape: 'one', item: { name: 'Task', args: [] } })
+    expect(resultShape({ name: 'Task', args: [] })).toEqual({ shape: 'none', item: null })
+  })
 })
