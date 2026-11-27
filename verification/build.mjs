@@ -59,7 +59,17 @@ function find(folder, pattern) {
   return found
 }
 
+/** Packages each PHP container needs. */
+const COMPOSER_CONTAINERS = { laravel: { 'illuminate/support': '^12.0' }, symfony: { 'symfony/dependency-injection': '^7.3' } }
+
 export function addTestDependencies(language, folder, settings) {
+  if (language === 'php') {
+    const path = join(folder, 'composer.json')
+    const project = JSON.parse(readFileSync(path, 'utf8'))
+    project.require = { ...project.require, ...(COMPOSER_CONTAINERS[settings.container] ?? {}) }
+    project['require-dev'] = { 'phpunit/phpunit': '^12.4', ...project['require-dev'] }
+    writeFileSync(path, `${JSON.stringify(project, null, 4)}\n`)
+  }
   if (language === 'csharp') {
     for (const tests of find(folder, /\.Tests\.csproj$/)) addPackage(tests, 'NSubstitute', '5.3.0')
     if (settings.container === 'aspnet')

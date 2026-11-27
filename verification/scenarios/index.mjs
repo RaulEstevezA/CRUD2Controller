@@ -47,4 +47,12 @@ export const SCENARIOS = [
   { id: 'csharp-sql-services', language: 'csharp', db2crud: 'csharp-sql-sqlite-defaults', settings: { response: 'entity' } },
   { id: 'csharp-mongodriver-repositories-only', language: 'csharp', db2crud: 'mongodriver-mongodb-repositories-only' },
   { id: 'csharp-orders', language: 'csharp', project: 'csharp-orders', settings: { container: 'aspnet' } },
+  // PHP: Doctrine with services and with repositories only, Eloquent, plain SQL, the MongoDB library
+  { id: 'php-doctrine-services', language: 'php', db2crud: 'doctrine-sqlite-defaults' },
+  { id: 'php-doctrine-repositories-only', language: 'php', db2crud: 'doctrine-sqlite-repositories-only', settings: { container: 'symfony' } },
+  { id: 'php-doctrine-readonly-dtos', language: 'php', db2crud: 'doctrine-postgresql-readonly-dtos-patch' },
+  { id: 'php-eloquent-repositories-only', language: 'php', db2crud: 'eloquent-sqlite-repositories-only', settings: { container: 'laravel' } },
+  { id: 'php-sql-services', language: 'php', db2crud: 'php-sql-sqlite-defaults', settings: { response: 'entity' } },
+  { id: 'php-mongodb-repositories-only', language: 'php', db2crud: 'mongophp-mongodb-repositories-only' },
+  { id: 'php-library', language: 'php', project: 'php-library', settings: { container: 'laravel' } },
 ].map((scenario) => ({ ...scenario, settings: { ...DEFAULTS, ...scenario.settings } }))
