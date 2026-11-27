@@ -1,7 +1,7 @@
 /**
  * CRUD pane: where the user pastes, opens or drops the services and repositories to read, and chooses
  * their language or lets it be detected. A second section takes the outside objects the controllers should
- * take and return (decision 7), read in the same language. Its footer says what was read, or where and why it could not be
+ * take and return (decision 7), and a third the conversions Mapper wrote for them, read in the same language. Its footer says what was read, or where and why it could not be
  * (personal_web_style patterns/data-input.md and patterns/validation.md).
  */
 import { useEffect, useRef, useState, type DragEvent } from 'react'
@@ -24,16 +24,17 @@ interface CrudPaneProps {
   onChange: (input: CrudInput) => void
 }
 
-/** The sections of the pane: the CRUD, and the optional outside objects. */
-const SECTIONS = ['crud', 'objects'] as const
+/** The sections of the pane: the CRUD, and the optional outside objects and conversions of Mapper. */
+const SECTIONS = ['crud', 'objects', 'mapper'] as const
 type Section = (typeof SECTIONS)[number]
 
 export function CrudPane({ input, read, onChange }: CrudPaneProps) {
   const { t } = useI18n()
   const [section, setSection] = useState<Section>('crud')
   // The text of the section shown, and how to change it
-  const current = section === 'crud' ? input.text : input.objects
-  const setCurrent = (text: string) => onChange(section === 'crud' ? { ...input, text } : { ...input, objects: text })
+  const current = section === 'crud' ? input.text : section === 'objects' ? input.objects : (input.mapper ?? '')
+  const setCurrent = (text: string) =>
+    onChange(section === 'crud' ? { ...input, text } : section === 'objects' ? { ...input, objects: text } : { ...input, mapper: text })
   const fileInput = useRef<HTMLInputElement>(null)
   const [dragging, setDragging] = useState(false)
   const [fileProblem, setFileProblem] = useState<string | null>(null)
@@ -60,7 +61,7 @@ export function CrudPane({ input, read, onChange }: CrudPaneProps) {
     try {
       const text = await file.text()
       if (section === 'crud') onChange({ ...input, text, language: languageOfName(file.name) ?? input.language })
-      else onChange({ ...input, objects: text })
+      else setCurrent(text)
     } catch {
       setFileProblem(t.fileError(file.name))
     }
@@ -113,7 +114,15 @@ export function CrudPane({ input, read, onChange }: CrudPaneProps) {
     <Pane
       title={t.workspaceParts.crud}
       actions={actions}
-      footer={section === 'crud' ? <Status read={read} problem={fileProblem} /> : <ObjectsStatus read={read} problem={fileProblem} />}
+      footer={
+        section === 'crud' ? (
+          <Status read={read} problem={fileProblem} />
+        ) : section === 'objects' ? (
+          <ObjectsStatus read={read} problem={fileProblem} />
+        ) : (
+          <MapperStatus read={read} problem={fileProblem} />
+        )
+      }
     >
       <div className="crud-pane__body">
         <div
@@ -138,6 +147,9 @@ export function CrudPane({ input, read, onChange }: CrudPaneProps) {
               {id === 'objects' && read.state === 'read' && read.objects.state === 'read' && (
                 <span className="section-tabs__count">{read.objects.matches.length}</span>
               )}
+              {id === 'mapper' && read.state === 'read' && read.mapper.state === 'read' && (
+                <span className="section-tabs__count">{read.mapper.conversions.length}</span>
+              )}
             </button>
           ))}
         </div>
@@ -157,8 +169,8 @@ export function CrudPane({ input, read, onChange }: CrudPaneProps) {
             value={current}
             onChange={setCurrent}
             language={highlighting?.support ?? null}
-            label={section === 'crud' ? t.crudInputLabel : t.objectsInputLabel}
-            placeholder={section === 'crud' ? t.crudPlaceholder : t.objectsPlaceholder}
+            label={section === 'crud' ? t.crudInputLabel : section === 'objects' ? t.objectsInputLabel : t.mapperInputLabel}
+            placeholder={section === 'crud' ? t.crudPlaceholder : section === 'objects' ? t.objectsPlaceholder : t.mapperPlaceholder}
             errorLine={errorLine(read, section)}
           />
           {dragging && <div className="crud-pane__drop">{t.dropFile}</div>}
@@ -203,7 +215,35 @@ function Status({ read, problem }: { read: CrudRead; problem: string | null }) {
 function errorLine(read: CrudRead, section: Section): number | null {
   if (read.state !== 'read') return null
   if (section === 'crud') return !read.result.ok && 'line' in read.result.error ? (read.result.error.line ?? null) : null
-  return read.objects.state === 'error' ? (read.objects.error.line ?? null) : null
+  const other = section === 'objects' ? read.objects : read.mapper
+  return other.state === 'error' ? (other.error.line ?? null) : null
+}
+
+/** The footer of the Mapper section: optional, waiting for the CRUD, the conversions found, or why it cannot be read. */
+function MapperStatus({ read, problem }: { read: CrudRead; problem: string | null }) {
+  const { t } = useI18n()
+  if (problem)
+    return (
+      <p className="crud-pane__status crud-pane__status--error" role="alert">
+        {problem}
+      </p>
+    )
+  if (read.state !== 'read' || !read.result.ok) return <p className="crud-pane__status">{t.mapperWaitCrud}</p>
+  const { mapper } = read
+  if (mapper.state === 'empty') return <p className="crud-pane__status">{t.mapperWaiting}</p>
+  if (mapper.state === 'error') {
+    const { error } = mapper
+    const position = error.line !== undefined ? t.position(error.line, error.column ?? 1) : null
+    return (
+      <p className="crud-pane__status crud-pane__status--error" role="alert">
+        {position && <strong>{position}</strong>}
+        {position && ' · '}
+        {t.readErrors[error.code]}
+      </p>
+    )
+  }
+  if (mapper.conversions.length === 0) return <p className="crud-pane__status crud-pane__status--warning">{t.mapperNone}</p>
+  return <p className="crud-pane__status crud-pane__status--ok">{t.mapperSummary(mapper.conversions.length)}</p>
 }
 
 /** The footer of the objects section: optional, waiting for the CRUD, related, or why they cannot be read. */
