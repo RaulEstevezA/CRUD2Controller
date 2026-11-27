@@ -5,6 +5,7 @@
  */
 import type { CrudRead } from '../../app/crudInput.ts'
 import type { ComponentAnalysis } from '../../core/analysis/analyze.ts'
+import type { OperationAnalysis } from '../../core/analysis/operations.ts'
 import { useI18n } from '../../i18n/useI18n.ts'
 import { ConfidenceBadge } from '../common/ConfidenceBadge.tsx'
 import { Pane } from '../common/Pane.tsx'
@@ -52,6 +53,9 @@ export function DesignPane({ read }: { read: CrudRead }) {
 function ComponentCard({ item }: { item: ComponentAnalysis }) {
   const { t } = useI18n()
   const { component, resource, operations } = item
+  // What the user wrote comes first; what a framework interface gives is folded under it
+  const declared = operations.filter((operation) => operation.operation.origin === 'declared')
+  const inherited = operations.filter((operation) => operation.operation.origin === 'inherited')
   return (
     <section className="design__card" aria-label={component.name}>
       <header className="design__card-header">
@@ -79,19 +83,37 @@ function ComponentCard({ item }: { item: ComponentAnalysis }) {
           <span className="design__missing">{t.noResource}</span>
         )}
       </p>
-      <table className="design__operations" aria-label={t.operationsLabel(component.name)}>
-        <tbody>
-          {operations.map((operation) => (
-            <tr key={`${operation.operation.name}(${operation.operation.parameters.map((parameter) => parameter.typeText).join(',')})`}>
-              <td className="mono">{operation.operation.name}</td>
-              <td>{t.kinds[operation.kind]}</td>
-              <td>
-                <ConfidenceBadge confidence={operation.confidence} title={operation.reasons.map(t.reason).join(' ')} />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <OperationTable label={t.operationsLabel(component.name)} operations={declared} />
+      {inherited.length > 0 && (
+        <details className="design__inherited">
+          <summary>{t.inheritedSummary(component.signal.kind === 'framework' ? component.signal.base : '', inherited.length)}</summary>
+          <OperationTable
+            label={t.inheritedSummary(component.signal.kind === 'framework' ? component.signal.base : '', inherited.length)}
+            operations={inherited}
+          />
+        </details>
+      )}
     </section>
+  )
+}
+
+/** One row per operation: its name, what it does and how sure the reading is, with the reasons in the title. */
+function OperationTable({ label, operations }: { label: string; operations: OperationAnalysis[] }) {
+  const { t } = useI18n()
+  if (operations.length === 0) return null
+  return (
+    <table className="design__operations" aria-label={label}>
+      <tbody>
+        {operations.map((operation) => (
+          <tr key={`${operation.operation.name}(${operation.operation.parameters.map((parameter) => parameter.typeText).join(',')})`}>
+            <td className="mono">{operation.operation.name}</td>
+            <td>{t.kinds[operation.kind]}</td>
+            <td>
+              <ConfidenceBadge confidence={operation.confidence} title={operation.reasons.map(t.reason).join(' ')} />
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   )
 }

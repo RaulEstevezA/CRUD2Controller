@@ -50,5 +50,7 @@ describe('App', () => {
     expect(await screen.findByText('Java · 1 service, 1 repository, 3 other types')).not.toBeNull()
     const service = screen.getByRole('region', { name: 'ProductService' })
     expect(service.textContent).toContain('own operation')
+    const repository = screen.getByRole('region', { name: 'ProductRepository' })
+    expect(repository.querySelector('details summary')?.textContent).toBe('Inherited from JpaRepository (19)')
   })
 })

@@ -66,3 +66,13 @@
 .design__operations td:last-child {
   text-align: right;
 }
+
+.design__inherited summary {
+  color: var(--muted);
+  font-size: var(--font-label);
+  cursor: pointer;
+}
+
+.design__inherited[open] summary {
+  margin-bottom: var(--space-6);
+}
