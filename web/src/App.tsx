@@ -3,7 +3,7 @@
  * shared with the website and the other tools. Inside `main`: the presentation, the workspace and the links.
  */
 import { useDeferredValue, useMemo, useState } from 'react'
-import { EMPTY_INPUT, pendingObjects, readCrud, type CrudInput } from './app/crudInput.ts'
+import { convertedObjects, EMPTY_INPUT, pendingObjects, readCrud, type CrudInput } from './app/crudInput.ts'
 import { CrudPane } from './components/crud/CrudPane.tsx'
 import { DesignPane } from './components/design/DesignPane.tsx'
 import { ProjectPane } from './components/project/ProjectPane.tsx'
@@ -36,7 +36,9 @@ export default function App() {
     () => (read.state === 'read' && read.analysis ? buildDesign(read.analysis, edits.present) : null),
     [read, edits.present],
   )
-  const pending = (design?.pending ?? 0) + (read.state === 'read' ? pendingObjects(read.objects) : 0)
+  const converted = useMemo(() => convertedObjects(read), [read])
+  const waitingObjects = read.state === 'read' ? pendingObjects(read.objects, converted) : 0
+  const pending = (design?.pending ?? 0) + waitingObjects
   // The generation settings are a preference: remembered in this browser, unlike the code
   const [stored, setStored] = useStoredState<GenerationSettings>('crud2controller.settings', () => DEFAULT_SETTINGS)
   const settings = useMemo(() => normalizeSettings(stored), [stored])
@@ -45,7 +47,8 @@ export default function App() {
   const project = useMemo(() => {
     if (read.state !== 'read' || !read.result.ok || !design) return null
     const objects = read.objects.state === 'read' ? { matches: read.objects.matches, file: read.objects.file } : null
-    return generateProject({ surface: read.result.surface, design, objects, settings })
+    const mapper = read.mapper.state === 'read' ? read.mapper.file : null
+    return generateProject({ surface: read.result.surface, design, objects, mapper, settings })
   }, [read, design, settings])
 
   /** A new input; emptying it or loading an example starts over, as the edits belonged to the old code. */
@@ -76,7 +79,8 @@ export default function App() {
               <DesignPane
                 design={design}
                 objects={read.state === 'read' && read.objects.state === 'read' ? read.objects.matches : []}
-                pendingObjects={read.state === 'read' ? pendingObjects(read.objects) : 0}
+                pendingObjects={waitingObjects}
+                converted={converted}
                 history={edits}
                 onEdit={(component, operation, change) => edits.push(editOperation(edits.present, component, operation, change))}
                 onConfirmResource={(component) => edits.push(confirmResource(edits.present, component))}
