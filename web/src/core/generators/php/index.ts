@@ -9,7 +9,7 @@ import { lines } from '../text.ts'
 import type { ControllerPlan, ResponseObject } from '../plan.ts'
 import { article } from '../texts.ts'
 import type { Generator, GeneratorInput } from '../types.ts'
-import { controllerFile, controllerName, docblock, responseValues, type PhpProject } from './controller.ts'
+import { controllerFile, controllerName, docblock, methodName, responseValues, type PhpProject } from './controller.ts'
 import { mockable, testFile } from './tests.ts'
 import { PhpUses } from './uses.ts'
 
@@ -151,6 +151,35 @@ function ownNotFound(input: GeneratorInput): PhpProject['notFound'] | null {
 export const phpGenerator: Generator = {
   language: 'php',
   containers: ['none', 'laravel', 'symfony'],
+  naming(input) {
+    const shared = input.plan.controllers[0] ? controllerNamespace(input.plan.controllers[0].component.module) : 'Controllers'
+    const own = ownNotFound(input)
+    const existing = input.plan.notFound.existing
+    return {
+      controller: (controller) => ({ name: controllerName(controller), module: controllerNamespace(controller.component.module) }),
+      method: methodName,
+      notFound:
+        own && existing
+          ? { name: existing.name, module: input.surface.locations[existing.name]?.module ?? '' }
+          : { name: 'NotFoundException', module: shared },
+      responsesModule: shared,
+    }
+  },
+  needs(settings) {
+    return [
+      'PHPUnit (`phpunit/phpunit`), as a development dependency, with `Tests\\` autoloaded from `tests/`, for the tests.',
+      settings.container === 'laravel' && 'Laravel: add `ControllerServiceProvider` to `bootstrap/providers.php`.',
+      settings.container === 'symfony' && 'Symfony: import `config/controllers.yaml` from `config/services.yaml`.',
+    ].filter((line): line is string => typeof line === 'string')
+  },
+  untested(plan) {
+    return plan.controllers
+      .filter((controller) => !mockable(controller))
+      .map((controller) => ({
+        controller: controllerName(controller),
+        reason: `${controller.component.name} is a final class: PHPUnit cannot stand in for it. An interface would let the controller be tested.`,
+      }))
+  },
   generate(input: GeneratorInput): GeneratedFile[] {
     const { plan, surface } = input
     if (plan.controllers.length === 0) return []

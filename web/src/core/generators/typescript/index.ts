@@ -9,7 +9,15 @@ import { lines } from '../text.ts'
 import type { ControllerPlan, ResponseObject } from '../plan.ts'
 import { article } from '../texts.ts'
 import type { Generator, GeneratorInput } from '../types.ts'
-import { controllerFile, jsdoc, responseFunction, responseLiteral, type TypeScriptProject } from './controller.ts'
+import {
+  controllerFile,
+  controllerName,
+  jsdoc,
+  methodName,
+  responseFunction,
+  responseLiteral,
+  type TypeScriptProject,
+} from './controller.ts'
 import { TypeScriptImports } from './modules.ts'
 import { testFile } from './tests.ts'
 
@@ -109,6 +117,32 @@ function ownNotFound(input: GeneratorInput): TypeScriptProject['notFound'] | nul
 export const typescriptGenerator: Generator = {
   language: 'typescript',
   containers: ['none', 'nestjs'],
+  naming(input) {
+    const { plan, surface } = input
+    const folder = controllersFolder(plan.controllers[0] ? surface.locations[plan.controllers[0].component.name]?.file : undefined)
+    const own = ownNotFound(input)
+    const existing = plan.notFound.existing
+    return {
+      controller: (controller) => ({
+        name: controllerName(controller),
+        module: `${folder}/${controllerFileName(controller, surface.locations[controller.component.name]?.file)}`,
+      }),
+      method: methodName,
+      notFound:
+        own && existing
+          ? { name: existing.name, module: surface.locations[existing.name]?.file ?? '' }
+          : { name: 'NotFoundError', module: `${folder}/errors.ts` },
+      responsesModule: `${folder}/responses.ts`,
+    }
+  },
+  needs(settings) {
+    return [
+      'Vitest (`vitest`), as a development dependency, for the tests.',
+      settings.container === 'nestjs' &&
+        'NestJS (`@nestjs/common` and `reflect-metadata`), for `@Injectable()`, with `experimentalDecorators` and `emitDecoratorMetadata` in `tsconfig.json`.',
+    ].filter((line): line is string => typeof line === 'string')
+  },
+  untested: () => [],
   generate(input: GeneratorInput): GeneratedFile[] {
     const { plan, surface } = input
     if (plan.controllers.length === 0) return []

@@ -4,6 +4,7 @@
  * their own: what each controller does is in the plan; they only spell it in their language.
  */
 import type { CodeFile } from '../code/declarations.ts'
+import type { ContractNaming } from '../contract/controllerContract.ts'
 import type { GeneratedFile } from '../export/files.ts'
 import type { CrudSurface, LanguageId } from '../surface/types.ts'
 import type { ProjectPlan } from './plan.ts'
@@ -22,4 +23,10 @@ export interface Generator {
   /** The dependency containers it can register the controllers in; `none` first */
   containers: readonly ContainerId[]
   generate(input: GeneratorInput): GeneratedFile[]
+  /** How it names the controllers, their methods and the error, for the contract */
+  naming(input: GeneratorInput): ContractNaming
+  /** What the user's project needs to build the controllers and run their tests, one line each (Markdown) */
+  needs(settings: GenerationSettings): string[]
+  /** The controllers that get no tests, with why: a component the language's mocks cannot stand in for */
+  untested(plan: ProjectPlan): { controller: string; reason: string }[]
 }

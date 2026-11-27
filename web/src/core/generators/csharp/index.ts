@@ -9,7 +9,7 @@ import { lines } from '../text.ts'
 import type { ControllerPlan, ResponseObject } from '../plan.ts'
 import { article } from '../texts.ts'
 import type { Generator, GeneratorInput } from '../types.ts'
-import { controllerFile, controllerName, responseValues, summary, type CSharpProject } from './controller.ts'
+import { controllerFile, controllerName, methodName, responseValues, summary, type CSharpProject } from './controller.ts'
 import { mockable, testFile } from './tests.ts'
 import { CSharpUsings } from './types.ts'
 
@@ -126,6 +126,35 @@ function ownNotFound(input: GeneratorInput): CSharpProject['notFound'] | null {
 export const csharpGenerator: Generator = {
   language: 'csharp',
   containers: ['none', 'aspnet'],
+  naming(input) {
+    const shared = input.plan.controllers[0] ? controllerNamespace(input.plan.controllers[0].component.module) : 'Controllers'
+    const own = ownNotFound(input)
+    const existing = input.plan.notFound.existing
+    return {
+      controller: (controller) => ({ name: controllerName(controller), module: controllerNamespace(controller.component.module) }),
+      method: methodName,
+      notFound:
+        own && existing
+          ? { name: existing.name, module: input.surface.locations[existing.name]?.module ?? '' }
+          : { name: 'NotFoundException', module: shared },
+      responsesModule: shared,
+    }
+  },
+  needs(settings) {
+    return [
+      'xUnit (`xunit.v3`) and NSubstitute (`NSubstitute`) in the test project, for the tests. The project uses the implicit usings of the SDK.',
+      settings.container === 'aspnet' &&
+        '`Microsoft.Extensions.DependencyInjection.Abstractions`, for `ControllerRegistration`; call `builder.Services.AddControllerLayer()` in `Program.cs`.',
+    ].filter((line): line is string => typeof line === 'string')
+  },
+  untested(plan) {
+    return plan.controllers
+      .filter((controller) => !mockable(controller))
+      .map((controller) => ({
+        controller: controllerName(controller),
+        reason: `${controller.component.name} is a class whose methods are not virtual: NSubstitute cannot stand in for it. An interface (I${controller.component.name}) would let the controller be tested.`,
+      }))
+  },
   generate(input: GeneratorInput): GeneratedFile[] {
     const { plan, surface } = input
     if (plan.controllers.length === 0) return []

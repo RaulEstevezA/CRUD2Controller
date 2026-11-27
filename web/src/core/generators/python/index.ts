@@ -8,7 +8,17 @@ import { lines } from '../text.ts'
 import type { ControllerPlan, ResponseObject } from '../plan.ts'
 import { article } from '../texts.ts'
 import type { Generator, GeneratorInput } from '../types.ts'
-import { construction, controllerFile, docstring, responseArguments, snake, valueType, type PythonProject } from './controller.ts'
+import {
+  construction,
+  controllerFile,
+  controllerName,
+  docstring,
+  methodName,
+  responseArguments,
+  snake,
+  valueType,
+  type PythonProject,
+} from './controller.ts'
 import { moduleOfFile, PythonImports } from './modules.ts'
 import { testFile, testModule } from './tests.ts'
 
@@ -95,9 +105,38 @@ function ownNotFound(input: GeneratorInput): PythonProject['notFound'] | null {
   return null
 }
 
+/** Where the controllers package goes and how its modules are named, shared by the files and the contract. */
+function layout(input: GeneratorInput) {
+  const fileOf = (controller: ControllerPlan) => input.surface.locations[controller.component.name]?.file
+  const folder = controllersFolder(input.plan.controllers[0] ? fileOf(input.plan.controllers[0]) : undefined)
+  const packageModule = moduleOfFile(`${folder}/__init__.py`)
+  return {
+    folder,
+    packageModule,
+    moduleOf: (controller: ControllerPlan) => `${packageModule}.${controllerStem(controller, fileOf(controller))}`,
+  }
+}
+
 export const pythonGenerator: Generator = {
   language: 'python',
   containers: ['none'],
+  naming(input) {
+    const { packageModule, moduleOf } = layout(input)
+    const own = ownNotFound(input)
+    const existing = input.plan.notFound.existing
+    const location = existing ? input.surface.locations[existing.name] : undefined
+    return {
+      controller: (controller) => ({ name: controllerName(controller), module: moduleOf(controller) }),
+      method: methodName,
+      notFound:
+        own && existing
+          ? { name: existing.name, module: location?.file ? moduleOfFile(location.file) : '' }
+          : { name: 'NotFoundError', module: `${packageModule}.errors` },
+      responsesModule: `${packageModule}.responses`,
+    }
+  },
+  needs: () => ['pytest (`pytest`), as a development dependency, for the tests. The CRUD is simulated with `unittest.mock`.'],
+  untested: () => [],
   generate(input: GeneratorInput): GeneratedFile[] {
     const { plan, surface } = input
     if (plan.controllers.length === 0) return []

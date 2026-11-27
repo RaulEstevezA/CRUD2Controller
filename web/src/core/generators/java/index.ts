@@ -9,7 +9,7 @@ import { article } from '../texts.ts'
 import type { ControllerPlan, ResponseObject } from '../plan.ts'
 import type { Generator, GeneratorInput } from '../types.ts'
 import { buildObject, returnObject } from './access.ts'
-import { controllerFile, controllerName, responseValues, type JavaProject } from './controller.ts'
+import { controllerFile, controllerName, methodName, responseValues, type JavaProject } from './controller.ts'
 import { testFile } from './tests.ts'
 import { JavaImports } from './types.ts'
 
@@ -133,6 +133,26 @@ function ownNotFound(input: GeneratorInput): JavaProject['notFound'] | null {
 export const javaGenerator: Generator = {
   language: 'java',
   containers: ['none', 'spring', 'cdi'],
+  naming(input) {
+    const shared = input.plan.controllers[0] ? controllerPackage(input.plan.controllers[0].component.module) : ''
+    const own = ownNotFound(input)
+    return {
+      controller: (controller) => ({ name: controllerName(controller), module: controllerPackage(controller.component.module) }),
+      method: methodName,
+      notFound: own ? { name: own.name, module: own.module } : { name: 'NotFoundException', module: shared },
+      responsesModule: shared,
+    }
+  },
+  needs(settings) {
+    return [
+      'JUnit 5 (`org.junit.jupiter:junit-jupiter`) and Mockito (`org.mockito:mockito-core`), as test dependencies, for the tests.',
+      settings.container === 'spring' && 'Spring (`org.springframework:spring-context`), for `@Component`.',
+      settings.container === 'cdi' &&
+        'Jakarta CDI (`jakarta.enterprise:jakarta.enterprise.cdi-api` and `jakarta.inject:jakarta.inject-api`), for `@ApplicationScoped` and `@Inject`.',
+    ].filter((line): line is string => typeof line === 'string')
+  },
+  // Mockito's inline mock maker stands in for any class, final ones too
+  untested: () => [],
   generate(input: GeneratorInput): GeneratedFile[] {
     const { plan } = input
     if (plan.controllers.length === 0) return []
