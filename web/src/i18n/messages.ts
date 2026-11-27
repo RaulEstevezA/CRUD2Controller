@@ -150,7 +150,19 @@ const en = {
   fieldsWithoutMatch: (fields: string[]) => `no match for ${fields.join(', ')}: a TODO in the code`,
   objectsWithoutResource: (count: number) => `${en$(count)} ${plural(count, 'object relates', 'objects relate')} to no resource`,
   inputSectionsLabel: 'What to read',
-  inputSections: { crud: 'CRUD', objects: 'Objects', mapper: 'Mapper' },
+  inputSections: { crud: 'CRUD', objects: 'Objects', mapper: 'Mapper', contract: 'Contract' },
+  contractInputLabel: "DB2CRUD's crud-contract to read",
+  contractPlaceholder:
+    'Optional: when the CRUD comes from DB2CRUD, paste or open its crud-contract.json. What it says of each operation is taken as sure; the code still gives what they take and return.',
+  contractWaitCrud: 'The contract is read once the CRUD can be read.',
+  contractWaiting: 'Optional: without it, what each operation does is read from the code.',
+  contractSummary: (count: number) => `${en$(count)} ${plural(count, 'operation', 'operations')} of the code made sure by the contract`,
+  contractErrors: {
+    notJson: 'It is not JSON.',
+    notContract: 'It is not a crud-contract of DB2CRUD.',
+    newerVersion: 'It is of a newer version than this tool reads.',
+    language: 'It is of a project in another language.',
+  } satisfies Record<'notJson' | 'notContract' | 'newerVersion' | 'language', string>,
   mapperInputLabel: "Mapper's conversions to read",
   mapperPlaceholder:
     'Optional: paste the conversions Mapper wrote for your project (toProduct, mapProductToProductResponse…), in the language of the CRUD. The controllers call them instead of copying fields.',
@@ -314,7 +326,20 @@ const es: Messages = {
   objectsWithoutResource: (count: number) =>
     `${es$(count)} ${plural(count, 'objeto no se relaciona', 'objetos no se relacionan')} con ningún recurso`,
   inputSectionsLabel: 'Qué leer',
-  inputSections: { crud: 'CRUD', objects: 'Objetos', mapper: 'Mapper' },
+  inputSections: { crud: 'CRUD', objects: 'Objetos', mapper: 'Mapper', contract: 'Contrato' },
+  contractInputLabel: 'crud-contract de DB2CRUD que leer',
+  contractPlaceholder:
+    'Opcional: si el CRUD viene de DB2CRUD, pega o abre su crud-contract.json. Lo que dice de cada operación se toma como seguro; el código sigue dando lo que reciben y devuelven.',
+  contractWaitCrud: 'El contrato se lee cuando el CRUD se puede leer.',
+  contractWaiting: 'Opcional: sin él, lo que hace cada operación se lee del código.',
+  contractSummary: (count: number) =>
+    `${es$(count)} ${plural(count, 'operación del código asegurada', 'operaciones del código aseguradas')} por el contrato`,
+  contractErrors: {
+    notJson: 'No es JSON.',
+    notContract: 'No es un crud-contract de DB2CRUD.',
+    newerVersion: 'Es de una versión más nueva de la que esta herramienta lee.',
+    language: 'Es de un proyecto en otro lenguaje.',
+  },
   mapperInputLabel: 'Conversiones de Mapper que leer',
   mapperPlaceholder:
     'Opcional: pega las conversiones que Mapper escribió para tu proyecto (toProduct, mapProductToProductResponse…), en el lenguaje del CRUD. Los controladores las llaman en vez de copiar campos.',
