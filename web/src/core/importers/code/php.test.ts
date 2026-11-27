@@ -204,6 +204,25 @@ class TestDatabase
     expect(database.methods.map((method) => method.name)).toEqual(['reset'])
   })
 
+  it('takes the generic arguments of parent types from the docblock', () => {
+    const [repository] = read(`<?php
+/**
+ * @extends ServiceEntityRepository<Product>
+ * @implements \\IteratorAggregate<int, Product>
+ */
+class ProductRepository extends ServiceEntityRepository implements \\IteratorAggregate {}`).types
+    expect(repository.supertypes).toEqual([
+      { name: 'ServiceEntityRepository', args: [{ name: 'Product', args: [] }] },
+      {
+        name: '\\IteratorAggregate',
+        args: [
+          { name: 'int', args: [] },
+          { name: 'Product', args: [] },
+        ],
+      },
+    ])
+  })
+
   it('says why a text cannot be read', () => {
     expect(phpReader.read('')).toEqual({ ok: false, error: { code: 'empty' } })
     expect(phpReader.read('<?php\necho "hello";')).toEqual({ ok: false, error: { code: 'noTypes' } })

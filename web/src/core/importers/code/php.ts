@@ -167,9 +167,25 @@ class Reader {
         } while (cursor.eat(','))
       } else cursor.next()
     }
+    this.applyDocGenerics(type, prefix.docRaw)
     this.file.types.push(type)
     this.body(type)
     return true
+  }
+
+  /**
+   * PHP has no generics, so static analysers read them from the docblock: `@extends Repository<Product>`,
+   * `@implements Store<Product, int>`. Their arguments are given to the parent type of the same name.
+   */
+  private applyDocGenerics(type: TypeDecl, docRaw: string | undefined): void {
+    if (!docRaw) return
+    for (const match of docRaw.matchAll(/@(?:phpstan-|psalm-|template-)?(?:extends|implements)\s+([\\\w]+<[^\n*]+>)/g)) {
+      const parsed = readType(new Cursor(tokenize(match[1], LEXER)), SYNTAX)
+      if (!parsed) continue
+      const simple = (name: string) => name.split('\\').pop()
+      const parent = type.supertypes.find((supertype) => simple(supertype.name) === simple(parsed.name))
+      if (parent && parent.args.length === 0) parent.args = parsed.args
+    }
   }
 
   private body(type: TypeDecl): void {
