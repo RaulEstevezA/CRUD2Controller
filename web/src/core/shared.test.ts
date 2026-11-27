@@ -13,7 +13,7 @@ import { analyzeSurface } from './analysis/analyze.ts'
 import { resultShape } from './analysis/shape.ts'
 import { singular, words } from './analysis/words.ts'
 import { buildDesign, type DesignEdits } from './design/design.ts'
-import { detectLanguage, readSurface } from './importers/code/registry.ts'
+import { detectLanguage, LANGUAGES, readSurface } from './importers/code/registry.ts'
 import { generateProject } from './generators/registry.ts'
 import type { GenerationSettings } from './generators/settings.ts'
 
@@ -65,6 +65,16 @@ const SHARED_FUNCTIONS: Record<string, AnyFunction> = {
 const asJson = (value: unknown): unknown => JSON.parse(JSON.stringify(value === undefined ? null : value))
 
 const writeJson = (path: string, value: unknown) => writeFileSync(path, `${JSON.stringify(value, null, 1)}\n`)
+
+describe('shared vocabularies', () => {
+  // What each language says about components is data: the desktop version reads this same file
+  it('vocabularies', () => {
+    const path = resolve(process.cwd(), '../shared/vocabularies.json')
+    const vocabularies = Object.fromEntries(LANGUAGES.map((language) => [language.id, language.vocabulary]))
+    if (UPDATE) return writeJson(path, vocabularies)
+    expect(JSON.parse(readFileSync(path, 'utf8'))).toEqual(asJson(vocabularies))
+  })
+})
 
 describe('shared calls', () => {
   for (const file of readdirSync(FOLDER).filter((name) => name.endsWith('.json'))) {

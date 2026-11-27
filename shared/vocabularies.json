@@ -1,0 +1,1203 @@
+{
+ "python": {
+  "language": "python",
+  "generics": "[]",
+  "roleAnnotations": {},
+  "frameworkInterfaces": [
+   {
+    "name": "Manager",
+    "role": "repository",
+    "typeParameters": [
+     "T"
+    ],
+    "extends": [],
+    "operations": [
+     {
+      "name": "all",
+      "returns": "QuerySet<T>",
+      "parameters": []
+     },
+     {
+      "name": "filter",
+      "returns": "QuerySet<T>",
+      "parameters": [
+       {
+        "name": "filters",
+        "type": "Any"
+       }
+      ]
+     },
+     {
+      "name": "exclude",
+      "returns": "QuerySet<T>",
+      "parameters": [
+       {
+        "name": "filters",
+        "type": "Any"
+       }
+      ]
+     },
+     {
+      "name": "get",
+      "returns": "T",
+      "parameters": [
+       {
+        "name": "filters",
+        "type": "Any"
+       }
+      ]
+     },
+     {
+      "name": "first",
+      "returns": "T | None",
+      "parameters": []
+     },
+     {
+      "name": "count",
+      "returns": "int",
+      "parameters": []
+     },
+     {
+      "name": "exists",
+      "returns": "bool",
+      "parameters": []
+     },
+     {
+      "name": "create",
+      "returns": "T",
+      "parameters": [
+       {
+        "name": "values",
+        "type": "Any"
+       }
+      ]
+     },
+     {
+      "name": "get_or_create",
+      "returns": "tuple<T, bool>",
+      "parameters": [
+       {
+        "name": "defaults",
+        "type": "Any"
+       }
+      ]
+     },
+     {
+      "name": "update_or_create",
+      "returns": "tuple<T, bool>",
+      "parameters": [
+       {
+        "name": "defaults",
+        "type": "Any"
+       }
+      ]
+     },
+     {
+      "name": "update",
+      "returns": "int",
+      "parameters": [
+       {
+        "name": "values",
+        "type": "Any"
+       }
+      ]
+     },
+     {
+      "name": "delete",
+      "returns": "tuple<int, dict<str, int>>",
+      "parameters": []
+     },
+     {
+      "name": "aget",
+      "returns": "Awaitable<T>",
+      "parameters": [
+       {
+        "name": "filters",
+        "type": "Any"
+       }
+      ]
+     },
+     {
+      "name": "acreate",
+      "returns": "Awaitable<T>",
+      "parameters": [
+       {
+        "name": "values",
+        "type": "Any"
+       }
+      ]
+     },
+     {
+      "name": "acount",
+      "returns": "Awaitable<int>",
+      "parameters": []
+     }
+    ]
+   },
+   {
+    "name": "QuerySet",
+    "role": "repository",
+    "typeParameters": [
+     "T"
+    ],
+    "extends": [],
+    "operations": [
+     {
+      "name": "all",
+      "returns": "QuerySet<T>",
+      "parameters": []
+     },
+     {
+      "name": "filter",
+      "returns": "QuerySet<T>",
+      "parameters": [
+       {
+        "name": "filters",
+        "type": "Any"
+       }
+      ]
+     },
+     {
+      "name": "exclude",
+      "returns": "QuerySet<T>",
+      "parameters": [
+       {
+        "name": "filters",
+        "type": "Any"
+       }
+      ]
+     },
+     {
+      "name": "get",
+      "returns": "T",
+      "parameters": [
+       {
+        "name": "filters",
+        "type": "Any"
+       }
+      ]
+     },
+     {
+      "name": "first",
+      "returns": "T | None",
+      "parameters": []
+     },
+     {
+      "name": "count",
+      "returns": "int",
+      "parameters": []
+     },
+     {
+      "name": "exists",
+      "returns": "bool",
+      "parameters": []
+     },
+     {
+      "name": "create",
+      "returns": "T",
+      "parameters": [
+       {
+        "name": "values",
+        "type": "Any"
+       }
+      ]
+     },
+     {
+      "name": "get_or_create",
+      "returns": "tuple<T, bool>",
+      "parameters": [
+       {
+        "name": "defaults",
+        "type": "Any"
+       }
+      ]
+     },
+     {
+      "name": "update_or_create",
+      "returns": "tuple<T, bool>",
+      "parameters": [
+       {
+        "name": "defaults",
+        "type": "Any"
+       }
+      ]
+     },
+     {
+      "name": "update",
+      "returns": "int",
+      "parameters": [
+       {
+        "name": "values",
+        "type": "Any"
+       }
+      ]
+     },
+     {
+      "name": "delete",
+      "returns": "tuple<int, dict<str, int>>",
+      "parameters": []
+     },
+     {
+      "name": "aget",
+      "returns": "Awaitable<T>",
+      "parameters": [
+       {
+        "name": "filters",
+        "type": "Any"
+       }
+      ]
+     },
+     {
+      "name": "acreate",
+      "returns": "Awaitable<T>",
+      "parameters": [
+       {
+        "name": "values",
+        "type": "Any"
+       }
+      ]
+     },
+     {
+      "name": "acount",
+      "returns": "Awaitable<int>",
+      "parameters": []
+     }
+    ]
+   }
+  ]
+ },
+ "typescript": {
+  "language": "typescript",
+  "generics": "<>",
+  "roleAnnotations": {},
+  "frameworkInterfaces": [
+   {
+    "name": "Repository",
+    "role": "repository",
+    "typeParameters": [
+     "T"
+    ],
+    "extends": [],
+    "operations": [
+     {
+      "name": "find",
+      "returns": "Promise<T[]>",
+      "parameters": [
+       {
+        "name": "options",
+        "type": "FindManyOptions<T>"
+       }
+      ]
+     },
+     {
+      "name": "findBy",
+      "returns": "Promise<T[]>",
+      "parameters": [
+       {
+        "name": "where",
+        "type": "FindOptionsWhere<T>"
+       }
+      ]
+     },
+     {
+      "name": "findOne",
+      "returns": "Promise<T | null>",
+      "parameters": [
+       {
+        "name": "options",
+        "type": "FindOneOptions<T>"
+       }
+      ]
+     },
+     {
+      "name": "findOneBy",
+      "returns": "Promise<T | null>",
+      "parameters": [
+       {
+        "name": "where",
+        "type": "FindOptionsWhere<T>"
+       }
+      ]
+     },
+     {
+      "name": "count",
+      "returns": "Promise<number>",
+      "parameters": [
+       {
+        "name": "options",
+        "type": "FindManyOptions<T>"
+       }
+      ]
+     },
+     {
+      "name": "exists",
+      "returns": "Promise<boolean>",
+      "parameters": [
+       {
+        "name": "options",
+        "type": "FindManyOptions<T>"
+       }
+      ]
+     },
+     {
+      "name": "create",
+      "returns": "T",
+      "parameters": [
+       {
+        "name": "entityLike",
+        "type": "DeepPartial<T>"
+       }
+      ]
+     },
+     {
+      "name": "save",
+      "returns": "Promise<T>",
+      "parameters": [
+       {
+        "name": "entity",
+        "type": "T"
+       }
+      ]
+     },
+     {
+      "name": "insert",
+      "returns": "Promise<InsertResult>",
+      "parameters": [
+       {
+        "name": "entity",
+        "type": "DeepPartial<T>"
+       }
+      ]
+     },
+     {
+      "name": "update",
+      "returns": "Promise<UpdateResult>",
+      "parameters": [
+       {
+        "name": "criteria",
+        "type": "FindOptionsWhere<T>"
+       },
+       {
+        "name": "partialEntity",
+        "type": "DeepPartial<T>"
+       }
+      ]
+     },
+     {
+      "name": "remove",
+      "returns": "Promise<T>",
+      "parameters": [
+       {
+        "name": "entity",
+        "type": "T"
+       }
+      ]
+     },
+     {
+      "name": "delete",
+      "returns": "Promise<DeleteResult>",
+      "parameters": [
+       {
+        "name": "criteria",
+        "type": "FindOptionsWhere<T>"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "EntityRepository",
+    "role": "repository",
+    "typeParameters": [
+     "T"
+    ],
+    "extends": [],
+    "operations": [
+     {
+      "name": "find",
+      "returns": "Promise<T[]>",
+      "parameters": [
+       {
+        "name": "where",
+        "type": "FilterQuery<T>"
+       }
+      ]
+     },
+     {
+      "name": "findAll",
+      "returns": "Promise<T[]>",
+      "parameters": []
+     },
+     {
+      "name": "findOne",
+      "returns": "Promise<T | null>",
+      "parameters": [
+       {
+        "name": "where",
+        "type": "FilterQuery<T>"
+       }
+      ]
+     },
+     {
+      "name": "findOneOrFail",
+      "returns": "Promise<T>",
+      "parameters": [
+       {
+        "name": "where",
+        "type": "FilterQuery<T>"
+       }
+      ]
+     },
+     {
+      "name": "count",
+      "returns": "Promise<number>",
+      "parameters": [
+       {
+        "name": "where",
+        "type": "FilterQuery<T>"
+       }
+      ]
+     },
+     {
+      "name": "create",
+      "returns": "T",
+      "parameters": [
+       {
+        "name": "data",
+        "type": "RequiredEntityData<T>"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "java": {
+  "language": "java",
+  "generics": "<>",
+  "roleAnnotations": {
+   "Service": "service",
+   "Repository": "repository"
+  },
+  "frameworkInterfaces": [
+   {
+    "name": "Repository",
+    "role": "repository",
+    "typeParameters": [
+     "T",
+     "ID"
+    ],
+    "extends": [],
+    "operations": []
+   },
+   {
+    "name": "CrudRepository",
+    "role": "repository",
+    "typeParameters": [
+     "T",
+     "ID"
+    ],
+    "extends": [],
+    "operations": [
+     {
+      "name": "save",
+      "returns": "T",
+      "parameters": [
+       {
+        "name": "entity",
+        "type": "T"
+       }
+      ]
+     },
+     {
+      "name": "saveAll",
+      "returns": "Iterable<T>",
+      "parameters": [
+       {
+        "name": "entities",
+        "type": "Iterable<T>"
+       }
+      ]
+     },
+     {
+      "name": "findById",
+      "returns": "Optional<T>",
+      "parameters": [
+       {
+        "name": "id",
+        "type": "ID"
+       }
+      ]
+     },
+     {
+      "name": "existsById",
+      "returns": "boolean",
+      "parameters": [
+       {
+        "name": "id",
+        "type": "ID"
+       }
+      ]
+     },
+     {
+      "name": "findAll",
+      "returns": "Iterable<T>",
+      "parameters": []
+     },
+     {
+      "name": "findAllById",
+      "returns": "Iterable<T>",
+      "parameters": [
+       {
+        "name": "ids",
+        "type": "Iterable<ID>"
+       }
+      ]
+     },
+     {
+      "name": "count",
+      "returns": "long",
+      "parameters": []
+     },
+     {
+      "name": "deleteById",
+      "returns": "void",
+      "parameters": [
+       {
+        "name": "id",
+        "type": "ID"
+       }
+      ]
+     },
+     {
+      "name": "delete",
+      "returns": "void",
+      "parameters": [
+       {
+        "name": "entity",
+        "type": "T"
+       }
+      ]
+     },
+     {
+      "name": "deleteAllById",
+      "returns": "void",
+      "parameters": [
+       {
+        "name": "ids",
+        "type": "Iterable<ID>"
+       }
+      ]
+     },
+     {
+      "name": "deleteAll",
+      "returns": "void",
+      "parameters": [
+       {
+        "name": "entities",
+        "type": "Iterable<T>"
+       }
+      ]
+     },
+     {
+      "name": "deleteAll",
+      "returns": "void",
+      "parameters": []
+     }
+    ]
+   },
+   {
+    "name": "ListCrudRepository",
+    "role": "repository",
+    "typeParameters": [
+     "T",
+     "ID"
+    ],
+    "extends": [
+     "CrudRepository"
+    ],
+    "operations": [
+     {
+      "name": "saveAll",
+      "returns": "List<T>",
+      "parameters": [
+       {
+        "name": "entities",
+        "type": "Iterable<T>"
+       }
+      ]
+     },
+     {
+      "name": "findAll",
+      "returns": "List<T>",
+      "parameters": []
+     },
+     {
+      "name": "findAllById",
+      "returns": "List<T>",
+      "parameters": [
+       {
+        "name": "ids",
+        "type": "Iterable<ID>"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "PagingAndSortingRepository",
+    "role": "repository",
+    "typeParameters": [
+     "T",
+     "ID"
+    ],
+    "extends": [],
+    "operations": [
+     {
+      "name": "findAll",
+      "returns": "Iterable<T>",
+      "parameters": [
+       {
+        "name": "sort",
+        "type": "Sort"
+       }
+      ]
+     },
+     {
+      "name": "findAll",
+      "returns": "Page<T>",
+      "parameters": [
+       {
+        "name": "pageable",
+        "type": "Pageable"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "ListPagingAndSortingRepository",
+    "role": "repository",
+    "typeParameters": [
+     "T",
+     "ID"
+    ],
+    "extends": [
+     "PagingAndSortingRepository"
+    ],
+    "operations": [
+     {
+      "name": "findAll",
+      "returns": "List<T>",
+      "parameters": [
+       {
+        "name": "sort",
+        "type": "Sort"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "JpaRepository",
+    "role": "repository",
+    "typeParameters": [
+     "T",
+     "ID"
+    ],
+    "extends": [
+     "ListCrudRepository",
+     "ListPagingAndSortingRepository"
+    ],
+    "operations": [
+     {
+      "name": "flush",
+      "returns": "void",
+      "parameters": []
+     },
+     {
+      "name": "saveAndFlush",
+      "returns": "T",
+      "parameters": [
+       {
+        "name": "entity",
+        "type": "T"
+       }
+      ]
+     },
+     {
+      "name": "getReferenceById",
+      "returns": "T",
+      "parameters": [
+       {
+        "name": "id",
+        "type": "ID"
+       }
+      ]
+     },
+     {
+      "name": "deleteAllInBatch",
+      "returns": "void",
+      "parameters": [
+       {
+        "name": "entities",
+        "type": "Iterable<T>"
+       }
+      ]
+     },
+     {
+      "name": "deleteAllInBatch",
+      "returns": "void",
+      "parameters": []
+     }
+    ]
+   },
+   {
+    "name": "MongoRepository",
+    "role": "repository",
+    "typeParameters": [
+     "T",
+     "ID"
+    ],
+    "extends": [
+     "ListCrudRepository",
+     "ListPagingAndSortingRepository"
+    ],
+    "operations": [
+     {
+      "name": "insert",
+      "returns": "T",
+      "parameters": [
+       {
+        "name": "entity",
+        "type": "T"
+       }
+      ]
+     },
+     {
+      "name": "insert",
+      "returns": "List<T>",
+      "parameters": [
+       {
+        "name": "entities",
+        "type": "Iterable<T>"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "PanacheRepositoryBase",
+    "role": "repository",
+    "typeParameters": [
+     "T",
+     "ID"
+    ],
+    "extends": [],
+    "operations": [
+     {
+      "name": "findById",
+      "returns": "T",
+      "parameters": [
+       {
+        "name": "id",
+        "type": "ID"
+       }
+      ]
+     },
+     {
+      "name": "findByIdOptional",
+      "returns": "Optional<T>",
+      "parameters": [
+       {
+        "name": "id",
+        "type": "ID"
+       }
+      ]
+     },
+     {
+      "name": "listAll",
+      "returns": "List<T>",
+      "parameters": []
+     },
+     {
+      "name": "persist",
+      "returns": "void",
+      "parameters": [
+       {
+        "name": "entity",
+        "type": "T"
+       }
+      ]
+     },
+     {
+      "name": "deleteById",
+      "returns": "boolean",
+      "parameters": [
+       {
+        "name": "id",
+        "type": "ID"
+       }
+      ]
+     },
+     {
+      "name": "delete",
+      "returns": "void",
+      "parameters": [
+       {
+        "name": "entity",
+        "type": "T"
+       }
+      ]
+     },
+     {
+      "name": "count",
+      "returns": "long",
+      "parameters": []
+     }
+    ]
+   },
+   {
+    "name": "PanacheRepository",
+    "role": "repository",
+    "typeParameters": [
+     "T"
+    ],
+    "extends": [],
+    "operations": [
+     {
+      "name": "findById",
+      "returns": "T",
+      "parameters": [
+       {
+        "name": "id",
+        "type": "Long"
+       }
+      ]
+     },
+     {
+      "name": "findByIdOptional",
+      "returns": "Optional<T>",
+      "parameters": [
+       {
+        "name": "id",
+        "type": "Long"
+       }
+      ]
+     },
+     {
+      "name": "listAll",
+      "returns": "List<T>",
+      "parameters": []
+     },
+     {
+      "name": "persist",
+      "returns": "void",
+      "parameters": [
+       {
+        "name": "entity",
+        "type": "T"
+       }
+      ]
+     },
+     {
+      "name": "deleteById",
+      "returns": "boolean",
+      "parameters": [
+       {
+        "name": "id",
+        "type": "Long"
+       }
+      ]
+     },
+     {
+      "name": "delete",
+      "returns": "void",
+      "parameters": [
+       {
+        "name": "entity",
+        "type": "T"
+       }
+      ]
+     },
+     {
+      "name": "count",
+      "returns": "long",
+      "parameters": []
+     }
+    ]
+   }
+  ]
+ },
+ "csharp": {
+  "language": "csharp",
+  "generics": "<>",
+  "roleAnnotations": {},
+  "frameworkInterfaces": [
+   {
+    "name": "IReadRepositoryBase",
+    "role": "repository",
+    "typeParameters": [
+     "T"
+    ],
+    "extends": [],
+    "operations": [
+     {
+      "name": "GetByIdAsync",
+      "returns": "Task<T?>",
+      "parameters": [
+       {
+        "name": "id",
+        "type": "object"
+       }
+      ]
+     },
+     {
+      "name": "ListAsync",
+      "returns": "Task<List<T>>",
+      "parameters": []
+     },
+     {
+      "name": "CountAsync",
+      "returns": "Task<int>",
+      "parameters": []
+     },
+     {
+      "name": "AnyAsync",
+      "returns": "Task<bool>",
+      "parameters": []
+     }
+    ]
+   },
+   {
+    "name": "IRepositoryBase",
+    "role": "repository",
+    "typeParameters": [
+     "T"
+    ],
+    "extends": [
+     "IReadRepositoryBase"
+    ],
+    "operations": [
+     {
+      "name": "AddAsync",
+      "returns": "Task<T>",
+      "parameters": [
+       {
+        "name": "entity",
+        "type": "T"
+       }
+      ]
+     },
+     {
+      "name": "UpdateAsync",
+      "returns": "Task<int>",
+      "parameters": [
+       {
+        "name": "entity",
+        "type": "T"
+       }
+      ]
+     },
+     {
+      "name": "DeleteAsync",
+      "returns": "Task<int>",
+      "parameters": [
+       {
+        "name": "entity",
+        "type": "T"
+       }
+      ]
+     },
+     {
+      "name": "SaveChangesAsync",
+      "returns": "Task<int>",
+      "parameters": []
+     }
+    ]
+   },
+   {
+    "name": "IRepository",
+    "role": "repository",
+    "typeParameters": [
+     "T"
+    ],
+    "extends": [
+     "IRepositoryBase"
+    ],
+    "operations": []
+   },
+   {
+    "name": "IReadRepository",
+    "role": "repository",
+    "typeParameters": [
+     "T"
+    ],
+    "extends": [
+     "IReadRepositoryBase"
+    ],
+    "operations": []
+   }
+  ]
+ },
+ "php": {
+  "language": "php",
+  "generics": "<>",
+  "roleAnnotations": {},
+  "frameworkInterfaces": [
+   {
+    "name": "EntityRepository",
+    "role": "repository",
+    "typeParameters": [
+     "T"
+    ],
+    "extends": [],
+    "operations": [
+     {
+      "name": "find",
+      "returns": "T?",
+      "parameters": [
+       {
+        "name": "id",
+        "type": "mixed"
+       }
+      ]
+     },
+     {
+      "name": "findAll",
+      "returns": "array<T>",
+      "parameters": []
+     },
+     {
+      "name": "findBy",
+      "returns": "array<T>",
+      "parameters": [
+       {
+        "name": "criteria",
+        "type": "array"
+       },
+       {
+        "name": "orderBy",
+        "type": "array"
+       },
+       {
+        "name": "limit",
+        "type": "int"
+       },
+       {
+        "name": "offset",
+        "type": "int"
+       }
+      ]
+     },
+     {
+      "name": "findOneBy",
+      "returns": "T?",
+      "parameters": [
+       {
+        "name": "criteria",
+        "type": "array"
+       },
+       {
+        "name": "orderBy",
+        "type": "array"
+       }
+      ]
+     },
+     {
+      "name": "count",
+      "returns": "int",
+      "parameters": [
+       {
+        "name": "criteria",
+        "type": "array"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "ServiceEntityRepository",
+    "role": "repository",
+    "typeParameters": [
+     "T"
+    ],
+    "extends": [
+     "EntityRepository"
+    ],
+    "operations": []
+   },
+   {
+    "name": "ObjectRepository",
+    "role": "repository",
+    "typeParameters": [
+     "T"
+    ],
+    "extends": [],
+    "operations": [
+     {
+      "name": "find",
+      "returns": "T?",
+      "parameters": [
+       {
+        "name": "id",
+        "type": "mixed"
+       }
+      ]
+     },
+     {
+      "name": "findAll",
+      "returns": "array<T>",
+      "parameters": []
+     },
+     {
+      "name": "findBy",
+      "returns": "array<T>",
+      "parameters": [
+       {
+        "name": "criteria",
+        "type": "array"
+       },
+       {
+        "name": "orderBy",
+        "type": "array"
+       },
+       {
+        "name": "limit",
+        "type": "int"
+       },
+       {
+        "name": "offset",
+        "type": "int"
+       }
+      ]
+     },
+     {
+      "name": "findOneBy",
+      "returns": "T?",
+      "parameters": [
+       {
+        "name": "criteria",
+        "type": "array"
+       },
+       {
+        "name": "orderBy",
+        "type": "array"
+       }
+      ]
+     },
+     {
+      "name": "count",
+      "returns": "int",
+      "parameters": [
+       {
+        "name": "criteria",
+        "type": "array"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}
