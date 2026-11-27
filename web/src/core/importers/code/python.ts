@@ -292,8 +292,15 @@ class PythonReader {
         type = readType(cursor, SYNTAX)
         typeText = cursor.textBetween(this.source, typeStart, cursor.index)
       }
-      if (cursor.eat('=')) cursor.skipUntil([','])
-      parameters.push({ name, type, typeText, annotations: [], variadic })
+      let value: string | undefined
+      if (cursor.eat('=')) {
+        const valueStart = cursor.index
+        cursor.skipUntil([','])
+        value = cursor.textBetween(this.source, valueStart, cursor.index)
+      }
+      const parameter: ParameterDecl = { name, type, typeText, annotations: [], variadic }
+      if (value !== undefined) parameter.default = value
+      parameters.push(parameter)
       if (!cursor.eat(',')) break
     }
     cursor.eat(')')

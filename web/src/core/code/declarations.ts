@@ -54,6 +54,8 @@ export interface ParameterDecl {
   annotations: Annotation[]
   /** Takes any number of values (`String... tags`) */
   variadic: boolean
+  /** The default value as written (`50` in `limit: int = 50`), when the language has them and it has one */
+  default?: string
 }
 
 /** The signature of a method or constructor. Bodies are never read. */

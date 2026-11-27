@@ -152,7 +152,15 @@ class ProductService:
       ['clock', 'Clock'],
     ])
     expect(get).toMatchObject({ returnsText: 'ProductRead', parameters: [{ name: 'product_id', typeText: 'int' }] })
-    expect(list).toMatchObject({ returnsText: 'Page[ProductRead]', parameters: [{ name: 'page' }, { name: 'size' }] })
+    expect(list).toMatchObject({
+      returnsText: 'Page[ProductRead]',
+      parameters: [
+        { name: 'page', default: '1' },
+        { name: 'size', default: '20' },
+      ],
+    })
+    // A controller that passes the call on keeps the same defaults
+    expect(init.parameters[1].default).toBe('SYSTEM')
     expect(addTags.parameters.map((parameter) => [parameter.name, parameter.variadic])).toEqual([
       ['product_id', false],
       ['tags', true],
