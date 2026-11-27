@@ -135,4 +135,21 @@ describe('buildSurface', () => {
     const [users] = buildSurface(files('interface Users extends AsyncStore<User> {}'), vocabulary).components
     expect(users.operations[0]).toMatchObject({ returnsText: 'Promise<User | null>', async: true })
   })
+
+  it('keeps the nullable marker of an inherited type once its parameter is bound', () => {
+    const vocabulary: Vocabulary = {
+      ...VOCABULARY,
+      frameworkInterfaces: [
+        {
+          name: 'Finder',
+          role: 'repository',
+          typeParameters: ['T'],
+          extends: [],
+          operations: [{ name: 'find', parameters: [], returns: 'Task<T?>' }],
+        },
+      ],
+    }
+    const [products] = buildSurface(files('interface Products extends Finder<Product> {}'), vocabulary).components
+    expect(products.operations[0].returnsText).toBe('Task<Product?>')
+  })
 })

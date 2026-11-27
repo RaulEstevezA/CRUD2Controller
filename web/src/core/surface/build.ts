@@ -58,13 +58,19 @@ const AWAITED = new Set(['Promise', 'Awaitable', 'Coroutine', 'Task', 'ValueTask
 /** Reads a type written in a vocabulary (`Optional<T>`, `Promise<T | null>`), with the generic syntax every
  * vocabulary uses. */
 function parseType(text: string): TypeRef {
-  return readType(new Cursor(tokenize(text, C_LIKE)), { generics: '<>', arraySuffix: true, unions: true }) ?? { name: text, args: [] }
+  return (
+    readType(new Cursor(tokenize(text, C_LIKE)), { generics: '<>', arraySuffix: true, unions: true, nullableSuffix: true }) ?? {
+      name: text,
+      args: [],
+    }
+  )
 }
 
 /** Replaces generic parameters by the arguments a component gives them (`T` → `Product`). */
 function substitute(type: TypeRef, bindings: Map<string, TypeRef>): TypeRef {
   const bound = bindings.get(type.name)
-  if (bound && type.args.length === 0) return bound
+  // `T?` bound to `Product` is `Product?`
+  if (bound && type.args.length === 0) return type.nullable ? { ...bound, nullable: true } : bound
   return { ...type, args: type.args.map((arg) => substitute(arg, bindings)) }
 }
 
@@ -73,8 +79,8 @@ function typeText(type: TypeRef, generics: '<>' | '[]'): string {
   const text = (inner: TypeRef) => typeText(inner, generics)
   if (type.name === '[]') return `${text(type.args[0])}[]`
   if (type.name === '|') return type.args.map(text).join(' | ')
-  if (type.args.length === 0) return type.name
-  return `${type.name}${generics[0]}${type.args.map(text).join(', ')}${generics[1]}`
+  const name = type.args.length === 0 ? type.name : `${type.name}${generics[0]}${type.args.map(text).join(', ')}${generics[1]}`
+  return type.nullable ? `${name}?` : name
 }
 
 /** The framework interfaces of a vocabulary, by name. */
