@@ -1,0 +1,88 @@
+# Interoperability
+
+What CRUD2Controller reads from the other apps of the suite and what it leaves for them. Everything is a file: no app calls another.
+
+| Direction | File | Format | Who writes it | Who reads it |
+|---|---|---|---|---|
+| In | Services, repositories and their types | as each language writes them | The user's project, or DB2CRUD | CRUD2Controller (`core/importers/code/`) |
+| In | `crud-contract.json` | `crud-contract` | DB2CRUD, in every generated project | CRUD2Controller (`core/importers/contract/`) |
+| Out | `controller-contract.json` | `controller-contract` | CRUD2Controller, in every generated project | Controller2API |
+
+## `crud-contract` (version 1)
+
+Defined by DB2CRUD (its `docs/interoperability.md`). Read on 2026-11-27 from DB2CRUD 0.1.0, from its writers (`web/src/core/generators/*/project.ts`) and from every contract in its shared cases (`shared/test-cases/outputs/`). A reader refuses other formats and newer versions.
+
+How each part is used:
+
+| Field | Use |
+|---|---|
+| `stack.language` | Chooses the generator. Kotlin, Rust and Swift are refused: CRUD2Controller does not write them. |
+| `stack.execution` | Whether the controller methods await the services. |
+| `paging` | `offset`, `cursor` or `none`: the parameters of `list` and `listByParent`. |
+| `types` | Entities and `create`, `update` and `read` DTOs. The `read` DTO is the response of the controller; without one, the response DTO setting applies. |
+| `types[].updates` | How an update takes its changes (`patch`, `optional`, `full`, `partial`), on the `update` type of Java, C#, PHP, Kotlin, Swift and Rust. Python and TypeScript have none: their partial objects are native. |
+| `types[].fields[].type.<language>` | The type as the language spells it (`"java": "UUID"`), next to the physical `kind`. |
+| `errors` | The three domain errors and where they live; the controller lets them pass. |
+| `common` | Where the page and `Patch` types live. |
+| `services[].operations` | Each operation with its `kind`, `by`, `through` and `errors`. Every one is `exact`. |
+
+### What the contract does not say yet
+
+Found while reading it; DB2CRUD is the one to decide.
+
+1. **Which table and types a service works with.** A service has no `table` or `entity`; today they can only be matched by DB2CRUD's names (`ProductService` → `Product`, `ProductCreate`, `ProductUpdate`, `ProductRead`).
+2. **The key.** No field is marked as the key, so the parameter of `get`, `update` and `delete` is not known.
+3. **The signature of each operation.** No parameters or return type; they follow from the `kind` and the types above, only through the names of point 1.
+4. **From `by` to fields.** `by` gives column names (`category_id`), the fields give the names of the code (`categoryId`). DB2CRUD's own open question.
+5. **Documentation.** `paging: "none"`, `types[].updates`, the type of each language and `types[].file` are written but not documented.
+
+Until DB2CRUD answers, the contract importer matches points 1 to 4 by DB2CRUD's naming rules, deterministically; anything that does not match is a decision for `review`, never a guess.
+
+## `controller-contract` (version 1, draft)
+
+Written at the root of every generated project. It describes the controllers exactly as written, so Controller2API can put endpoints on them without reading the code back. It has nothing of HTTP: Controller2API decides routes, verbs and status codes.
+
+```json
+{
+  "format": "controller-contract",
+  "version": 1,
+  "stack": { "language": "java", "container": "spring", "execution": "sync" },
+  "paging": "offset",
+  "types": [],
+  "errors": [
+    { "kind": "notFound", "name": "NotFoundException", "module": "app.errors" },
+    { "kind": "conflict", "name": "ConflictException", "module": "app.errors" },
+    { "kind": "validation", "name": "ValidationFailedException", "module": "app.errors" }
+  ],
+  "controllers": [
+    {
+      "name": "ProductController",
+      "module": "app.controllers",
+      "resource": "Product",
+      "key": [{ "name": "id", "type": { "kind": "integer", "java": "Long" } }],
+      "operations": [
+        {
+          "name": "getProduct",
+          "kind": "get",
+          "parameters": [{ "name": "id", "role": "key", "type": { "kind": "integer", "java": "Long" } }],
+          "returns": { "type": "ProductRead", "shape": "one" },
+          "errors": ["notFound"],
+          "todo": false
+        }
+      ]
+    }
+  ]
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `stack.container` | The dependency container the controllers are registered in (`spring`, `aspnet`, `nestjs`, `laravel`, `symfony`), or `none` when they are built by hand. |
+| `types` | The types the controllers take and return, in the shape of the `crud-contract` types. |
+| `controllers[].resource`, `key` | The entity a controller manages and its key, when known. |
+| `operations[].kind` | The kinds of the `crud-contract`, plus `custom`. |
+| `operations[].parameters[].role` | `key`, `body`, `filter`, `paging` or `other`. |
+| `operations[].returns.shape` | `one`, `optional`, `many`, `page` or `none`. |
+| `operations[].todo` | Whether the method keeps a pending decision. |
+
+The draft follows Controller2API's open decisions 14 to 16; Controller2API reads it only after checking the real format here.
