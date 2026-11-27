@@ -31,6 +31,7 @@ export type Reason =
   | { code: 'field'; field: string }
   | { code: 'missingField'; field: string }
   | { code: 'noVerb' }
+  | { code: 'duplicate'; others: string[] }
 
 export interface OperationAnalysis {
   operation: Operation
@@ -251,5 +252,16 @@ export function classifyComponent(component: CrudComponent, resource: ResourceIn
   const base = component.signal.kind === 'framework' ? component.signal.base : undefined
   const own = resource ? words(resource.name).map(singular).join(' ') : ''
   const others = [...new Set(types.map((name) => words(name).map(singular).join(' ')))].filter((name) => name !== own && name !== '')
-  return component.operations.map((operation) => classify(operation, resource, base, others))
+  const analyses = component.operations.map((operation) => classify(operation, resource, base, others))
+  // Two declared ways to get a row by its key: neither is applied until the user chooses
+  const gets = analyses.filter(
+    (analysis) => analysis.kind === 'get' && analysis.operation.origin === 'declared' && analysis.confidence !== 'conflict',
+  )
+  if (gets.length > 1) {
+    for (const analysis of gets) {
+      analysis.confidence = 'conflict'
+      analysis.reasons.push({ code: 'duplicate', others: gets.filter((other) => other !== analysis).map((other) => other.operation.name) })
+    }
+  }
+  return analyses
 }

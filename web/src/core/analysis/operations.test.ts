@@ -103,6 +103,22 @@ class ProductService {
     })
   })
 
+  it('marks as conflicts two declared ways of getting a row by its key, but not the inherited ones', () => {
+    expect(
+      kinds(
+        `${ENTITY}\nclass ProductService { public Product getProduct(Long id) { return null; } public Product findProduct(Long id) { return null; } }`,
+        'java',
+      ),
+    ).toEqual({
+      getProduct: 'get conflict',
+      findProduct: 'get conflict',
+    })
+    expect(kinds(`${ENTITY}\ninterface ProductRepository extends JpaRepository<Product, Long> {}`, 'java')).toMatchObject({
+      findById: 'get exact',
+      getReferenceById: 'get exact',
+    })
+  })
+
   it('marks as conflicts the signatures that contradict the name', () => {
     expect(
       kinds(
