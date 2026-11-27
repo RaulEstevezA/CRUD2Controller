@@ -45,10 +45,14 @@ const en = {
     library: 'Protocols and services partly without type hints: some operations wait for review',
   } satisfies Record<ExampleId, string>,
   confirmReplace: 'The code in the CRUD pane will be replaced by the example. Continue?',
-  status: { exact: 'Exact', probable: 'Likely', review: 'Review', conflict: 'Conflict', none: 'No match' } satisfies Record<
-    Confidence,
-    string
-  >,
+  status: {
+    exact: 'Exact',
+    probable: 'Likely',
+    review: 'Review',
+    conflict: 'Conflict',
+    none: 'No match',
+    manual: 'Edited',
+  } satisfies Record<Confidence | 'manual', string>,
   roles: { service: 'Service', repository: 'Repository' } satisfies Record<ComponentRole, string>,
   signal: (signal: RoleSignal): string =>
     signal.kind === 'framework'
@@ -106,7 +110,17 @@ const en = {
   designWaiting: 'The proposed controllers will appear here when the CRUD can be read.',
   pendingSummary: (count: number) => `${en$(count)} ${plural(count, 'proposal', 'proposals')} to review`,
   operationsLabel: (name: string) => `Operations of ${name}`,
-  inheritedSummary: (base: string, count: number) => `Inherited from ${base} (${en$(count)})`,
+  inheritedSummary: (base: string, included: number, count: number) =>
+    `Inherited from ${base}: ${en$(included)} of ${en$(count)} in the controller`,
+  inheritedLabel: (base: string) => `Operations inherited from ${base}`,
+  includeOperation: (name: string) => `Include “${name}” in the controller`,
+  kindOf: (name: string) => `What “${name}” does`,
+  confirm: 'Confirm',
+  undo: 'Undo',
+  redo: 'Redo',
+  undoShortcut: 'Undo (Ctrl/Cmd+Z)',
+  redoShortcut: 'Redo (Ctrl/Cmd+Shift+Z)',
+  reset: 'Reset',
   linksLabel: 'Links',
   sourceCode: 'Source code',
   allTools: 'All tools',
@@ -165,7 +179,7 @@ const es: Messages = {
     library: 'Protocolos y servicios en parte sin tipos: algunas operaciones esperan revisión',
   },
   confirmReplace: 'El código del panel CRUD se sustituirá por el ejemplo. ¿Continuar?',
-  status: { exact: 'Exacta', probable: 'Probable', review: 'Revisar', conflict: 'Conflicto', none: 'Sin coincidencia' },
+  status: { exact: 'Exacta', probable: 'Probable', review: 'Revisar', conflict: 'Conflicto', none: 'Sin coincidencia', manual: 'Editada' },
   roles: { service: 'Servicio', repository: 'Repositorio' },
   signal: (signal: RoleSignal): string =>
     signal.kind === 'framework'
@@ -216,7 +230,17 @@ const es: Messages = {
   designWaiting: 'Los controladores propuestos aparecerán aquí cuando el CRUD se pueda leer.',
   pendingSummary: (count: number) => `${es$(count)} ${plural(count, 'propuesta', 'propuestas')} para revisar`,
   operationsLabel: (name: string) => `Operaciones de ${name}`,
-  inheritedSummary: (base: string, count: number) => `Heredadas de ${base} (${es$(count)})`,
+  inheritedSummary: (base: string, included: number, count: number) =>
+    `Heredadas de ${base}: ${es$(included)} de ${es$(count)} en el controlador`,
+  inheritedLabel: (base: string) => `Operaciones heredadas de ${base}`,
+  includeOperation: (name: string) => `Incluir «${name}» en el controlador`,
+  kindOf: (name: string) => `Qué hace «${name}»`,
+  confirm: 'Confirmar',
+  undo: 'Deshacer',
+  redo: 'Rehacer',
+  undoShortcut: 'Deshacer (Ctrl/Cmd+Z)',
+  redoShortcut: 'Rehacer (Ctrl/Cmd+Shift+Z)',
+  reset: 'Restablecer',
   linksLabel: 'Enlaces',
   sourceCode: 'Código fuente',
   allTools: 'Todas las herramientas',

@@ -5,15 +5,17 @@
 import type { Confidence } from '../../core/analysis/confidence.ts'
 import { useI18n } from '../../i18n/useI18n.ts'
 
-const VARIANT: Record<Confidence, string> = {
+const VARIANT: Record<Confidence | 'manual', string> = {
   exact: 'badge--success',
   probable: 'badge--accent',
   review: 'badge--warning',
   conflict: 'badge--warning',
   none: '',
+  // Set by the user
+  manual: 'badge--accent',
 }
 
-export function ConfidenceBadge({ confidence, title }: { confidence: Confidence; title?: string }) {
+export function ConfidenceBadge({ confidence, title }: { confidence: Confidence | 'manual'; title?: string }) {
   const { t } = useI18n()
   return (
     <span className={`badge ${VARIANT[confidence]}`} title={title}>

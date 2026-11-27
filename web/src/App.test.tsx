@@ -51,6 +51,16 @@ describe('App', () => {
     const service = screen.getByRole('region', { name: 'ProductService' })
     expect(service.textContent).toContain('own operation')
     const repository = screen.getByRole('region', { name: 'ProductRepository' })
-    expect(repository.querySelector('details summary')?.textContent).toBe('Inherited from JpaRepository (19)')
+    expect(repository.querySelector('details summary')?.textContent).toBe('Inherited from JpaRepository: 4 of 19 in the controller')
+  })
+
+  it('leaves an operation out of the controller, and undoes it', async () => {
+    renderApp()
+    fireEvent.click(screen.getByRole('button', { name: 'Online shop (Java)' }))
+    const include = await screen.findByRole('checkbox', { name: 'Include “archiveProduct” in the controller' })
+    fireEvent.click(include)
+    expect((include as HTMLInputElement).checked).toBe(false)
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    expect((screen.getByRole('checkbox', { name: 'Include “archiveProduct” in the controller' }) as HTMLInputElement).checked).toBe(true)
   })
 })

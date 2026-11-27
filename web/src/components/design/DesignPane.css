@@ -63,8 +63,36 @@
   border-bottom: none;
 }
 
-.design__operations td:last-child {
+.design__include {
+  width: 1%;
+}
+
+.design__state {
   text-align: right;
+  white-space: nowrap;
+}
+
+.design__state .button {
+  margin-right: var(--space-6);
+}
+
+.design__kind {
+  padding: var(--space-2) var(--space-6);
+  font-size: var(--font-label);
+}
+
+/* An edited value is underlined with dots (patterns/preview-before-action.md) */
+.design__kind--edited {
+  text-decoration: underline dotted;
+}
+
+/* Left out of the controller: dimmed, and its name struck through */
+.design__excluded td {
+  opacity: 0.5;
+}
+
+.design__excluded td.mono {
+  text-decoration: line-through;
 }
 
 .design__inherited summary {

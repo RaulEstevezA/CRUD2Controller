@@ -7,6 +7,9 @@ import { EMPTY_INPUT, readCrud, type CrudInput } from './app/crudInput.ts'
 import { Pane } from './components/common/Pane.tsx'
 import { CrudPane } from './components/crud/CrudPane.tsx'
 import { DesignPane } from './components/design/DesignPane.tsx'
+import { buildDesign, editOperation, NO_EDITS, type DesignEdits } from './core/design/design.ts'
+import { useHistory } from './hooks/useHistory.ts'
+import { useUndoShortcuts } from './hooks/useUndoShortcuts.ts'
 import { AppFooter } from './components/layout/AppFooter.tsx'
 import { AppHeader } from './components/layout/AppHeader.tsx'
 import { IntroPanel } from './components/layout/IntroPanel.tsx'
@@ -23,12 +26,26 @@ export default function App() {
   // Reading waits a frame so typing in a large text stays fluid
   const deferred = useDeferredValue(input)
   const read = useMemo(() => readCrud(deferred), [deferred])
-  const pending = read.state === 'read' ? (read.analysis?.pending ?? 0) : 0
+  // The user's edits of the design, with undo and redo; the design is the analysis with them applied
+  const edits = useHistory<DesignEdits>(NO_EDITS)
+  useUndoShortcuts(edits)
+  const design = useMemo(
+    () => (read.state === 'read' && read.analysis ? buildDesign(read.analysis, edits.present) : null),
+    [read, edits.present],
+  )
+  const pending = design?.pending ?? 0
+
+  /** A new input; emptying it or loading an example starts over, as the edits belonged to the old code. */
+  function changeInput(next: CrudInput) {
+    if (next.text.trim() === '') edits.reset(NO_EDITS)
+    setInput(next)
+  }
 
   function loadExample(id: ExampleId) {
     const example = EXAMPLES.find((item) => item.id === id)!
     // Replacing the user's own code needs their consent (personal_web_style components/modals.md)
     if (input.text.trim() !== '' && input.text !== example.text && !window.confirm(t.confirmReplace)) return
+    edits.reset(NO_EDITS)
     setInput({ text: example.text, language: example.language })
   }
 
@@ -41,8 +58,15 @@ export default function App() {
           counts={{ design: pending }}
           errors={{ crud: read.state === 'read' && !read.result.ok }}
           panes={{
-            crud: <CrudPane input={input} read={read} onChange={setInput} />,
-            design: <DesignPane read={read} />,
+            crud: <CrudPane input={input} read={read} onChange={changeInput} />,
+            design: (
+              <DesignPane
+                design={design}
+                history={edits}
+                onEdit={(component, operation, change) => edits.push(editOperation(edits.present, component, operation, change))}
+                onReset={() => edits.push(NO_EDITS)}
+              />
+            ),
             project: (
               <Pane title={t.workspaceParts.project}>
                 <p className="pane-empty">{t.projectEmpty}</p>
