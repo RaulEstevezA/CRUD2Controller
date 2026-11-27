@@ -74,7 +74,7 @@ describe('App', () => {
   it('relates the outside objects of an example to the components in the design pane', async () => {
     renderApp()
     fireEvent.click(screen.getByRole('button', { name: 'Online shop (Java)' }))
-    const objects = await screen.findByRole('list', { name: 'Outside objects of ProductRepository' })
+    const objects = await screen.findByRole('list', { name: 'Outside objects of ProductService' })
     expect(objects.textContent).toContain('CreateProductRequest')
     expect(objects.textContent).toContain('no match for displayPrice')
   })

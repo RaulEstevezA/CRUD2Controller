@@ -33,8 +33,8 @@ describe('examples', () => {
     const read = readCrud({ text: example.text, language: 'java', objects: example.objects! })
     if (read.state !== 'read' || read.objects.state !== 'read') throw new Error('objects not read')
     expect(read.objects.matches.map((match) => [match.object.name, match.direction, match.component])).toEqual([
-      ['CreateProductRequest', 'in', 'ProductRepository'],
-      ['ProductResponse', 'out', 'ProductRepository'],
+      ['CreateProductRequest', 'in', 'ProductService'],
+      ['ProductResponse', 'out', 'ProductService'],
     ])
     expect(read.objects.matches[1].fields.filter((field) => field.target === null).map((field) => field.field)).toEqual(['displayPrice'])
   })

@@ -2,7 +2,8 @@
  * Relates the objects a program shows outside (`ProductRequest`, `ProductResponse`) to the resources of its
  * components and their fields to the fields of the resource's type (decision 7, with DB2CRUD's rules).
  *
- * - An object goes to the component whose resource has its name without the words of its use.
+ * - An object goes to the component whose resource has its name without the words of its use: its service
+ *   when there is one, as controllers call services; two services of one resource are a conflict.
  * - `Request`, `Input` and `Command` only go in; `Response` and `Output` only come out; others, both ways.
  * - A field matches by the same name, or the same words in another naming style (`createdAt` ↔ `created_at`).
  * - Several objects of one direction for one resource, or a field with no match, wait for review: the
@@ -66,7 +67,10 @@ export function matchObjects(objects: TypeDecl[], analysis: SurfaceAnalysis): Ob
         const own = resourceStem(resource.name)
         return own === wanted || wanted.endsWith(` ${own}`)
       })
-      const target = candidates[0]
+      // Controllers call the service when there is one: its repository is behind it
+      const services = candidates.filter(({ component }) => component.role === 'service')
+      const chosen = services.length > 0 ? services : candidates
+      const target = chosen[0]
       if (!target) return { object, direction, component: null, confidence: 'none', fields: [] }
       const resourceFields = target.resource!.type?.fields.filter((field) => !field.static) ?? []
       const fields = object.fields
@@ -78,7 +82,7 @@ export function matchObjects(objects: TypeDecl[], analysis: SurfaceAnalysis): Ob
           // Without the resource's type nothing can be checked: the field waits for review
           return { field: field.name, target: found?.name ?? null, confidence: found ? 'exact' : 'review' }
         })
-      return { object, direction, component: target.component.name, confidence: candidates.length > 1 ? 'conflict' : 'exact', fields }
+      return { object, direction, component: target.component.name, confidence: chosen.length > 1 ? 'conflict' : 'exact', fields }
     })
   // Several objects of one direction for one component: which one is used is the user's choice
   for (const match of matches) {

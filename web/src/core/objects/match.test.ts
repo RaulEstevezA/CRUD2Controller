@@ -49,4 +49,24 @@ describe('matchObjects', () => {
       ['InvoiceResponse', null, 'none'],
     ])
   })
+
+  it('prefers the service of a resource to its repository, and calls two services a conflict', () => {
+    const crud = readSurface([{ text: `${CRUD}\nclass ProductService { public Product getProduct(Long id) { return null; } }` }], 'java')
+    const twoServices = readSurface(
+      [
+        {
+          text: `${CRUD}\nclass ProductService { public Product getProduct(Long id) { return null; } }\nclass ProductsService { public Product getProduct(Long id) { return null; } }`,
+        },
+      ],
+      'java',
+    )
+    if (!crud.ok || !twoServices.ok) throw new Error('crud not read')
+    const read = javaReader.read('record ProductResponse(Long id) {}')
+    if (!read.ok) throw new Error('objects not read')
+    expect(matchObjects(read.file.types, analyzeSurface(crud.surface))[0]).toMatchObject({
+      component: 'ProductService',
+      confidence: 'exact',
+    })
+    expect(matchObjects(read.file.types, analyzeSurface(twoServices.surface))[0]).toMatchObject({ confidence: 'conflict' })
+  })
 })
