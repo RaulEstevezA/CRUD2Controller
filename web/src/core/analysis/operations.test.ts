@@ -66,6 +66,7 @@ class ProductService {
       save: 'create exact',
       findById: 'get exact',
       findAll: 'list exact',
+      findAllById: 'list exact',
       deleteById: 'delete exact',
     })
   })

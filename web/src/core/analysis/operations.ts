@@ -197,7 +197,10 @@ export function classify(
   if (!named) return { operation, kind: 'custom', confidence: 'none', reasons: [{ code: 'noVerb' }], result }
   let kind = named.kind
   // A field that points to another resource: `categoryId`, or `kindCode` when `Kind` is a type of the input
+  // The resource's own key is not a parent: `findAllById(ids)` lists rows by their keys
+  const ownKeys = new Set(['id', ...(resource?.key?.fields ?? []), camel([...(resource ? words(resource.name).map(singular) : []), 'id'])])
   const isParent = (field: string) => {
+    if (ownKeys.has(field)) return false
     const fieldWords = words(field)
     return fieldWords.at(-1) === 'id' || otherResources.some((other) => fieldWords.join(' ').startsWith(`${other} `))
   }
