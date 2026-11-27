@@ -12,8 +12,8 @@ import type { ContainerId, GenerationSettings } from './settings.ts'
 export interface GeneratorInput {
   plan: ProjectPlan
   surface: CrudSurface
-  /** The file of the outside objects, when the user gave them: where they live and what they import */
-  objects: CodeFile | null
+  /** The file of the outside objects, when the user gave them: where they live, what they import, its name if known */
+  objects: (CodeFile & { name?: string }) | null
   settings: GenerationSettings
 }
 
