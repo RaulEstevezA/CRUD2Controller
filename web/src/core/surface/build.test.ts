@@ -56,6 +56,14 @@ describe('buildSurface', () => {
     expect(surface.types.map((type) => type.name)).toEqual(['ProductRead'])
   })
 
+  it('keeps what the files import, once', () => {
+    const surface = buildSurface(
+      files('import java.util.List;\nclass AService {}', 'import java.util.List;\nimport app.A;\nclass BService {}'),
+      VOCABULARY,
+    )
+    expect(surface.imports).toEqual(['java.util.List', 'app.A'])
+  })
+
   it('gives the operations of the framework interface and its parents, bound to the generic arguments', () => {
     const [products] = buildSurface(
       files('interface Products extends CrudStore<Product, Long> { Optional<Product> findBySku(String sku); }'),

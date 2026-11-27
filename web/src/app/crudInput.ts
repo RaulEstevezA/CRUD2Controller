@@ -8,6 +8,7 @@ import { analyzeSurface, type SurfaceAnalysis } from '../core/analysis/analyze.t
 import { detectLanguage, readSurface, type SurfaceResult } from '../core/importers/code/registry.ts'
 import { LANGUAGES } from '../core/importers/code/registry.ts'
 import { matchObjects, type ObjectMatch } from '../core/objects/match.ts'
+import type { CodeFile } from '../core/code/declarations.ts'
 import type { ReadError } from '../core/code/reader.ts'
 import type { LanguageId } from '../core/surface/types.ts'
 
@@ -21,7 +22,11 @@ export interface CrudInput {
 export const EMPTY_INPUT: CrudInput = { text: '', language: 'auto', objects: '' }
 
 /** The outside objects: none given, related to the components, or why they cannot be read. */
-export type ObjectsRead = { state: 'empty' } | { state: 'read'; matches: ObjectMatch[] } | { state: 'error'; error: ReadError }
+export type ObjectsRead =
+  | { state: 'empty' }
+  /** `file` keeps where the objects are declared and what they import, for the generated code */
+  | { state: 'read'; matches: ObjectMatch[]; file: CodeFile }
+  | { state: 'error'; error: ReadError }
 
 /** What was read: nothing yet, or the result in a language, with its analysis and objects when it could be read. */
 export type CrudRead =
@@ -52,7 +57,9 @@ export function readCrud(input: CrudInput): CrudRead {
 function readObjects(text: string, language: LanguageId | null, analysis: SurfaceAnalysis | null): ObjectsRead {
   if (text.trim() === '' || !language || !analysis) return { state: 'empty' }
   const read = LANGUAGES.find((item) => item.id === language)!.reader.read(text)
-  return read.ok ? { state: 'read', matches: matchObjects(read.file.types, analysis) } : { state: 'error', error: read.error }
+  return read.ok
+    ? { state: 'read', matches: matchObjects(read.file.types, analysis), file: read.file }
+    : { state: 'error', error: read.error }
 }
 
 /** Objects that wait for review: unsure of their component, or with fields that match nothing. */

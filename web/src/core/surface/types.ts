@@ -58,6 +58,8 @@ export interface CrudSurface {
   types: TypeDecl[]
   /** Where each type and component was declared, by name, to import it from the generated code */
   locations: Record<string, TypeLocation>
+  /** Every name the files import, as written (`java.util.Optional`), to import the same in the generated code */
+  imports: string[]
 }
 
 /** Where a type was declared: its package, namespace or module, and its file when the input names it. */

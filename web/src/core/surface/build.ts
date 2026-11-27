@@ -230,5 +230,6 @@ export function buildSurface(files: (CodeFile & { name?: string })[], vocabulary
     if (role.base) component.base = role.base
     components.push(component)
   }
-  return { origin: 'code', language: vocabulary.language, components, types, locations }
+  const imports = [...new Set(files.flatMap((file) => file.imports))]
+  return { origin: 'code', language: vocabulary.language, components, types, locations, imports }
 }
