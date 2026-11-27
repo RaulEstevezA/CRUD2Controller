@@ -37,4 +37,10 @@ describe('App', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'CRUD2Controller' })).not.toBeNull()
     expect(screen.getByRole('note').textContent).toContain('never sent anywhere')
   })
+
+  it('shows the three parts of the workspace, each saying what it waits for', () => {
+    renderApp()
+    for (const name of ['CRUD', 'Design', 'Project']) expect(screen.getByRole('region', { name })).not.toBeNull()
+    expect(screen.getByText(/crud-contract\.json/)).not.toBeNull()
+  })
 })
