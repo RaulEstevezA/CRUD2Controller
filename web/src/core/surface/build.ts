@@ -145,8 +145,12 @@ function declaredOperation(method: MethodDecl): Operation {
   }
 }
 
-/** Same operation for a caller: same name and number of parameters. */
-const sameCall = (a: Operation, b: Operation) => a.name === b.name && a.parameters.length === b.parameters.length
+/** The parameter types of an operation by their simple names, so `java.lang.Long` and `Long` agree. */
+const parameterTypes = (operation: Operation) =>
+  operation.parameters.map((parameter) => simpleName(parameter.type?.name ?? parameter.typeText))
+
+/** Same operation for a caller: same name and same parameter types, as overloads differ by them. */
+const sameCall = (a: Operation, b: Operation) => a.name === b.name && parameterTypes(a).join(',') === parameterTypes(b).join(',')
 
 /**
  * Inherited operations without repetitions (two parent interfaces may give the same one), leaving out those

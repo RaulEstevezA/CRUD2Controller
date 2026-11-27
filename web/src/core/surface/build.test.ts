@@ -97,4 +97,24 @@ describe('buildSurface', () => {
     expect(surface.components.map((component) => component.name)).toEqual(['CustomerRepository'])
     expect(surface.types).toEqual([])
   })
+
+  it('keeps overloads that differ only in the type of their parameters', () => {
+    const vocabulary: Vocabulary = {
+      ...VOCABULARY,
+      frameworkInterfaces: [
+        {
+          name: 'Paged',
+          role: 'repository',
+          typeParameters: ['T'],
+          extends: [],
+          operations: [
+            { name: 'findAll', parameters: [{ name: 'sort', type: 'Sort' }], returns: 'List<T>' },
+            { name: 'findAll', parameters: [{ name: 'pageable', type: 'Pageable' }], returns: 'Page<T>' },
+          ],
+        },
+      ],
+    }
+    const [orders] = buildSurface(files('interface Orders extends Paged<Order> {}'), vocabulary).components
+    expect(orders.operations.map((operation) => operation.returnsText)).toEqual(['List<Order>', 'Page<Order>'])
+  })
 })
