@@ -15,6 +15,8 @@ import { typescriptGenerator } from './typescript/index.ts'
 import { planProject, type ProjectPlan } from './plan.ts'
 import type { GenerationSettings } from './settings.ts'
 import type { Generator } from './types.ts'
+import { controllerNotes } from './notes.ts'
+import { controllerContract } from '../contract/controllerContract.ts'
 
 export const GENERATORS: readonly Generator[] = [pythonGenerator, typescriptGenerator, javaGenerator, csharpGenerator, phpGenerator]
 
@@ -46,5 +48,11 @@ export function generateProject({ surface, design, objects, settings }: ProjectI
   // A container the language does not offer is not applied
   const usable = generator.containers.includes(settings.container) ? settings : { ...settings, container: 'none' as const }
   const plan = planProject({ surface, design, objects: objects?.matches ?? [], settings: usable })
-  return { plan, files: generator.generate({ plan, surface, objects: objects?.file ?? null, settings: usable }) }
+  const input = { plan, surface, objects: objects?.file ?? null, settings: usable }
+  const code = generator.generate(input)
+  if (code.length === 0) return { plan, files: [] }
+  // Every project gets its contract for Controller2API and its notes, the same in every language
+  const naming = generator.naming(input)
+  const notes = controllerNotes({ plan, files: code, naming, needs: generator.needs(usable), untested: generator.untested(plan) })
+  return { plan, files: [...code, controllerContract(plan, surface, usable.container, naming), notes] }
 }

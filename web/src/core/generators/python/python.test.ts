@@ -63,6 +63,8 @@ describe('pythonGenerator', () => {
       'app/controllers/responses.py',
       'app/controllers/errors.py',
       'tests/test_book_controller.py',
+      'controller-contract.json',
+      'CONTROLLERS.md',
     ])
     const controller = file(files, 'app/controllers/book.py')
     expect(controller).toContain('from __future__ import annotations')

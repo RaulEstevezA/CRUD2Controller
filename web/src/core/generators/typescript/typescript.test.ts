@@ -56,6 +56,8 @@ describe('typescriptGenerator', () => {
       'src/controllers/responses.ts',
       'src/controllers/errors.ts',
       'test/controllers/task.test.ts',
+      'controller-contract.json',
+      'CONTROLLERS.md',
     ])
     const controller = file(files, 'src/controllers/task.ts')
     expect(controller).toContain("import type { TaskRepository } from '../repositories/task.js'")

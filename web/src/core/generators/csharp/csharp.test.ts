@@ -59,6 +59,8 @@ describe('csharpGenerator', () => {
       'src/Shop/Controllers/OrderResponse.cs',
       'src/Shop/Controllers/NotFoundException.cs',
       'tests/Shop.Tests/Controllers/OrderControllerTests.cs',
+      'controller-contract.json',
+      'CONTROLLERS.md',
     ])
     const controller = file(files, 'src/Shop/Controllers/OrderController.cs')
     expect(controller).toContain('using Shop.Services;\n\nnamespace Shop.Controllers;')

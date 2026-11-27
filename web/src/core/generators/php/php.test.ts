@@ -64,6 +64,8 @@ describe('phpGenerator', () => {
       'src/Controllers/BookResponse.php',
       'src/Controllers/NotFoundException.php',
       'tests/Controllers/BookControllerTest.php',
+      'controller-contract.json',
+      'CONTROLLERS.md',
     ])
     const controller = file(files, 'src/Controllers/BookController.php')
     expect(controller).toContain('namespace App\\Controllers;\n\nuse App\\Entities\\Book;\nuse App\\Repositories\\BookRepository;')
