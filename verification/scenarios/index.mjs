@@ -21,6 +21,8 @@ export const SCENARIOS = [
   { id: 'java-springdata-mongodb', language: 'java', db2crud: 'springdata-mongodb-defaults', settings: { container: 'spring' } },
   { id: 'java-springdata-mongodb-repositories-only', language: 'java', db2crud: 'springdata-mongodb-repositories-only' },
   { id: 'java-spring-orders', language: 'java', project: 'java-spring-orders', settings: { container: 'spring' } },
+  { id: 'java-springdata-mongodb-entities', language: 'java', db2crud: 'springdata-mongodb-defaults', settings: { container: 'spring', response: 'entity' } },
+  { id: 'java-sql-cursor-cdi-entities', language: 'java', db2crud: 'java-sql-postgresql-record-dtos-patch-cursor', settings: { container: 'cdi', response: 'entity' } },
   // Python: SQLAlchemy sync and async, repositories only, Django, plain SQL, Beanie
   { id: 'python-sqlalchemy-services', language: 'python', db2crud: 'sqlalchemy-sqlite-defaults' },
   { id: 'python-sqlalchemy-async', language: 'python', db2crud: 'sqlalchemy-sqlite-conversions-async' },
@@ -40,6 +42,7 @@ export const SCENARIOS = [
   { id: 'typescript-mongoose-cursor', language: 'typescript', db2crud: 'mongoose-mongodb-dtos-cursor-by-table', settings: { response: 'entity' } },
   { id: 'typescript-sql-services', language: 'typescript', db2crud: 'typescript-sql-sqlite-defaults' },
   { id: 'typescript-tasks', language: 'typescript', project: 'typescript-tasks', settings: { container: 'nestjs' } },
+  { id: 'typescript-typeorm-nestjs-entities', language: 'typescript', db2crud: 'typeorm-sqlite-repositories-only', settings: { container: 'nestjs', response: 'entity' } },
   // C#: EF Core with services and with repositories only, record DTOs, plain SQL, the MongoDB driver
   { id: 'csharp-efcore-services', language: 'csharp', db2crud: 'efcore-sqlite-defaults' },
   { id: 'csharp-efcore-repositories-only', language: 'csharp', db2crud: 'efcore-sqlite-repositories-only', settings: { container: 'aspnet' } },
@@ -47,6 +50,7 @@ export const SCENARIOS = [
   { id: 'csharp-sql-services', language: 'csharp', db2crud: 'csharp-sql-sqlite-defaults', settings: { response: 'entity' } },
   { id: 'csharp-mongodriver-repositories-only', language: 'csharp', db2crud: 'mongodriver-mongodb-repositories-only' },
   { id: 'csharp-orders', language: 'csharp', project: 'csharp-orders', settings: { container: 'aspnet' } },
+  { id: 'csharp-efcore-aspnet-entities', language: 'csharp', db2crud: 'efcore-sqlite-repositories-only', settings: { container: 'aspnet', response: 'entity' } },
   // PHP: Doctrine with services and with repositories only, Eloquent, plain SQL, the MongoDB library
   { id: 'php-doctrine-services', language: 'php', db2crud: 'doctrine-sqlite-defaults' },
   { id: 'php-doctrine-repositories-only', language: 'php', db2crud: 'doctrine-sqlite-repositories-only', settings: { container: 'symfony' } },
@@ -55,4 +59,6 @@ export const SCENARIOS = [
   { id: 'php-sql-services', language: 'php', db2crud: 'php-sql-sqlite-defaults', settings: { response: 'entity' } },
   { id: 'php-mongodb-repositories-only', language: 'php', db2crud: 'mongophp-mongodb-repositories-only' },
   { id: 'php-library', language: 'php', project: 'php-library', settings: { container: 'laravel' } },
+  { id: 'php-doctrine-symfony-entities', language: 'php', db2crud: 'doctrine-sqlite-repositories-only', settings: { container: 'symfony', response: 'entity' } },
+  { id: 'php-eloquent-laravel-entities', language: 'php', db2crud: 'eloquent-sqlite-repositories-only', settings: { container: 'laravel', response: 'entity' } },
 ].map((scenario) => ({ ...scenario, settings: { ...DEFAULTS, ...scenario.settings } }))
