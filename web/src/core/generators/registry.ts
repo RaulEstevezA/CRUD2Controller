@@ -9,11 +9,12 @@ import type { ObjectMatch } from '../objects/match.ts'
 import type { CrudSurface, LanguageId } from '../surface/types.ts'
 import { javaGenerator } from './java/index.ts'
 import { pythonGenerator } from './python/index.ts'
+import { typescriptGenerator } from './typescript/index.ts'
 import { planProject, type ProjectPlan } from './plan.ts'
 import type { GenerationSettings } from './settings.ts'
 import type { Generator } from './types.ts'
 
-export const GENERATORS: readonly Generator[] = [pythonGenerator, javaGenerator]
+export const GENERATORS: readonly Generator[] = [pythonGenerator, typescriptGenerator, javaGenerator]
 
 /** The generator of a language, or `null` while it is not written. */
 export const generatorOf = (language: LanguageId): Generator | null =>
