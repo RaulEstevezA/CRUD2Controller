@@ -68,6 +68,16 @@ describe('csharpReader', () => {
     ])
     expect(product.fields[3].annotations).toEqual([{ name: 'Required' }, { name: 'MaxLength', args: '40' }])
     expect(product.fields[4].type).toEqual({ name: 'decimal', args: [], nullable: true })
+    // Which ones an object initializer can set from outside
+    expect(product.fields.map((field) => [field.name, field.public, field.readonly ?? false])).toMatchObject([
+      ['MaxTags', true, true],
+      ['_tags', false, true],
+      ['Id', true, false],
+      ['Sku', true, false],
+      ['Price', true, true],
+      ['Label', true, true],
+      ['Tags', true, true],
+    ])
   })
 
   it('reads positional records as types whose parameters are their properties', () => {

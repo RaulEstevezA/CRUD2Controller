@@ -185,7 +185,9 @@ class CSharpReader {
     const start = this.cursor.peek()!
     const source = { line: start.line, column: start.column }
     const parameters = this.parameters()
-    if (type.kind === 'record') for (const parameter of parameters) type.fields.push({ ...parameter, static: false, source })
+    // The properties of a positional record are public and set by its constructor
+    if (type.kind === 'record')
+      for (const parameter of parameters) type.fields.push({ ...parameter, static: false, public: true, readonly: true, source })
     type.methods.push({
       name: type.name,
       constructor: true,
@@ -350,11 +352,20 @@ class CSharpReader {
       typeText,
       annotations: prefix.annotations,
       static: prefix.modifiers.has('static') || prefix.modifiers.has('const'),
+      public: prefix.modifiers.has('public') || type.kind === 'interface',
+      ...(prefix.modifiers.has('readonly') || prefix.modifiers.has('const') ? { readonly: true } : {}),
       source,
     })
     if (cursor.is('{') || cursor.is('=>')) {
-      type.fields.push(field(first))
-      if (cursor.is('{')) cursor.skipGroup()
+      const property = field(first)
+      if (cursor.is('{')) {
+        const start = cursor.index
+        cursor.skipGroup()
+        // `{ get; }` and `{ get; private set; }` are set only inside the type; `set` and `init` from outside too
+        const accessors = cursor.textBetween(this.source, start, cursor.index).replace(/\b(private|protected)\s+(set|init)\b/g, '')
+        if (!/\b(set|init)\b/.test(accessors)) property.readonly = true
+      } else property.readonly = true
+      type.fields.push(property)
       // An initializer after the accessors, or the expression of an expression-bodied property
       if (cursor.eat('=') || cursor.eat('=>')) cursor.skipUntil([';'])
       cursor.eat(';')

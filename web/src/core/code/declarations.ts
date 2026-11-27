@@ -45,6 +45,8 @@ export interface FieldDecl {
   public?: boolean
   /** May have no value at all (`note?: string`), apart from being nullable */
   optional?: boolean
+  /** Cannot be set once the object is built (a C# property with only `get`, a `readonly` field) */
+  readonly?: boolean
   source: SourceSpan
 }
 
