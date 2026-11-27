@@ -36,7 +36,22 @@ Found while reading it; DB2CRUD is the one to decide.
 4. **From `by` to fields.** `by` gives column names (`category_id`), the fields give the names of the code (`categoryId`). DB2CRUD's own open question.
 5. **Documentation.** `paging: "none"`, `types[].updates`, the type of each language and `types[].file` are written but not documented.
 
-Until DB2CRUD answers, the contract importer matches points 1 to 4 by DB2CRUD's naming rules, deterministically; anything that does not match is a decision for `review`, never a guess.
+Until DB2CRUD answers, the contract goes with the code it describes (the Contract section of the CRUD pane): services and operations are matched by name, and the fields of `by` by their words (`category_id` ↔ `categoryId`). An operation the contract lists becomes `exact`, with its kind and the contract as its reason; the code still gives what it takes and returns. What the contract does not list keeps what the analysis of the code found. A contract of another language, of a newer version or that is not a crud-contract is refused, saying why.
+
+## Mapper's conversion code
+
+Mapper writes the code that converts one object into another. When the user gives it (the Mapper section of the CRUD pane, in the language of the CRUD), a controller calls its conversions instead of building the entity from a request, or a response from the entity, field by field: a field Mapper transforms gets its value with no `TODO`.
+
+It is read as Mapper writes it, and as anyone would write it by hand: one object in, another out.
+
+| Language | What is read | How the controller calls it |
+|---|---|---|
+| TypeScript, Python | A function of the module (`mapUserDtoToUser`, `map_user_dto_to_user`) | Imported from its file |
+| Java | A static method (manual mapper), or a method of a MapStruct `@Mapper` interface | `UserDtoMapper.toUser(request)`; `Mappers.getMapper(UserDtoMapper.class).toUser(request)` |
+| C# | A static method, extension methods included | `UserDtoMappings.ToUser(request)` |
+| PHP | A static method | `UserDtoMapper::toUser($request)` |
+
+A conversion is used only when exactly one goes from one type to the other. The `mapper-project` file is not read: it says how fields relate, not where the conversion lives in the user's project.
 
 ## `controller-contract` (version 1, draft)
 

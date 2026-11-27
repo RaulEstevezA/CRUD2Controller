@@ -19,9 +19,9 @@ crud-contract.json ──► Contract importer ┘                              
 | Stage | Input | Output | State |
 |---|---|---|---|
 | Code importing | Services, repositories and the types of their signatures, in Python, Java, C#, PHP or TypeScript | CRUD surface | Works: `core/importers/code/` (one reader per language and their registry), `core/surface/` (components, and the repositories of Spring Data, Panache, TypeORM, MikroORM, Django, Ardalis and Doctrine in `vocabularies/`); not shown in the interface yet |
-| Contract importing | `crud-contract.json` of a DB2CRUD project | CRUD surface, every operation `exact` | To write |
+| Contract importing | `crud-contract.json` of a DB2CRUD project, with its code | The operations it lists made `exact`, with the contract as their reason | Works: `core/importers/contract/`. The contract gives no signatures (decision 6), so it goes with the code, which gives them |
 | Analysis | CRUD surface | The kind of each operation, the resource and key of each component, with confidence and reasons; pending decisions | Works: `core/analysis/` |
-| Controller design | CRUD surface + analysis + user edits | Controllers, their methods and the decisions left | Works: `core/design/` (edits with undo and redo), `core/objects/` (outside objects, decision 7); reading the conversion code of Mapper is still to write |
+| Controller design | CRUD surface + analysis + user edits | Controllers, their methods and the decisions left | Works: `core/design/` (edits with undo and redo), `core/objects/` (outside objects and the conversions of Mapper's code, decision 7) |
 | Generation | Controller design + settings | Controllers, response DTOs when asked, tests over a simulated CRUD, `controller-contract.json`, `CONTROLLERS.md` | Works: `core/generators/` (the plan shared by every language in `plan.ts`, one generator per language, their registry and the combinations verified), `core/contract/` |
 | Export | Project files | ZIP, single file | Works: `core/export/` |
 
