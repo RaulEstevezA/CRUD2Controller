@@ -1,14 +1,34 @@
 // @vitest-environment jsdom
 /**
- * Interface tests of the root component: the single screen of the tool renders.
+ * Interface tests of the root component: the screen renders with the header and footer of the website.
  */
-import { render } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import App from './App.tsx'
+import { I18nProvider } from './i18n/I18nProvider.tsx'
+
+function renderApp() {
+  return render(
+    <I18nProvider>
+      <App />
+    </I18nProvider>,
+  )
+}
 
 describe('App', () => {
-  it('renders the main region of the screen', () => {
-    const { container } = render(<App />)
-    expect(container.querySelector('main')).not.toBeNull()
+  beforeEach(() => localStorage.setItem('lang', 'en'))
+  // Without vitest globals, Testing Library does not unmount between tests on its own
+  afterEach(cleanup)
+
+  it('links the header name to the website', () => {
+    renderApp()
+    expect(screen.getAllByRole('link', { name: 'Raúl Estévez' })[0].getAttribute('href')).toBe('https://raulesteveza.github.io/')
+  })
+
+  it('changes the language of the whole site from the header', () => {
+    renderApp()
+    fireEvent.click(screen.getByRole('button', { name: 'ES' }))
+    expect(screen.getByText('Licencia MIT')).not.toBeNull()
+    expect(localStorage.getItem('lang')).toBe('es')
   })
 })
