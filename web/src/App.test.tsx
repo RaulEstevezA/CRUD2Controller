@@ -63,4 +63,11 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
     expect((screen.getByRole('checkbox', { name: 'Include “archiveProduct” in the controller' }) as HTMLInputElement).checked).toBe(true)
   })
+
+  it('has a section for the outside objects, which waits for the CRUD', () => {
+    renderApp()
+    fireEvent.click(screen.getByRole('tab', { name: 'Objects' }))
+    expect(screen.getByRole('tab', { name: 'Objects' }).getAttribute('aria-selected')).toBe('true')
+    expect(screen.getByText('The objects are read once the CRUD can be read.')).not.toBeNull()
+  })
 })

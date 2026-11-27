@@ -142,6 +142,15 @@ const en = {
   dropFile: 'Drop the file to open it',
   fileTooLarge: (name: string) => `“${name}” is larger than 5 MB.`,
   fileError: (name: string) => `“${name}” could not be read.`,
+  inputSectionsLabel: 'What to read',
+  inputSections: { crud: 'CRUD', objects: 'Objects' },
+  objectsInputLabel: 'Outside objects to read',
+  objectsPlaceholder:
+    'Optional: paste the objects your controllers take and return (ProductRequest, ProductResponse…), in the language of the CRUD.',
+  objectsWaitCrud: 'The objects are read once the CRUD can be read.',
+  objectsWaiting: 'Optional: without objects, the controllers use the types of the services.',
+  objectsSummary: (count: number, related: number) =>
+    `${en$(count)} ${plural(count, 'object', 'objects')}, ${en$(related)} related to a resource`,
   crudWaiting: 'Paste or open your services or repositories to start.',
   readSummary: (language: string, services: number, repositories: number, types: number) =>
     `${language} · ${en$(services)} ${plural(services, 'service', 'services')}, ${en$(repositories)} ${plural(repositories, 'repository', 'repositories')}, ${en$(types)} other ${plural(types, 'type', 'types')}`,
@@ -259,6 +268,15 @@ const es: Messages = {
   dropFile: 'Suelta el archivo para abrirlo',
   fileTooLarge: (name: string) => `“${name}” supera los 5 MB.`,
   fileError: (name: string) => `“${name}” no se ha podido leer.`,
+  inputSectionsLabel: 'Qué leer',
+  inputSections: { crud: 'CRUD', objects: 'Objetos' },
+  objectsInputLabel: 'Objetos de fuera que leer',
+  objectsPlaceholder:
+    'Opcional: pega los objetos que reciben y devuelven tus controladores (ProductRequest, ProductResponse…), en el lenguaje del CRUD.',
+  objectsWaitCrud: 'Los objetos se leen cuando el CRUD se puede leer.',
+  objectsWaiting: 'Opcional: sin objetos, los controladores usan los tipos de los servicios.',
+  objectsSummary: (count: number, related: number) =>
+    `${es$(count)} ${plural(count, 'objeto', 'objetos')}, ${es$(related)} relacionados con un recurso`,
   crudWaiting: 'Pega o abre tus servicios o repositorios para empezar.',
   readSummary: (language: string, services: number, repositories: number, types: number) =>
     `${language} · ${es$(services)} ${plural(services, 'servicio', 'servicios')}, ${es$(repositories)} ${plural(repositories, 'repositorio', 'repositorios')}, ${es$(types)} ${plural(types, 'tipo más', 'tipos más')}`,

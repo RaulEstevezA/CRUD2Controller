@@ -1,6 +1,7 @@
 /**
  * CRUD pane: where the user pastes, opens or drops the services and repositories to read, and chooses
- * their language or lets it be detected. Its footer says what was read, or where and why it could not be
+ * their language or lets it be detected. A second section takes the outside objects the controllers should
+ * take and return (decision 7), read in the same language. Its footer says what was read, or where and why it could not be
  * (personal_web_style patterns/data-input.md and patterns/validation.md).
  */
 import { useEffect, useRef, useState, type DragEvent } from 'react'
@@ -9,6 +10,7 @@ import { languageOfName, type CrudInput, type CrudRead } from '../../app/crudInp
 import { LANGUAGES } from '../../core/importers/code/registry.ts'
 import { useI18n } from '../../i18n/useI18n.ts'
 import { CodeEditor } from '../common/CodeEditor.tsx'
+import { onTabListKeyDown } from '../common/tabKeys.ts'
 import { editorLanguage } from '../common/editorLanguages.ts'
 import { Pane } from '../common/Pane.tsx'
 import './CrudPane.css'
@@ -22,8 +24,16 @@ interface CrudPaneProps {
   onChange: (input: CrudInput) => void
 }
 
+/** The sections of the pane: the CRUD, and the optional outside objects. */
+const SECTIONS = ['crud', 'objects'] as const
+type Section = (typeof SECTIONS)[number]
+
 export function CrudPane({ input, read, onChange }: CrudPaneProps) {
   const { t } = useI18n()
+  const [section, setSection] = useState<Section>('crud')
+  // The text of the section shown, and how to change it
+  const current = section === 'crud' ? input.text : input.objects
+  const setCurrent = (text: string) => onChange(section === 'crud' ? { ...input, text } : { ...input, objects: text })
   const fileInput = useRef<HTMLInputElement>(null)
   const [dragging, setDragging] = useState(false)
   const [fileProblem, setFileProblem] = useState<string | null>(null)
@@ -49,7 +59,8 @@ export function CrudPane({ input, read, onChange }: CrudPaneProps) {
     }
     try {
       const text = await file.text()
-      onChange({ ...input, text, language: languageOfName(file.name) ?? input.language })
+      if (section === 'crud') onChange({ ...input, text, language: languageOfName(file.name) ?? input.language })
+      else onChange({ ...input, objects: text })
     } catch {
       setFileProblem(t.fileError(file.name))
     }
@@ -80,7 +91,7 @@ export function CrudPane({ input, read, onChange }: CrudPaneProps) {
       <button type="button" className="button" onClick={() => fileInput.current?.click()}>
         {t.openFile}
       </button>
-      <button type="button" className="button" disabled={input.text === ''} onClick={() => onChange({ ...input, text: '' })}>
+      <button type="button" className="button" disabled={current === ''} onClick={() => setCurrent('')}>
         {t.clear}
       </button>
       <input
@@ -99,8 +110,40 @@ export function CrudPane({ input, read, onChange }: CrudPaneProps) {
   )
 
   return (
-    <Pane title={t.workspaceParts.crud} actions={actions} footer={<Status read={read} problem={fileProblem} />}>
+    <Pane
+      title={t.workspaceParts.crud}
+      actions={actions}
+      footer={section === 'crud' ? <Status read={read} problem={fileProblem} /> : <ObjectsStatus read={read} problem={fileProblem} />}
+    >
       <div
+        className="section-tabs"
+        role="tablist"
+        aria-label={t.inputSectionsLabel}
+        onKeyDown={(event) => onTabListKeyDown(event, (index) => setSection(SECTIONS[index]))}
+      >
+        {SECTIONS.map((id) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            id={`crud-tab-${id}`}
+            aria-selected={section === id}
+            aria-controls="crud-editor"
+            tabIndex={section === id ? 0 : -1}
+            className="section-tabs__tab"
+            onClick={() => setSection(id)}
+          >
+            {t.inputSections[id]}
+            {id === 'objects' && read.state === 'read' && read.objects.state === 'read' && (
+              <span className="section-tabs__count">{read.objects.matches.length}</span>
+            )}
+          </button>
+        ))}
+      </div>
+      <div
+        id="crud-editor"
+        role="tabpanel"
+        aria-labelledby={`crud-tab-${section}`}
         className="crud-pane__editor"
         onDragOver={(event) => {
           event.preventDefault()
@@ -110,12 +153,12 @@ export function CrudPane({ input, read, onChange }: CrudPaneProps) {
         onDropCapture={drop}
       >
         <CodeEditor
-          value={input.text}
-          onChange={(text) => onChange({ ...input, text })}
+          value={current}
+          onChange={setCurrent}
           language={highlighting?.support ?? null}
-          label={t.crudInputLabel}
-          placeholder={t.crudPlaceholder}
-          errorLine={read.state === 'read' && !read.result.ok && 'line' in read.result.error ? (read.result.error.line ?? null) : null}
+          label={section === 'crud' ? t.crudInputLabel : t.objectsInputLabel}
+          placeholder={section === 'crud' ? t.crudPlaceholder : t.objectsPlaceholder}
+          errorLine={errorLine(read, section)}
         />
         {dragging && <div className="crud-pane__drop">{t.dropFile}</div>}
       </div>
@@ -150,6 +193,44 @@ function Status({ read, problem }: { read: CrudRead; problem: string | null }) {
   return (
     <p className="crud-pane__status crud-pane__status--ok">
       {t.readSummary(t.languageNames[read.result.surface.language], services, components.length - services, types.length)}
+    </p>
+  )
+}
+
+/** The line of the error of the section shown, to highlight it in the editor. */
+function errorLine(read: CrudRead, section: Section): number | null {
+  if (read.state !== 'read') return null
+  if (section === 'crud') return !read.result.ok && 'line' in read.result.error ? (read.result.error.line ?? null) : null
+  return read.objects.state === 'error' ? (read.objects.error.line ?? null) : null
+}
+
+/** The footer of the objects section: optional, waiting for the CRUD, related, or why they cannot be read. */
+function ObjectsStatus({ read, problem }: { read: CrudRead; problem: string | null }) {
+  const { t } = useI18n()
+  if (problem)
+    return (
+      <p className="crud-pane__status crud-pane__status--error" role="alert">
+        {problem}
+      </p>
+    )
+  if (read.state !== 'read' || !read.result.ok) return <p className="crud-pane__status">{t.objectsWaitCrud}</p>
+  const { objects } = read
+  if (objects.state === 'empty') return <p className="crud-pane__status">{t.objectsWaiting}</p>
+  if (objects.state === 'error') {
+    const { error } = objects
+    const position = error.line !== undefined ? t.position(error.line, error.column ?? 1) : null
+    return (
+      <p className="crud-pane__status crud-pane__status--error" role="alert">
+        {position && <strong>{position}</strong>}
+        {position && ' · '}
+        {t.readErrors[error.code]}
+      </p>
+    )
+  }
+  const related = objects.matches.filter((match) => match.component !== null).length
+  return (
+    <p className={`crud-pane__status ${related === objects.matches.length ? 'crud-pane__status--ok' : 'crud-pane__status--warning'}`}>
+      {t.objectsSummary(objects.matches.length, related)}
     </p>
   )
 }
