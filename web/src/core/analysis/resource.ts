@@ -77,6 +77,14 @@ function stem(name: string, endings: Set<string>): string {
   return list.map(singular).join(' ')
 }
 
+/**
+ * The resource a type name is about, without the words of its use: `ProductCreateRequest`, `ProductRead`
+ * and `Product` all give `product`. The rule of DB2CRUD (decision 7), shared with the matching of objects.
+ */
+export function resourceStem(name: string): string {
+  return stem(name, USE_WORDS)
+}
+
 /** The type of a list read under its name, preferring the entity to its DTOs (`Product` over `ProductRead`). */
 function findType(name: string, types: TypeDecl[]): TypeDecl | null {
   const exact = types.find((type) => type.name === simple(name))
