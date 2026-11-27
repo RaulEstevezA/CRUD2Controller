@@ -111,6 +111,99 @@ final readonly class ProductCreate { public function __construct(public string $
     expect(file.types[2].fields[0]).toMatchObject({ name: 'createdAt', typeText: '?\\DateTimeImmutable' })
   })
 
+  it('reads the signatures of a service, never their bodies, and its promoted dependencies as properties', () => {
+    const [service] = read(`<?php
+namespace App\\Service;
+
+final class ProductService
+{
+    public function __construct(
+        private readonly ProductRepository $products,
+        #[Autowire('%app.page_size%')] private int $pageSize,
+        LoggerInterface $logger,
+    ) {}
+
+    /**
+     * @throws ProductNotFoundException|AccessDeniedException
+     */
+    public function get(int $id): ProductRead
+    {
+        $product = $this->products->find($id) ?? throw new ProductNotFoundException($id);
+        return ProductRead::fromEntity($product);
+    }
+
+    function list(int $page = 1, ?int $size = null): array { return []; }
+
+    public function addTags(int $id, string ...$tags): void {}
+
+    public static function create(ContainerInterface $container): static { return new static(); }
+
+    private function audit(string $action): void {}
+
+    public function __toString(): string { return 'products'; }
+}`).types
+    expect(service.methods.map((method) => [method.name, method.constructor, method.static, method.private])).toEqual([
+      ['__construct', true, false, false],
+      ['get', false, false, false],
+      ['list', false, false, false],
+      ['addTags', false, false, false],
+      ['create', false, true, false],
+      ['audit', false, false, true],
+      ['__toString', false, false, true],
+    ])
+    const [constructor, get, list, addTags] = service.methods
+    expect(constructor.parameters.map((parameter) => [parameter.name, parameter.typeText])).toEqual([
+      ['products', 'ProductRepository'],
+      ['pageSize', 'int'],
+      ['logger', 'LoggerInterface'],
+    ])
+    expect(service.fields.map((field) => field.name)).toEqual(['products', 'pageSize'])
+    expect(service.fields[1].annotations).toEqual([{ name: 'Autowire', args: "'%app.page_size%'" }])
+    expect(get).toMatchObject({ returnsText: 'ProductRead', parameters: [{ name: 'id', typeText: 'int' }] })
+    expect(get.throws.map((type) => type.name)).toEqual(['ProductNotFoundException', 'AccessDeniedException'])
+    expect(list.parameters.map((parameter) => [parameter.name, parameter.typeText])).toEqual([
+      ['page', 'int'],
+      ['size', '?int'],
+    ])
+    expect(addTags.parameters[1]).toMatchObject({ name: 'tags', variadic: true, typeText: 'string' })
+  })
+
+  it('reads the abstract operations of a repository interface', () => {
+    const [repository] = read(`<?php
+interface ProductRepositoryInterface
+{
+    public function findById(int $id): ?Product;
+    /** @return list<Product> */
+    public function findAll(): array;
+    public function save(Product $product): void;
+}`).types
+    expect(repository.methods.map((method) => [method.name, method.returnsText])).toEqual([
+      ['findById', '?Product'],
+      ['findAll', 'array'],
+      ['save', 'void'],
+    ])
+  })
+
+  it('reads strings that span lines, heredocs and nowdocs', () => {
+    const [database] = read(`<?php
+class TestDatabase
+{
+    private const CREATE = 'CREATE TABLE products (
+  id int NOT NULL
+)';
+    private const QUERY = <<<SQL
+        SELECT 'unclosed FROM products
+        SQL;
+    private const RAW = <<<'TEXT'
+        it's raw
+        TEXT;
+
+    public function reset(): void {}
+}`).types
+    expect(database.fields.map((field) => field.name)).toEqual(['CREATE', 'QUERY', 'RAW'])
+    expect(database.methods.map((method) => method.name)).toEqual(['reset'])
+  })
+
   it('says why a text cannot be read', () => {
     expect(phpReader.read('')).toEqual({ ok: false, error: { code: 'empty' } })
     expect(phpReader.read('<?php\necho "hello";')).toEqual({ ok: false, error: { code: 'noTypes' } })

@@ -1,11 +1,15 @@
 /**
  * Reader of PHP source: the namespace, the `use` imports, and every class, interface, trait and enum with
- * its attributes, parent types, properties and constants. Bodies are skipped, never read.
+ * its attributes, parent types, properties, constants and method signatures. Bodies are skipped, never read.
+ *
+ * Constructor parameters with a visibility (`private readonly ProductRepository $products`) are properties
+ * too, as they are how Symfony and Laravel inject dependencies. PHP declares no exceptions in a signature,
+ * so the `@throws` tags of the docblock are read instead.
  *
  * One of the code readers (`CodeReader`); it only finds declarations; what they are for is decided later.
  */
 import { readBracketAttributes } from '../../code/annotations.ts'
-import type { Annotation, CodeFile, TypeDecl, TypeKind, TypeRef } from '../../code/declarations.ts'
+import type { Annotation, CodeFile, MethodDecl, ParameterDecl, TypeDecl, TypeKind, TypeRef } from '../../code/declarations.ts'
 import { C_LIKE, Cursor, LexError, tokenize, type LexerConfig, type Token } from '../../code/lexer.ts'
 import { positionAt, type CodeReader, type ReadResult } from '../../code/reader.ts'
 import { readType, type TypeSyntax } from '../../code/typeSyntax.ts'
@@ -13,7 +17,8 @@ import { readType, type TypeSyntax } from '../../code/typeSyntax.ts'
 const LEXER: LexerConfig = {
   lineComments: ['//', '#'],
   blockComments: [['/*', '*/']],
-  strings: C_LIKE.strings,
+  // Both kinds of PHP string may span lines (SQL statements are often written that way)
+  strings: C_LIKE.strings.map((rule) => ({ ...rule, multiline: true })),
   identifierChars: '$',
   hashAttributes: true,
 }
@@ -38,6 +43,23 @@ interface Prefix {
   doc?: string
   docRaw?: string
   start: Token
+}
+
+/** Constructor parameter modifiers that also declare a property (constructor promotion). */
+const PROMOTION = new Set(['public', 'private', 'protected', 'readonly'])
+
+/** `@throws NotFoundException` tags of a docblock, as types. */
+function docThrows(docRaw: string | undefined): TypeRef[] {
+  if (!docRaw) return []
+  return [...docRaw.matchAll(/@throws\s+([\\\w|]+)/g)].flatMap((match) => match[1].split('|').map((name) => ({ name, args: [] })))
+}
+
+/**
+ * Blanks the content of heredoc and nowdoc strings (`<<<SQL … SQL;`), which the tokenizer does not know,
+ * keeping every line break so positions in the text stay the same.
+ */
+function blankHeredocs(text: string): string {
+  return text.replace(/<<<[ \t]*(['"]?)(\w+)\1\r?\n[\s\S]*?\n[ \t]*\2\b/g, (heredoc) => heredoc.replace(/[^\n]/g, ' '))
 }
 
 /** `$name` is the property or parameter `name`. */
@@ -172,7 +194,7 @@ class Reader {
         continue
       }
       if (cursor.is('function')) {
-        this.skipFunction()
+        type.methods.push(this.method(type, prefix))
         continue
       }
       this.property(type, prefix)
@@ -180,14 +202,78 @@ class Reader {
     cursor.eat('}')
   }
 
-  /** Skips a method: its signature, then its body or the `;` of an abstract one. */
-  private skipFunction(): void {
+  /** A method from `function`; promoted constructor parameters become properties of `type`. */
+  private method(type: TypeDecl, prefix: Prefix): MethodDecl {
     const { cursor } = this
-    cursor.skipUntil(['(', ';', '{'])
-    if (cursor.is('(')) cursor.skipGroup()
+    cursor.next()
+    // Returns by reference: `function &items()`
+    cursor.eat('&')
+    const name = cursor.next().value
+    const parameters = this.parameters(type, name === '__construct')
+    let returns: TypeRef | null = null
+    let returnsText = ''
+    if (cursor.eat(':')) {
+      const start = cursor.index
+      returns = readType(cursor, SYNTAX)
+      returnsText = cursor.textBetween(this.source, start, cursor.index)
+    }
     cursor.skipUntil(['{', ';'])
     if (cursor.is('{')) cursor.skipGroup()
     else cursor.eat(';')
+    return {
+      name,
+      constructor: name === '__construct',
+      parameters,
+      returns,
+      returnsText,
+      throws: docThrows(prefix.docRaw),
+      typeParameters: [],
+      annotations: prefix.annotations,
+      static: prefix.modifiers.has('static'),
+      // Without a visibility a method is public; magic methods (`__toString`) are called by PHP
+      private: prefix.modifiers.has('private') || prefix.modifiers.has('protected') || (name.startsWith('__') && name !== '__construct'),
+      async: false,
+      source: { line: prefix.start.line, column: prefix.start.column },
+    }
+  }
+
+  private parameters(type: TypeDecl, constructor: boolean): ParameterDecl[] {
+    const { cursor } = this
+    const parameters: ParameterDecl[] = []
+    if (!cursor.eat('(')) return parameters
+    while (!cursor.done && !cursor.is(')')) {
+      const start = cursor.peek()!
+      const annotations: Annotation[] = []
+      const modifiers = new Set<string>()
+      for (;;) {
+        if (cursor.is('#[')) annotations.push(...readBracketAttributes(cursor, this.source))
+        else if (PROMOTION.has(cursor.value()) && !cursor.value().startsWith('$')) modifiers.add(cursor.next().value)
+        else break
+      }
+      let declared: TypeRef | null = null
+      let typeText = ''
+      if (!cursor.value().startsWith('$') && !cursor.is('&') && !cursor.is('...')) {
+        const typeStart = cursor.index
+        declared = readType(cursor, SYNTAX)
+        typeText = cursor.textBetween(this.source, typeStart, cursor.index)
+      }
+      cursor.eat('&')
+      const variadic = cursor.eat('...')
+      if (!cursor.value().startsWith('$')) {
+        cursor.skipUntil([','])
+        cursor.eat(',')
+        continue
+      }
+      const name = variableName(cursor.next())
+      if (cursor.eat('=')) cursor.skipUntil([','])
+      parameters.push({ name, type: declared, typeText, annotations, variadic })
+      if (constructor && modifiers.size > 0) {
+        type.fields.push({ name, type: declared, typeText, annotations, static: false, source: { line: start.line, column: start.column } })
+      }
+      if (!cursor.eat(',')) break
+    }
+    cursor.eat(')')
+    return parameters
   }
 
   /** `const MAX = 10;` and the typed `const int MAX = 10;` of PHP 8.3. */
@@ -257,7 +343,7 @@ export const phpReader: CodeReader = {
     if (text.trim() === '') return { ok: false, error: { code: 'empty' } }
     let tokens: Token[]
     try {
-      tokens = tokenize(text, LEXER)
+      tokens = tokenize(blankHeredocs(text), LEXER)
     } catch (error) {
       if (error instanceof LexError) return { ok: false, error: { code: error.code, ...positionAt(text, error.index) } }
       throw error
