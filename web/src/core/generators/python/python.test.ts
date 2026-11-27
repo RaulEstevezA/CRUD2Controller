@@ -99,6 +99,8 @@ describe('pythonGenerator', () => {
 
   it('leaves the imports it cannot place to the user with a TODO', () => {
     const controller = file(generate([{ text: `${BOOK}\n${REPOSITORY}` }]), 'controllers/book.py')
-    expect(controller).toContain('# TODO: import Book, BookRepository from the modules that declare them.')
+    // Book is imported where the CRUD imports it from; BookRepository is declared in a text without a file
+    expect(controller).toContain('from app.books.entities import Book')
+    expect(controller).toContain('# TODO: import BookRepository from the modules that declare them.')
   })
 })

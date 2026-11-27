@@ -91,7 +91,9 @@ export class PythonImports {
   name(name: string, scope?: string): string {
     const bare = name.replace(/^["']|["']$/g, '')
     if (BUILTINS.has(bare) || bare.includes('.') || /^[A-Z]$/.test(bare) || /^["']/.test(name) || bare === '') return bare
-    const module = this.extra[bare] ?? this.located(bare) ?? STANDARD[bare] ?? scope
+    const imported = this.surface.imported[bare]?.module
+    const module =
+      this.extra[bare] ?? this.located(bare) ?? (imported && !imported.startsWith('.') ? imported : undefined) ?? STANDARD[bare] ?? scope
     if (module === undefined) this.unknown.add(bare)
     else if (module !== this.own) this.from(module, bare)
     return bare
