@@ -1,0 +1,100 @@
+/**
+ * Tests of the rules that turn declarations into components and operations, with a small vocabulary so they
+ * do not depend on any language's.
+ */
+import { describe, expect, it } from 'vitest'
+import type { CodeFile } from '../code/declarations.ts'
+import { javaReader } from '../importers/code/java.ts'
+import { buildSurface, type Vocabulary } from './build.ts'
+
+const VOCABULARY: Vocabulary = {
+  language: 'java',
+  roleAnnotations: { Service: 'service', Repository: 'repository' },
+  frameworkInterfaces: [
+    {
+      name: 'CrudStore',
+      role: 'repository',
+      typeParameters: ['T', 'ID'],
+      extends: ['Store'],
+      operations: [{ name: 'findById', parameters: [{ name: 'id', type: 'ID' }], returns: 'Optional<T>' }],
+    },
+    {
+      name: 'Store',
+      role: 'repository',
+      typeParameters: ['T', 'ID'],
+      extends: [],
+      operations: [{ name: 'save', parameters: [{ name: 'entity', type: 'T' }], returns: 'T' }],
+    },
+  ],
+}
+
+function files(...texts: string[]): CodeFile[] {
+  return texts.map((text) => {
+    const result = javaReader.read(text)
+    if (!result.ok) throw new Error(result.error.code)
+    return result.file
+  })
+}
+
+describe('buildSurface', () => {
+  it('takes a role from the framework, then the annotations, then the name', () => {
+    const surface = buildSurface(
+      files(
+        'interface Products extends CrudStore<Product, Long> {}',
+        '@Repository class Orders {}',
+        'class BillingService {}',
+        'record ProductRead(Long id) {}',
+      ),
+      VOCABULARY,
+    )
+    expect(surface.components.map((component) => [component.name, component.role, component.signal])).toEqual([
+      ['Products', 'repository', { kind: 'framework', base: 'CrudStore' }],
+      ['Orders', 'repository', { kind: 'annotation', annotation: 'Repository' }],
+      ['BillingService', 'service', { kind: 'name', suffix: 'Service' }],
+    ])
+    expect(surface.types.map((type) => type.name)).toEqual(['ProductRead'])
+  })
+
+  it('gives the operations of the framework interface and its parents, bound to the generic arguments', () => {
+    const [products] = buildSurface(
+      files('interface Products extends CrudStore<Product, Long> { Optional<Product> findBySku(String sku); }'),
+      VOCABULARY,
+    ).components
+    expect(products.operations.map((operation) => [operation.name, operation.origin, operation.returnsText])).toEqual([
+      ['findBySku', 'declared', 'Optional<Product>'],
+      ['findById', 'inherited', 'Optional<Product>'],
+      ['save', 'inherited', 'Product'],
+    ])
+    expect(products.operations[1].parameters[0]).toMatchObject({ name: 'id', typeText: 'Long' })
+  })
+
+  it('lets a declared method take the place of the inherited one', () => {
+    const [products] = buildSurface(
+      files('interface Products extends CrudStore<Product, Long> { Product save(Product product); }'),
+      VOCABULARY,
+    ).components
+    expect(products.operations.filter((operation) => operation.name === 'save')).toEqual([expect.objectContaining({ origin: 'declared' })])
+  })
+
+  it('offers only what callers can use: no constructors, static or private methods', () => {
+    const [service] = buildSurface(
+      files(
+        '@Service class ProductService { ProductService(Products p) {} static int max() { return 1; } private void audit() {} public ProductRead get(Long id) { return null; } }',
+      ),
+      VOCABULARY,
+    ).components
+    expect(service.operations.map((operation) => operation.name)).toEqual(['get'])
+  })
+
+  it('leaves out the implementations of a component interface', () => {
+    const surface = buildSurface(
+      files(
+        'interface CustomerRepository { Optional<Customer> findById(Long id); }',
+        'class SqlCustomerRepository implements CustomerRepository {}',
+      ),
+      VOCABULARY,
+    )
+    expect(surface.components.map((component) => component.name)).toEqual(['CustomerRepository'])
+    expect(surface.types).toEqual([])
+  })
+})

@@ -1,0 +1,209 @@
+/**
+ * Builds the CRUD surface from the declarations a code reader found: which types are services or
+ * repositories, and which operations each one offers.
+ *
+ * The rules are the same for every language; what changes is the vocabulary (`Vocabulary`), passed in as a
+ * strategy: the annotations of each role and the interfaces of the frameworks, with the operations they
+ * give without declaring them. A new language adds its vocabulary in `vocabularies/`.
+ */
+import type { CodeFile, MethodDecl, TypeDecl, TypeRef } from '../code/declarations.ts'
+import { C_LIKE, Cursor, tokenize } from '../code/lexer.ts'
+import { readType } from '../code/typeSyntax.ts'
+import type { ComponentRole, CrudComponent, CrudSurface, LanguageId, Operation, RoleSignal } from './types.ts'
+
+/** An operation a framework interface gives, written with its generic parameters (`Optional<T>`). */
+export interface InheritedOperation {
+  name: string
+  parameters: { name: string; type: string }[]
+  returns: string
+}
+
+/** An interface of a framework that makes a type a component (`JpaRepository<T, ID>`). */
+export interface FrameworkInterface {
+  /** Simple name, as it is usually written (`JpaRepository`) */
+  name: string
+  role: ComponentRole
+  /** Names of its generic parameters, in order (`['T', 'ID']`) */
+  typeParameters: string[]
+  /** Interfaces it extends, whose operations it gives too */
+  extends: string[]
+  operations: InheritedOperation[]
+}
+
+/** What a language says about components. */
+export interface Vocabulary {
+  language: LanguageId
+  /** Annotation names (simple) that give a role: `Service` → service */
+  roleAnnotations: Record<string, ComponentRole>
+  frameworkInterfaces: FrameworkInterface[]
+}
+
+/** Name endings that give a role when nothing else does, in the order they are tried. */
+const ROLE_SUFFIXES: [string, ComponentRole][] = [
+  ['Service', 'service'],
+  ['Repository', 'repository'],
+  ['Repo', 'repository'],
+  ['Dao', 'repository'],
+  ['DAO', 'repository'],
+]
+
+const simpleName = (name: string) => name.split(/[.\\]/).pop()!
+
+/** Reads a type written in a vocabulary (`Optional<T>`), with the generic syntax every vocabulary uses. */
+function parseType(text: string): TypeRef {
+  return readType(new Cursor(tokenize(text, C_LIKE)), { generics: '<>', arraySuffix: true }) ?? { name: text, args: [] }
+}
+
+/** Replaces generic parameters by the arguments a component gives them (`T` → `Product`). */
+function substitute(type: TypeRef, bindings: Map<string, TypeRef>): TypeRef {
+  const bound = bindings.get(type.name)
+  if (bound && type.args.length === 0) return bound
+  return { ...type, args: type.args.map((arg) => substitute(arg, bindings)) }
+}
+
+/** Writes a type back as text, for display. */
+function typeText(type: TypeRef): string {
+  if (type.name === '[]') return `${typeText(type.args[0])}[]`
+  return type.args.length === 0 ? type.name : `${type.name}<${type.args.map(typeText).join(', ')}>`
+}
+
+/** The framework interfaces of a vocabulary, by name. */
+function frameworkIndex(vocabulary: Vocabulary): Map<string, FrameworkInterface> {
+  return new Map(vocabulary.frameworkInterfaces.map((item) => [item.name, item]))
+}
+
+/** The operations an interface gives, its own and those of the interfaces it extends, bound to `args`. */
+function inheritedOperations(
+  framework: FrameworkInterface,
+  args: TypeRef[],
+  index: Map<string, FrameworkInterface>,
+  owner: TypeDecl,
+): Operation[] {
+  const bindings = new Map(framework.typeParameters.map((name, i) => [name, args[i] ?? { name, args: [] }]))
+  const own = framework.operations.map((operation): Operation => {
+    const returns = substitute(parseType(operation.returns), bindings)
+    return {
+      name: operation.name,
+      parameters: operation.parameters.map((parameter) => {
+        const type = substitute(parseType(parameter.type), bindings)
+        return { name: parameter.name, type, typeText: typeText(type), annotations: [], variadic: false }
+      }),
+      returns,
+      returnsText: typeText(returns),
+      async: false,
+      throws: [],
+      annotations: [],
+      origin: 'inherited',
+      source: owner.source,
+    }
+  })
+  const parents = framework.extends.flatMap((name) => {
+    const parent = index.get(name)
+    // A parent interface takes the same generic arguments (`CrudRepository<T, ID>`)
+    return parent ? inheritedOperations(parent, args, index, owner) : []
+  })
+  return [...own, ...parents]
+}
+
+/** The first signal that makes a type a component, or null. */
+function roleOf(
+  type: TypeDecl,
+  vocabulary: Vocabulary,
+  index: Map<string, FrameworkInterface>,
+): { role: ComponentRole; signal: RoleSignal; base?: TypeRef } | null {
+  if (type.kind === 'record' || type.kind === 'enum') return null
+  for (const supertype of type.supertypes) {
+    const framework = index.get(simpleName(supertype.name))
+    if (framework) return { role: framework.role, signal: { kind: 'framework', base: framework.name }, base: supertype }
+  }
+  for (const annotation of type.annotations) {
+    const role = vocabulary.roleAnnotations[simpleName(annotation.name)]
+    if (role) return { role, signal: { kind: 'annotation', annotation: simpleName(annotation.name) } }
+  }
+  for (const [suffix, role] of ROLE_SUFFIXES) {
+    if (type.name.endsWith(suffix) && type.name !== suffix) return { role, signal: { kind: 'name', suffix } }
+  }
+  return null
+}
+
+/** A declared method callers can use: not a constructor, not static, not private. */
+function isOperation(method: MethodDecl): boolean {
+  return !method.constructor && !method.static && !method.private
+}
+
+function declaredOperation(method: MethodDecl): Operation {
+  return {
+    name: method.name,
+    parameters: method.parameters,
+    returns: method.returns,
+    returnsText: method.returnsText,
+    async: method.async,
+    throws: method.throws,
+    annotations: method.annotations,
+    origin: 'declared',
+    source: method.source,
+  }
+}
+
+/** Same operation for a caller: same name and number of parameters. */
+const sameCall = (a: Operation, b: Operation) => a.name === b.name && a.parameters.length === b.parameters.length
+
+/**
+ * Inherited operations without repetitions (two parent interfaces may give the same one), leaving out those
+ * the component declares itself.
+ */
+function unique(inherited: Operation[], declared: Operation[]): Operation[] {
+  const kept: Operation[] = []
+  for (const operation of inherited) {
+    if (!declared.some((own) => sameCall(own, operation)) && !kept.some((other) => sameCall(other, operation))) kept.push(operation)
+  }
+  return kept
+}
+
+/**
+ * Builds the surface of a set of files of one language.
+ *
+ * A class that implements a component interface read in the same input is its implementation, not another
+ * component: callers depend on the interface. It is left out of both components and types.
+ *
+ * @param files Declarations read from each file.
+ * @param vocabulary What the language says about components.
+ * @returns The components, with their operations, and the other types.
+ */
+export function buildSurface(files: CodeFile[], vocabulary: Vocabulary): CrudSurface {
+  const index = frameworkIndex(vocabulary)
+  const found: { type: TypeDecl; module: string; role: ReturnType<typeof roleOf> }[] = files.flatMap((file) =>
+    file.types.map((type) => ({ type, module: file.module, role: roleOf(type, vocabulary, index) })),
+  )
+  const interfaces = new Set(found.filter((item) => item.role && item.type.kind === 'interface').map((item) => item.type.name))
+  const implementations = new Set(
+    found
+      .filter((item) => item.type.kind === 'class' && item.type.supertypes.some((supertype) => interfaces.has(simpleName(supertype.name))))
+      .map((item) => item.type),
+  )
+
+  const components: CrudComponent[] = []
+  const types: TypeDecl[] = []
+  for (const { type, module, role } of found) {
+    if (implementations.has(type)) continue
+    if (!role) {
+      types.push(type)
+      continue
+    }
+    const declared = type.methods.filter(isOperation).map(declaredOperation)
+    const framework = role.base && index.get(simpleName(role.base.name))
+    // A declared method takes the place of the inherited one with the same name and number of parameters
+    const inherited = framework ? unique(inheritedOperations(framework, role.base!.args, index, type), declared) : []
+    const component: CrudComponent = {
+      name: type.name,
+      module,
+      role: role.role,
+      signal: role.signal,
+      declaration: type,
+      operations: [...declared, ...inherited],
+    }
+    if (role.base) component.base = role.base
+    components.push(component)
+  }
+  return { origin: 'code', language: vocabulary.language, components, types }
+}
