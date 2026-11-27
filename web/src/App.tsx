@@ -3,7 +3,7 @@
  * shared with the website and the other tools. Inside `main`: the presentation, the workspace and the links.
  */
 import { useDeferredValue, useMemo, useState } from 'react'
-import { EMPTY_INPUT, readCrud, type CrudInput } from './app/crudInput.ts'
+import { EMPTY_INPUT, pendingObjects, readCrud, type CrudInput } from './app/crudInput.ts'
 import { Pane } from './components/common/Pane.tsx'
 import { CrudPane } from './components/crud/CrudPane.tsx'
 import { DesignPane } from './components/design/DesignPane.tsx'
@@ -33,7 +33,7 @@ export default function App() {
     () => (read.state === 'read' && read.analysis ? buildDesign(read.analysis, edits.present) : null),
     [read, edits.present],
   )
-  const pending = design?.pending ?? 0
+  const pending = (design?.pending ?? 0) + (read.state === 'read' ? pendingObjects(read.objects) : 0)
 
   /** A new input; emptying it or loading an example starts over, as the edits belonged to the old code. */
   function changeInput(next: CrudInput) {
@@ -46,7 +46,7 @@ export default function App() {
     // Replacing the user's own code needs their consent (personal_web_style components/modals.md)
     if (input.text.trim() !== '' && input.text !== example.text && !window.confirm(t.confirmReplace)) return
     edits.reset(NO_EDITS)
-    setInput({ text: example.text, language: example.language })
+    setInput({ text: example.text, language: example.language, objects: '' })
   }
 
   return (

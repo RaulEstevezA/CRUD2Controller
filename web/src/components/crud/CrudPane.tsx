@@ -49,7 +49,7 @@ export function CrudPane({ input, read, onChange }: CrudPaneProps) {
     }
     try {
       const text = await file.text()
-      onChange({ text, language: languageOfName(file.name) ?? input.language })
+      onChange({ ...input, text, language: languageOfName(file.name) ?? input.language })
     } catch {
       setFileProblem(t.fileError(file.name))
     }

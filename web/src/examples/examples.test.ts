@@ -8,7 +8,7 @@ import { EXAMPLES } from './index.ts'
 
 function analysis(id: string) {
   const example = EXAMPLES.find((item) => item.id === id)!
-  const read = readCrud({ text: example.text, language: 'auto' })
+  const read = readCrud({ text: example.text, language: 'auto', objects: '' })
   if (read.state !== 'read' || !read.analysis) throw new Error(`${id} not read`)
   expect(read.language).toBe(example.language)
   return read.analysis
