@@ -44,19 +44,21 @@ function crudOf(scenario) {
   if (scenario.db2crud) {
     const path = join(db2crud, 'shared', 'test-cases', 'outputs', `${scenario.db2crud}.json`)
     if (!existsSync(path)) throw new Error(`${scenario.id}: DB2CRUD's output ${path} is not there (set DB2CRUD_DIR)`)
-    return { files: JSON.parse(readFileSync(path, 'utf8')).files, objects: {} }
+    return { files: JSON.parse(readFileSync(path, 'utf8')).files, objects: {}, mapper: {} }
   }
   const folder = join(here, 'projects', scenario.project)
   const objects = existsSync(join(folder, 'objects')) ? filesOf(join(folder, 'objects')) : {}
-  const files = Object.fromEntries(Object.entries(filesOf(folder)).filter(([path]) => !path.startsWith('objects')))
-  return { files, objects }
+  // The code Mapper would write, only for the scenarios that use it
+  const mapper = scenario.mapper && existsSync(join(folder, 'mapper')) ? filesOf(join(folder, 'mapper')) : {}
+  const files = Object.fromEntries(Object.entries(filesOf(folder)).filter(([path]) => !path.startsWith('objects') && !path.startsWith('mapper')))
+  return { files, objects, mapper }
 }
 
 const prefix = process.argv[2] ?? ''
 const work = join(here, '.work')
 let failed = false
 for (const scenario of SCENARIOS.filter((item) => item.id.startsWith(prefix))) {
-  const { files, objects } = crudOf(scenario)
+  const { files, objects, mapper } = crudOf(scenario)
   // The CRUD's sources, without its tests: those are not part of what the controllers call
   const sources = Object.entries(files)
     .filter(([path]) => SOURCES[scenario.language].test(path) && !/(^|\/)(src\/test|tests?)\//.test(path))
@@ -77,7 +79,20 @@ for (const scenario of SCENARIOS.filter((item) => item.id.startsWith(prefix))) {
     // The first object file names the module they are imported from
     objectsRead = { matches: matchObjects(result.file.types, analysis), file: { ...result.file, name: Object.keys(objects).find((name) => !name.endsWith('__init__.py')) } }
   }
-  const project = generateProject({ surface: read.surface, design: buildDesign(analysis, NO_EDITS), objects: objectsRead, settings: scenario.settings })
+  let mapperRead = null
+  const [mapperName, mapperText] = Object.entries(mapper)[0] ?? []
+  if (mapperText) {
+    const result = LANGUAGES.find((language) => language.id === scenario.language).reader.read(mapperText)
+    if (!result.ok) throw new Error(`${scenario.id}: Mapper's code cannot be read`)
+    mapperRead = { ...result.file, name: mapperName }
+  }
+  const project = generateProject({
+    surface: read.surface,
+    design: buildDesign(analysis, NO_EDITS),
+    objects: objectsRead,
+    mapper: mapperRead,
+    settings: scenario.settings,
+  })
   const folder = join(work, scenario.id)
   rmSync(folder, { recursive: true, force: true })
   const write = (path, content) => {
@@ -86,7 +101,7 @@ for (const scenario of SCENARIOS.filter((item) => item.id.startsWith(prefix))) {
   }
   for (const [path, content] of Object.entries(files)) write(path, content)
   // The objects live in the user's project: they go next to the CRUD, in the folder of their package
-  for (const [name, content] of Object.entries(objects)) write(objectPath(scenario.language, name, content), content)
+  for (const [name, content] of Object.entries({ ...objects, ...mapper })) write(objectPath(scenario.language, name, content), content)
   for (const file of project.files) write(file.path, file.content)
   addTestDependencies(scenario.language, folder, scenario.settings)
   console.log(`${scenario.id}: ${project.files.length} files, ${project.plan.controllers.length} controllers`)

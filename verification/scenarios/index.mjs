@@ -9,7 +9,7 @@
 /** Settings of a scenario: the defaults, changed where a scenario says. */
 const DEFAULTS = { container: 'none', response: 'dto' }
 
-/** @type {{ id: string; language: string; db2crud?: string; project?: string; settings?: object }[]} */
+/** @type {{ id: string; language: string; db2crud?: string; project?: string; mapper?: boolean; settings?: object }[]} */
 export const SCENARIOS = [
   // Java: JPA with services, with repositories only, with DTOs; plain JDBC; Spring Data MongoDB; Spring Data JPA by hand
   { id: 'java-jpa-services', language: 'java', db2crud: 'jpa-sqlite-defaults' },
@@ -61,4 +61,10 @@ export const SCENARIOS = [
   { id: 'php-library', language: 'php', project: 'php-library', settings: { container: 'laravel' } },
   { id: 'php-doctrine-symfony-entities', language: 'php', db2crud: 'doctrine-sqlite-repositories-only', settings: { container: 'symfony', response: 'entity' } },
   { id: 'php-eloquent-laravel-entities', language: 'php', db2crud: 'eloquent-sqlite-repositories-only', settings: { container: 'laravel', response: 'entity' } },
+  // The conversions Mapper writes, called by the controllers instead of copying fields
+  { id: 'java-spring-orders-mapper', language: 'java', project: 'java-spring-orders', mapper: true },
+  { id: 'python-library-mapper', language: 'python', project: 'python-library', mapper: true },
+  { id: 'typescript-tasks-mapper', language: 'typescript', project: 'typescript-tasks', mapper: true },
+  { id: 'csharp-orders-mapper', language: 'csharp', project: 'csharp-orders', mapper: true },
+  { id: 'php-library-mapper', language: 'php', project: 'php-library', mapper: true },
 ].map((scenario) => ({ ...scenario, settings: { ...DEFAULTS, ...scenario.settings } }))
