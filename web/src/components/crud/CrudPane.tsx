@@ -1,7 +1,8 @@
 /**
  * CRUD pane: where the user pastes, opens or drops the services and repositories to read, and chooses
  * their language or lets it be detected. A second section takes the outside objects the controllers should
- * take and return (decision 7), and a third the conversions Mapper wrote for them, read in the same language. Its footer says what was read, or where and why it could not be
+ * take and return (decision 7), a third the conversions Mapper wrote for them, read in the same language, and a
+ * fourth the crud-contract of DB2CRUD. Its footer says what was read, or where and why it could not be
  * (personal_web_style patterns/data-input.md and patterns/validation.md).
  */
 import { useEffect, useRef, useState, type DragEvent } from 'react'
@@ -25,16 +26,18 @@ interface CrudPaneProps {
 }
 
 /** The sections of the pane: the CRUD, and the optional outside objects and conversions of Mapper. */
-const SECTIONS = ['crud', 'objects', 'mapper'] as const
+const SECTIONS = ['crud', 'objects', 'mapper', 'contract'] as const
+
+/** What each section other than the CRUD keeps of the input. */
+const FIELDS = { objects: 'objects', mapper: 'mapper', contract: 'contract' } as const
 type Section = (typeof SECTIONS)[number]
 
 export function CrudPane({ input, read, onChange }: CrudPaneProps) {
   const { t } = useI18n()
   const [section, setSection] = useState<Section>('crud')
   // The text of the section shown, and how to change it
-  const current = section === 'crud' ? input.text : section === 'objects' ? input.objects : (input.mapper ?? '')
-  const setCurrent = (text: string) =>
-    onChange(section === 'crud' ? { ...input, text } : section === 'objects' ? { ...input, objects: text } : { ...input, mapper: text })
+  const current = section === 'crud' ? input.text : (input[FIELDS[section]] ?? '')
+  const setCurrent = (text: string) => onChange(section === 'crud' ? { ...input, text } : { ...input, [FIELDS[section]]: text })
   const fileInput = useRef<HTMLInputElement>(null)
   const [dragging, setDragging] = useState(false)
   const [fileProblem, setFileProblem] = useState<string | null>(null)
@@ -99,7 +102,7 @@ export function CrudPane({ input, read, onChange }: CrudPaneProps) {
         ref={fileInput}
         type="file"
         hidden
-        accept=".py,.pyi,.ts,.mts,.cts,.java,.cs,.php,text/plain"
+        accept=".py,.pyi,.ts,.mts,.cts,.java,.cs,.php,.json,text/plain"
         onChange={(event) => {
           const file = event.target.files?.[0]
           // Emptied so the same file can be opened again
@@ -119,8 +122,10 @@ export function CrudPane({ input, read, onChange }: CrudPaneProps) {
           <Status read={read} problem={fileProblem} />
         ) : section === 'objects' ? (
           <ObjectsStatus read={read} problem={fileProblem} />
-        ) : (
+        ) : section === 'mapper' ? (
           <MapperStatus read={read} problem={fileProblem} />
+        ) : (
+          <ContractStatus read={read} problem={fileProblem} />
         )
       }
     >
@@ -169,8 +174,14 @@ export function CrudPane({ input, read, onChange }: CrudPaneProps) {
             value={current}
             onChange={setCurrent}
             language={highlighting?.support ?? null}
-            label={section === 'crud' ? t.crudInputLabel : section === 'objects' ? t.objectsInputLabel : t.mapperInputLabel}
-            placeholder={section === 'crud' ? t.crudPlaceholder : section === 'objects' ? t.objectsPlaceholder : t.mapperPlaceholder}
+            label={
+              { crud: t.crudInputLabel, objects: t.objectsInputLabel, mapper: t.mapperInputLabel, contract: t.contractInputLabel }[section]
+            }
+            placeholder={
+              { crud: t.crudPlaceholder, objects: t.objectsPlaceholder, mapper: t.mapperPlaceholder, contract: t.contractPlaceholder }[
+                section
+              ]
+            }
             errorLine={errorLine(read, section)}
           />
           {dragging && <div className="crud-pane__drop">{t.dropFile}</div>}
@@ -215,8 +226,34 @@ function Status({ read, problem }: { read: CrudRead; problem: string | null }) {
 function errorLine(read: CrudRead, section: Section): number | null {
   if (read.state !== 'read') return null
   if (section === 'crud') return !read.result.ok && 'line' in read.result.error ? (read.result.error.line ?? null) : null
+  if (section === 'contract') return null
   const other = section === 'objects' ? read.objects : read.mapper
   return other.state === 'error' ? (other.error.line ?? null) : null
+}
+
+/** The footer of the contract section: optional, waiting for the CRUD, what it made sure of, or why it cannot be read. */
+function ContractStatus({ read, problem }: { read: CrudRead; problem: string | null }) {
+  const { t } = useI18n()
+  if (problem)
+    return (
+      <p className="crud-pane__status crud-pane__status--error" role="alert">
+        {problem}
+      </p>
+    )
+  if (read.state !== 'read' || !read.result.ok) return <p className="crud-pane__status">{t.contractWaitCrud}</p>
+  const { contract } = read
+  if (contract.state === 'empty') return <p className="crud-pane__status">{t.contractWaiting}</p>
+  if (contract.state === 'error')
+    return (
+      <p className="crud-pane__status crud-pane__status--error" role="alert">
+        {t.contractErrors[contract.error.error]}
+      </p>
+    )
+  return (
+    <p className={`crud-pane__status ${contract.matched > 0 ? 'crud-pane__status--ok' : 'crud-pane__status--warning'}`}>
+      {t.contractSummary(contract.matched)}
+    </p>
+  )
 }
 
 /** The footer of the Mapper section: optional, waiting for the CRUD, the conversions found, or why it cannot be read. */
