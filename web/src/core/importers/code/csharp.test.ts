@@ -97,6 +97,77 @@ namespace Shop {
     expect(read(MODELS).types[3]).toMatchObject({ name: 'Status', enumValues: ['Draft', 'Published', 'Archived'] })
   })
 
+  it('reads the signatures of a service and of a repository interface, never their bodies', () => {
+    const [repository, service] = read(`
+public interface IProductRepository : IRepository<Product, int>
+{
+    Task<Product?> FindByIdAsync(int id, CancellationToken cancellationToken = default);
+    IAsyncEnumerable<Product> ListAsync();
+    void Add(Product product);
+}
+
+public sealed class ProductService(IProductRepository products, ILogger<ProductService> logger) : IProductService
+{
+    public async Task<ProductRead> GetAsync(int id, CancellationToken ct = default)
+    {
+        var product = await products.FindByIdAsync(id, ct) ?? throw new NotFoundException(nameof(Product), id);
+        return ProductRead.From(product);
+    }
+
+    public Task<IReadOnlyList<ProductRead>> ListAsync(int page = 1, int size = 20) => Query(page, size);
+
+    public void AddTags(int id, params string[] tags) { }
+
+    public static ProductService Create(IServiceProvider provider) => throw new NotImplementedException();
+
+    private Task<IReadOnlyList<ProductRead>> Query(int page, int size) => null!;
+
+    Task Audit(string action) => Task.CompletedTask;
+
+    public T Map<T>(Product product) where T : class => default!;
+
+    Task IProductService.ResetAsync() => Task.CompletedTask;
+}`).types
+    expect(repository.methods.map((method) => [method.name, method.returnsText, method.async, method.private])).toEqual([
+      ['FindByIdAsync', 'Task<Product?>', true, false],
+      ['ListAsync', 'IAsyncEnumerable<Product>', true, false],
+      ['Add', 'void', false, false],
+    ])
+    expect(repository.methods[0].parameters.map((parameter) => [parameter.name, parameter.typeText])).toEqual([
+      ['id', 'int'],
+      ['cancellationToken', 'CancellationToken'],
+    ])
+    expect(service.methods.map((method) => [method.name, method.constructor, method.async, method.static, method.private])).toEqual([
+      ['ProductService', true, false, false, false],
+      ['GetAsync', false, true, false, false],
+      ['ListAsync', false, true, false, false],
+      ['AddTags', false, false, false, false],
+      ['Create', false, false, true, false],
+      ['Query', false, true, false, true],
+      ['Audit', false, true, false, true],
+      ['Map', false, false, false, false],
+      ['ResetAsync', false, true, false, false],
+    ])
+    const [constructor, , , addTags, , , , map] = service.methods
+    expect(constructor.parameters.map((parameter) => [parameter.name, parameter.typeText])).toEqual([
+      ['products', 'IProductRepository'],
+      ['logger', 'ILogger<ProductService>'],
+    ])
+    expect(addTags.parameters[1]).toMatchObject({ name: 'tags', variadic: true, typeText: 'string[]' })
+    expect(map.typeParameters).toEqual(['T'])
+  })
+
+  it('reads classic constructors and keeps the fields they fill', () => {
+    const [service] = read(`
+public class OrderService
+{
+    private readonly IOrderRepository _orders;
+    public OrderService(IOrderRepository orders) { _orders = orders; }
+}`).types
+    expect(service.fields.map((field) => field.name)).toEqual(['_orders'])
+    expect(service.methods).toEqual([expect.objectContaining({ name: 'OrderService', constructor: true, private: false })])
+  })
+
   it('says why a text cannot be read', () => {
     expect(csharpReader.read('')).toEqual({ ok: false, error: { code: 'empty' } })
     expect(csharpReader.read('using System;')).toEqual({ ok: false, error: { code: 'noTypes' } })

@@ -1,11 +1,11 @@
 /**
  * Reader of C# source: the namespace, the usings, and every class, interface, record, struct and enum with
- * its attributes, base types, properties and fields. Bodies are skipped, never read.
+ * its attributes, base types, properties, fields and method signatures. Bodies are skipped, never read.
  *
  * One of the code readers (`CodeReader`); it only finds declarations; what they are for is decided later.
  */
 import { readBracketAttributes } from '../../code/annotations.ts'
-import type { Annotation, CodeFile, FieldDecl, TypeDecl, TypeKind, TypeRef } from '../../code/declarations.ts'
+import type { Annotation, CodeFile, FieldDecl, MethodDecl, ParameterDecl, TypeDecl, TypeKind, TypeRef } from '../../code/declarations.ts'
 import { C_LIKE, Cursor, LexError, tokenize, type LexerConfig, type Token } from '../../code/lexer.ts'
 import { positionAt, type CodeReader, type ReadResult } from '../../code/reader.ts'
 import { readType, type TypeSyntax } from '../../code/typeSyntax.ts'
@@ -40,6 +40,12 @@ const MODIFIERS = new Set([
   'const',
   'required',
 ])
+
+/** Parameter modifiers; `params` makes it take any number of values. */
+const PARAMETER_MODIFIERS = new Set(['this', 'ref', 'out', 'in', 'params', 'scoped', 'readonly'])
+
+/** Return types a caller awaits. */
+const AWAITED = /^(System\.Threading\.Tasks\.)?(Task|ValueTask|IAsyncEnumerable)$/
 
 const TYPE_KEYWORDS: Record<string, TypeKind> = { class: 'class', struct: 'class', interface: 'interface', enum: 'enum', record: 'record' }
 
@@ -171,14 +177,44 @@ class CSharpReader {
     return true
   }
 
-  /** The parameters in a type header: the properties of a record. */
+  /**
+   * The parameters in a type header: the properties of a record, or the primary constructor of a class
+   * (C# 12), which is how its dependencies arrive.
+   */
   primaryConstructor(type: TypeDecl): void {
+    const start = this.cursor.peek()!
+    const source = { line: start.line, column: start.column }
+    const parameters = this.parameters()
+    if (type.kind === 'record') for (const parameter of parameters) type.fields.push({ ...parameter, static: false, source })
+    type.methods.push({
+      name: type.name,
+      constructor: true,
+      parameters,
+      returns: null,
+      returnsText: '',
+      throws: [],
+      typeParameters: [],
+      annotations: [],
+      static: false,
+      private: false,
+      async: false,
+      source,
+    })
+  }
+
+  /** A parenthesized parameter list at the cursor. */
+  private parameters(): ParameterDecl[] {
     const { cursor } = this
-    cursor.eat('(')
+    const parameters: ParameterDecl[] = []
+    if (!cursor.eat('(')) return parameters
     while (!cursor.done && !cursor.is(')')) {
-      const { annotations, start } = this.prefix()
+      const annotations: Annotation[] = []
+      while (cursor.is('[')) annotations.push(...readBracketAttributes(cursor, this.source))
+      let variadic = false
+      while (PARAMETER_MODIFIERS.has(cursor.value()) && (cursor.isIdent(1) || cursor.is('(', 1)))
+        variadic = cursor.next().value === 'params' || variadic
       const typeStart = cursor.index
-      const parameterType = readType(cursor, SYNTAX)
+      const type = readType(cursor, SYNTAX)
       const typeText = cursor.textBetween(this.source, typeStart, cursor.index)
       if (!cursor.isIdent()) {
         cursor.skipUntil([','])
@@ -187,18 +223,47 @@ class CSharpReader {
       }
       const name = cursor.next().value
       if (cursor.eat('=')) cursor.skipUntil([','])
-      if (type.kind === 'record')
-        type.fields.push({
-          name,
-          type: parameterType,
-          typeText,
-          annotations,
-          static: false,
-          source: { line: start.line, column: start.column },
-        })
+      parameters.push({ name, type, typeText, annotations, variadic })
       if (!cursor.eat(',')) break
     }
     cursor.eat(')')
+    return parameters
+  }
+
+  /**
+   * The rest of a method or constructor signature, from its name; the body is skipped.
+   *
+   * A member without an access modifier is private in a class and public in an interface; an explicit
+   * interface implementation is reached through the interface.
+   */
+  private method(
+    type: TypeDecl,
+    prefix: Prefix,
+    name: string,
+    returns: TypeRef | null,
+    returnsText: string,
+    explicit: boolean,
+  ): MethodDecl {
+    const typeParameters = this.typeParameters()
+    const parameters = this.parameters()
+    const { modifiers } = prefix
+    const access = ['public', 'internal', 'protected', 'private'].find((modifier) => modifiers.has(modifier))
+    const isPrivate = !explicit && (access === 'private' || access === 'protected' || (access === undefined && type.kind !== 'interface'))
+    this.skipMember()
+    return {
+      name,
+      constructor: returns === null,
+      parameters,
+      returns,
+      returnsText,
+      throws: [],
+      typeParameters,
+      annotations: prefix.annotations,
+      static: modifiers.has('static'),
+      private: isPrivate,
+      async: modifiers.has('async') || AWAITED.test(returns?.name ?? ''),
+      source: { line: prefix.start.line, column: prefix.start.column },
+    }
   }
 
   private enumBody(type: TypeDecl): void {
@@ -250,8 +315,8 @@ class CSharpReader {
       return
     }
     if (cursor.is(type.name) && cursor.is('(', 1)) {
-      // Constructor
-      this.skipMember()
+      cursor.next()
+      type.methods.push(this.method(type, prefix, type.name, null, '', false))
       return
     }
     const typeStart = cursor.index
@@ -263,12 +328,14 @@ class CSharpReader {
     }
     let name = cursor.next().value
     // Explicit interface implementation: `Task IRepository.SaveAsync(…)`
+    let explicit = false
     while (cursor.is('.') && cursor.isIdent(1)) {
       cursor.next()
       name = cursor.next().value
+      explicit = true
     }
     if (cursor.is('(') || cursor.is('<')) {
-      this.skipMember()
+      type.methods.push(this.method(type, prefix, name, memberType, typeText, explicit))
       return
     }
     this.fields(type, prefix, memberType, typeText, name, source)
