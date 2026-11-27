@@ -2,7 +2,7 @@
  * JavaScript). It never runs anything: it only splits the text into identifiers, numbers, strings
  * and punctuation, skipping comments, so the parsers can look for declarations. */
 
-export type TokenKind = 'ident' | 'number' | 'string' | 'punct'
+export type TokenKind = 'ident' | 'number' | 'string' | 'punct' | 'regex'
 
 export interface Token {
   kind: TokenKind
@@ -43,6 +43,8 @@ export interface LexerConfig {
   rawHashStrings?: boolean
   /** `#[…]` is an attribute even though `#` starts a comment (PHP 8) */
   hashAttributes?: boolean
+  /** `/…/flags` where a value may start is a regular expression (JavaScript, TypeScript) */
+  regexLiterals?: boolean
 }
 
 export class LexError extends Error {
@@ -156,6 +158,17 @@ export function tokenize(text: string, config: LexerConfig): Token[] {
       continue
     }
 
+    // A regular expression where a value may start: after an operator, an opening bracket, a comma or a keyword.
+    // Read as one token, so the `//` or quotes inside it are not taken for a comment or a string
+    if (config.regexLiterals && char === '/' && text[index + 1] !== '/' && text[index + 1] !== '*' && startsValue(tokens.at(-1))) {
+      const end = regexEnd(text, index)
+      if (end > 0) {
+        push('regex', text.slice(index, end), index, end)
+        advanceTo(end)
+        continue
+      }
+    }
+
     const lineComment = config.lineComments.find(
       (marker) => text.startsWith(marker, index) && !(config.hashAttributes && marker === '#' && text[index + 1] === '['),
     )
@@ -241,6 +254,35 @@ export function tokenize(text: string, config: LexerConfig): Token[] {
     advanceTo(index + value.length)
   }
   return tokens
+}
+
+/** Keywords after which a value starts, so a `/` there opens a regular expression. */
+const VALUE_KEYWORDS = new Set(['return', 'typeof', 'case', 'do', 'else', 'in', 'of', 'new', 'delete', 'void', 'throw', 'yield', 'await'])
+
+/** Whether a value may start after a token: a `/` there is a regular expression, not a division. */
+function startsValue(previous: Token | undefined): boolean {
+  if (!previous) return true
+  if (previous.kind === 'ident') return VALUE_KEYWORDS.has(previous.value)
+  if (previous.kind !== 'punct') return false
+  return !(previous.value === ')' || previous.value === ']' || previous.value === '}')
+}
+
+/** The end of a regular expression literal from its `/`, with its flags; 0 when the line ends before it closes. */
+function regexEnd(text: string, start: number): number {
+  let inClass = false
+  for (let index = start + 1; index < text.length; index++) {
+    const char = text[index]
+    if (char === '\\') index++
+    else if (char === '\n') return 0
+    else if (char === '[') inClass = true
+    else if (char === ']') inClass = false
+    else if (char === '/' && !inClass) {
+      let end = index + 1
+      while (end < text.length && /[a-z]/.test(text[end])) end++
+      return end
+    }
+  }
+  return 0
 }
 
 // `#[` opens a Rust or PHP attribute and closes with `]`

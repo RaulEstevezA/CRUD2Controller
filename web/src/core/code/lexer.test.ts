@@ -35,4 +35,12 @@ describe('readType', () => {
   it('reads arrays as a type of their own', () => {
     expect(read('byte[]')).toEqual({ name: '[]', args: [{ name: 'byte', args: [] }] })
   })
+  it('reads a regular expression where a value starts, so its slashes and quotes are not a comment or a string', () => {
+    const config = { ...C_LIKE, regexLiterals: true }
+    const tokens = tokenize("const file = url.replace(/^\\/\\//, '') // the rest\nconst half = total / 2 / 1", config)
+    expect(tokens.filter((token) => token.kind === 'regex').map((token) => token.value)).toEqual(['/^\\/\\//'])
+    // A division is not a regular expression
+    expect(tokens.filter((token) => token.value === '/').length).toBe(2)
+    expect(tokens.some((token) => token.kind === 'string' && token.value === '')).toBe(true)
+  })
 })

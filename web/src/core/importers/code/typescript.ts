@@ -19,6 +19,7 @@ const LEXER: LexerConfig = {
   ...C_LIKE,
   strings: [{ open: '`', close: '`', escapes: true, multiline: true }, ...C_LIKE.strings],
   identifierChars: '$',
+  regexLiterals: true,
 }
 
 /** Modifiers of a declaration or member; `async` is kept apart because it changes the operation. */
