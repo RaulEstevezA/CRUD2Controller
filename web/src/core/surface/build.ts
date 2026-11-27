@@ -49,9 +49,10 @@ const ROLE_SUFFIXES: [string, ComponentRole][] = [
 
 const simpleName = (name: string) => name.split(/[.\\]/).pop()!
 
-/** Reads a type written in a vocabulary (`Optional<T>`), with the generic syntax every vocabulary uses. */
+/** Reads a type written in a vocabulary (`Optional<T>`, `Promise<T | null>`), with the generic syntax every
+ * vocabulary uses. */
 function parseType(text: string): TypeRef {
-  return readType(new Cursor(tokenize(text, C_LIKE)), { generics: '<>', arraySuffix: true }) ?? { name: text, args: [] }
+  return readType(new Cursor(tokenize(text, C_LIKE)), { generics: '<>', arraySuffix: true, unions: true }) ?? { name: text, args: [] }
 }
 
 /** Replaces generic parameters by the arguments a component gives them (`T` → `Product`). */
@@ -64,6 +65,7 @@ function substitute(type: TypeRef, bindings: Map<string, TypeRef>): TypeRef {
 /** Writes a type back as text, for display. */
 function typeText(type: TypeRef): string {
   if (type.name === '[]') return `${typeText(type.args[0])}[]`
+  if (type.name === '|') return type.args.map(typeText).join(' | ')
   return type.args.length === 0 ? type.name : `${type.name}<${type.args.map(typeText).join(', ')}>`
 }
 
@@ -90,7 +92,8 @@ function inheritedOperations(
       }),
       returns,
       returnsText: typeText(returns),
-      async: false,
+      // A framework that returns promises is awaited (TypeORM's `Promise<T>`)
+      async: returns.name === 'Promise',
       throws: [],
       annotations: [],
       origin: 'inherited',

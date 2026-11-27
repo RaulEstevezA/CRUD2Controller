@@ -117,4 +117,21 @@ describe('buildSurface', () => {
     const [orders] = buildSurface(files('interface Orders extends Paged<Order> {}'), vocabulary).components
     expect(orders.operations.map((operation) => operation.returnsText)).toEqual(['List<Order>', 'Page<Order>'])
   })
+
+  it('marks as asynchronous the inherited operations that return a promise', () => {
+    const vocabulary: Vocabulary = {
+      ...VOCABULARY,
+      frameworkInterfaces: [
+        {
+          name: 'AsyncStore',
+          role: 'repository',
+          typeParameters: ['T'],
+          extends: [],
+          operations: [{ name: 'findOneBy', parameters: [], returns: 'Promise<T | null>' }],
+        },
+      ],
+    }
+    const [users] = buildSurface(files('interface Users extends AsyncStore<User> {}'), vocabulary).components
+    expect(users.operations[0]).toMatchObject({ returnsText: 'Promise<User | null>', async: true })
+  })
 })
