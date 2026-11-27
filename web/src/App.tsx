@@ -62,6 +62,8 @@ export default function App() {
             design: (
               <DesignPane
                 design={design}
+                objects={read.state === 'read' && read.objects.state === 'read' ? read.objects.matches : []}
+                pendingObjects={read.state === 'read' ? pendingObjects(read.objects) : 0}
                 history={edits}
                 onEdit={(component, operation, change) => edits.push(editOperation(edits.present, component, operation, change))}
                 onConfirmResource={(component) => edits.push(confirmResource(edits.present, component))}

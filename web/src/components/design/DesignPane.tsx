@@ -6,6 +6,7 @@
  */
 import type { Design, DesignComponent, DesignOperation, OperationEdit } from '../../core/design/design.ts'
 import type { OperationKind } from '../../core/analysis/operations.ts'
+import type { ObjectMatch } from '../../core/objects/match.ts'
 import type { History } from '../../hooks/useHistory.ts'
 import { useI18n } from '../../i18n/useI18n.ts'
 import { ConfidenceBadge } from '../common/ConfidenceBadge.tsx'
@@ -18,13 +19,17 @@ const waits = (state: DesignOperation['state']) => state === 'review' || state =
 
 interface DesignPaneProps {
   design: Design | null
+  /** The outside objects and the components they relate to; empty without objects */
+  objects: ObjectMatch[]
+  /** How many objects wait for review, already counted in the pane's total */
+  pendingObjects: number
   history: Pick<History<unknown>, 'undo' | 'redo' | 'canUndo' | 'canRedo'>
   onEdit: (component: string, operation: string, change: OperationEdit) => void
   onConfirmResource: (component: string) => void
   onReset: () => void
 }
 
-export function DesignPane({ design, history, onEdit, onConfirmResource, onReset }: DesignPaneProps) {
+export function DesignPane({ design, objects, pendingObjects, history, onEdit, onConfirmResource, onReset }: DesignPaneProps) {
   const { t } = useI18n()
   const actions = (
     <>
@@ -52,16 +57,33 @@ export function DesignPane({ design, history, onEdit, onConfirmResource, onReset
       .filter((operation) => operation.included && waits(operation.state))
       .map((operation) => `${component.name}.${operation.analysis.operation.name}`),
   )
+  const waitingObjects = objects.filter(
+    (match) => match.component && (match.confidence !== 'exact' || match.fields.some((field) => field.confidence !== 'exact')),
+  )
+  const unrelated = objects.filter((match) => match.component === null)
+  const total = design.pending + pendingObjects
   return (
     <Pane title={t.workspaceParts.design} actions={actions}>
       <div className="design">
-        {design.pending > 0 && (
+        {total > 0 && (
           <details className="review-box">
-            <summary>{t.pendingSummary(design.pending)}</summary>
+            <summary>{t.pendingSummary(total)}</summary>
             <ul>
-              {pending.map((name) => (
+              {[...pending, ...waitingObjects.map((match) => match.object.name)].map((name) => (
                 <li key={name} className="mono">
                   {name}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+        {unrelated.length > 0 && (
+          <details className="review-box">
+            <summary>{t.objectsWithoutResource(unrelated.length)}</summary>
+            <ul>
+              {unrelated.map((match) => (
+                <li key={match.object.name} className="mono">
+                  {match.object.name}
                 </li>
               ))}
             </ul>
@@ -71,6 +93,7 @@ export function DesignPane({ design, history, onEdit, onConfirmResource, onReset
           <ComponentCard
             key={item.component.name}
             item={item}
+            objects={objects.filter((match) => match.component === item.component.name)}
             onEdit={(operation, change) => onEdit(item.component.name, operation, change)}
             onConfirmResource={() => onConfirmResource(item.component.name)}
           />
@@ -82,11 +105,12 @@ export function DesignPane({ design, history, onEdit, onConfirmResource, onReset
 
 interface ComponentCardProps {
   item: DesignComponent
+  objects: ObjectMatch[]
   onEdit: (operation: string, change: OperationEdit) => void
   onConfirmResource: () => void
 }
 
-function ComponentCard({ item, onEdit, onConfirmResource }: ComponentCardProps) {
+function ComponentCard({ item, objects, onEdit, onConfirmResource }: ComponentCardProps) {
   const { t } = useI18n()
   const { component, analysis, operations } = item
   const { resource } = analysis
@@ -126,6 +150,21 @@ function ComponentCard({ item, onEdit, onConfirmResource }: ComponentCardProps) 
           <span className="design__missing">{t.noResource}</span>
         )}
       </p>
+      {objects.length > 0 && (
+        <ul className="design__objects" aria-label={t.objectsOf(component.name)}>
+          {objects.map((match) => {
+            const loose = match.fields.filter((field) => field.target === null).map((field) => field.field)
+            return (
+              <li key={match.object.name}>
+                <span className="mono">{match.object.name}</span>
+                <span className="design__label">{t.directions[match.direction]}</span>
+                <ConfidenceBadge confidence={loose.length > 0 && match.confidence === 'exact' ? 'review' : match.confidence} />
+                {loose.length > 0 && <span className="design__missing">{t.fieldsWithoutMatch(loose)}</span>}
+              </li>
+            )
+          })}
+        </ul>
+      )}
       <OperationTable label={t.operationsLabel(component.name)} operations={declared} onEdit={onEdit} />
       {inherited.length > 0 && (
         <details className="design__inherited">
