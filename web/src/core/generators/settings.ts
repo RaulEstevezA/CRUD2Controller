@@ -18,3 +18,14 @@ export interface GenerationSettings {
 }
 
 export const DEFAULT_SETTINGS: GenerationSettings = { container: 'none', response: 'dto' }
+
+const CONTAINERS: readonly ContainerId[] = ['none', 'spring', 'cdi', 'aspnet', 'nestjs', 'laravel', 'symfony']
+
+/** Settings read back from storage, with the defaults for anything missing or unknown. */
+export function normalizeSettings(value: unknown): GenerationSettings {
+  const given = (typeof value === 'object' && value !== null ? value : {}) as Partial<Record<keyof GenerationSettings, unknown>>
+  return {
+    container: CONTAINERS.includes(given.container as ContainerId) ? (given.container as ContainerId) : DEFAULT_SETTINGS.container,
+    response: given.response === 'entity' ? 'entity' : 'dto',
+  }
+}

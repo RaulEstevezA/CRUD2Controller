@@ -4,9 +4,12 @@
  */
 import { useDeferredValue, useMemo, useState } from 'react'
 import { EMPTY_INPUT, pendingObjects, readCrud, type CrudInput } from './app/crudInput.ts'
-import { Pane } from './components/common/Pane.tsx'
 import { CrudPane } from './components/crud/CrudPane.tsx'
 import { DesignPane } from './components/design/DesignPane.tsx'
+import { ProjectPane } from './components/project/ProjectPane.tsx'
+import { generateProject, generatorOf } from './core/generators/registry.ts'
+import { DEFAULT_SETTINGS, normalizeSettings, type GenerationSettings } from './core/generators/settings.ts'
+import { useStoredState } from './hooks/useStoredState.ts'
 import { buildDesign, confirmResource, editOperation, NO_EDITS, type DesignEdits } from './core/design/design.ts'
 import { useHistory } from './hooks/useHistory.ts'
 import { useUndoShortcuts } from './hooks/useUndoShortcuts.ts'
@@ -34,6 +37,16 @@ export default function App() {
     [read, edits.present],
   )
   const pending = (design?.pending ?? 0) + (read.state === 'read' ? pendingObjects(read.objects) : 0)
+  // The generation settings are a preference: remembered in this browser, unlike the code
+  const [stored, setStored] = useStoredState<GenerationSettings>('crud2controller.settings', () => DEFAULT_SETTINGS)
+  const settings = useMemo(() => normalizeSettings(stored), [stored])
+  const language = read.state === 'read' && read.result.ok ? read.result.surface.language : null
+  // There is no Generate button: the files follow the code, the design and the settings
+  const project = useMemo(() => {
+    if (read.state !== 'read' || !read.result.ok || !design) return null
+    const objects = read.objects.state === 'read' ? { matches: read.objects.matches, file: read.objects.file } : null
+    return generateProject({ surface: read.result.surface, design, objects, settings })
+  }, [read, design, settings])
 
   /** A new input; emptying it or loading an example starts over, as the edits belonged to the old code. */
   function changeInput(next: CrudInput) {
@@ -71,9 +84,13 @@ export default function App() {
               />
             ),
             project: (
-              <Pane title={t.workspaceParts.project}>
-                <p className="pane-empty">{t.projectEmpty}</p>
-              </Pane>
+              <ProjectPane
+                language={language}
+                containers={language ? (generatorOf(language)?.containers ?? ['none']) : ['none']}
+                settings={settings}
+                files={project?.files ?? []}
+                onSettingsChange={(change) => setStored({ ...settings, ...change })}
+              />
             ),
           }}
         />
