@@ -56,6 +56,8 @@ export interface ParameterDecl {
   variadic: boolean
   /** The default value as written (`50` in `limit: int = 50`), when the language has them and it has one */
   default?: string
+  /** May be left out without a default (`limit?: number`) */
+  optional?: boolean
 }
 
 /** The signature of a method or constructor. Bodies are never read. */

@@ -81,6 +81,11 @@ describe('typescriptReader', () => {
       ['page', ''],
       ['size', 'number'],
     ])
+    // Defaults and optional parameters are kept: a controller that passes the call on takes them the same way
+    expect(list.parameters.map((parameter) => [parameter.default, parameter.optional])).toEqual([
+      ['1', undefined],
+      [undefined, true],
+    ])
     expect(remove).toMatchObject({ returnsText: 'Promise<void>', parameters: [{ name: 'id' }] })
   })
 

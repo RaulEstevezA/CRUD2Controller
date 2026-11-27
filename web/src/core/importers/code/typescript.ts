@@ -347,7 +347,15 @@ class Reader {
       }
       skipToEnd(cursor)
     }
-    type.fields.push({ name, type: declared, typeText, annotations: prefix.annotations, static: prefix.modifiers.has('static'), source })
+    type.fields.push({
+      name,
+      type: declared,
+      typeText,
+      annotations: prefix.annotations,
+      static: prefix.modifiers.has('static'),
+      public: !isPrivate && !prefix.modifiers.has('protected'),
+      source,
+    })
     cursor.eat(';')
   }
 
@@ -438,7 +446,7 @@ class Reader {
         continue
       }
       const typed = cursor.eat('?:')
-      if (!typed) cursor.eat('?')
+      const optional = typed || cursor.eat('?')
       let type: TypeRef | null = null
       let typeText = ''
       if (typed || cursor.eat(':')) {
@@ -446,8 +454,14 @@ class Reader {
         type = readType(cursor, this.syntax)
         typeText = cursor.textBetween(this.source, start, cursor.index)
       }
-      if (cursor.eat('=')) skipToEnd(cursor)
-      parameters.push({ name, type, typeText, annotations, variadic, modifiers })
+      const parameter: ParameterDecl & { modifiers: Set<string> } = { name, type, typeText, annotations, variadic, modifiers }
+      if (optional) parameter.optional = true
+      if (cursor.eat('=')) {
+        const start = cursor.index
+        skipToEnd(cursor)
+        parameter.default = cursor.textBetween(this.source, start, cursor.index)
+      }
+      parameters.push(parameter)
       if (!cursor.eat(',')) break
     }
     cursor.eat(')')
