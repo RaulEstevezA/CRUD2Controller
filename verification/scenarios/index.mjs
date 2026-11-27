@@ -21,4 +21,13 @@ export const SCENARIOS = [
   { id: 'java-springdata-mongodb', language: 'java', db2crud: 'springdata-mongodb-defaults', settings: { container: 'spring' } },
   { id: 'java-springdata-mongodb-repositories-only', language: 'java', db2crud: 'springdata-mongodb-repositories-only' },
   { id: 'java-spring-orders', language: 'java', project: 'java-spring-orders', settings: { container: 'spring' } },
+  // Python: SQLAlchemy sync and async, repositories only, Django, plain SQL, Beanie
+  { id: 'python-sqlalchemy-services', language: 'python', db2crud: 'sqlalchemy-sqlite-defaults' },
+  { id: 'python-sqlalchemy-async', language: 'python', db2crud: 'sqlalchemy-sqlite-conversions-async' },
+  { id: 'python-sqlalchemy-repositories-only', language: 'python', db2crud: 'sqlalchemy-sqlite-repositories-only' },
+  { id: 'python-sqlalchemy-dataclass-cursor', language: 'python', db2crud: 'sqlalchemy-mariadb-async-dataclass-cursor', settings: { response: 'entity' } },
+  { id: 'python-django', language: 'python', db2crud: 'django-sqlite-defaults' },
+  { id: 'python-sql-dtos', language: 'python', db2crud: 'python-sql-postgresql-dtos-cursor' },
+  { id: 'python-beanie-repositories-only', language: 'python', db2crud: 'beanie-mongodb-repositories-only' },
+  { id: 'python-library', language: 'python', project: 'python-library' },
 ].map((scenario) => ({ ...scenario, settings: { ...DEFAULTS, ...scenario.settings } }))

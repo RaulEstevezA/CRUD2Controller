@@ -69,11 +69,13 @@ for (const scenario of SCENARIOS.filter((item) => item.id.startsWith(prefix))) {
   }
   const analysis = analyzeSurface(read.surface)
   let objectsRead = null
-  const objectsText = Object.values(objects).join('\n')
+  // Only files that declare something are objects; `__init__.py` files just make their package
+  const objectsText = Object.entries(objects).filter(([name]) => !name.endsWith('__init__.py')).map(([, text]) => text).join('\n')
   if (objectsText !== '') {
     const result = LANGUAGES.find((language) => language.id === scenario.language).reader.read(objectsText)
     if (!result.ok) throw new Error(`${scenario.id}: the objects cannot be read`)
-    objectsRead = { matches: matchObjects(result.file.types, analysis), file: result.file }
+    // The first object file names the module they are imported from
+    objectsRead = { matches: matchObjects(result.file.types, analysis), file: { ...result.file, name: Object.keys(objects).find((name) => !name.endsWith('__init__.py')) } }
   }
   const project = generateProject({ surface: read.surface, design: buildDesign(analysis, NO_EDITS), objects: objectsRead, settings: scenario.settings })
   const folder = join(work, scenario.id)
