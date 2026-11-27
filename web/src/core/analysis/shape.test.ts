@@ -47,6 +47,23 @@ describe('resultShape', () => {
   })
   it('reads a type of the CRUD named like a wrapper as a value inside a promise', () => {
     expect(resultShape({ name: 'Promise', args: [{ name: 'Task', args: [] }] })).toEqual({ shape: 'one', item: { name: 'Task', args: [] } })
+    expect(
+      resultShape({
+        name: 'Promise',
+        args: [
+          {
+            name: '|',
+            args: [
+              { name: 'Task', args: [] },
+              { name: 'null', args: [] },
+            ],
+          },
+        ],
+      }),
+    ).toEqual({
+      shape: 'optional',
+      item: { name: 'Task', args: [] },
+    })
     expect(resultShape({ name: 'Task', args: [] })).toEqual({ shape: 'none', item: null })
   })
 })

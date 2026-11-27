@@ -87,10 +87,10 @@ export function resultShape(type: TypeRef | null, awaited = false): Result {
   if (isNothing(type)) return { shape: 'none', item: null }
   if (type.name === '|') {
     const values = type.args.filter((option) => !isNothing(option))
-    if (values.length === 1 && values.length < type.args.length) return optional(resultShape(values[0]))
+    if (values.length === 1 && values.length < type.args.length) return optional(resultShape(values[0], awaited))
     return { shape: 'one', item: type }
   }
-  if (OPTIONAL.has(name)) return optional(resultShape(type.args[0] ?? null))
+  if (OPTIONAL.has(name)) return optional(resultShape(type.args[0] ?? null, awaited))
   if (PAGES.has(name)) return { shape: 'page', item: type.args[0] ?? null }
   // `dict` and `Map` are one value; `array<int, Product>` in PHP docblocks gives the item last
   if (MANY.has(name)) return { shape: 'many', item: type.args.at(-1) ?? null }
