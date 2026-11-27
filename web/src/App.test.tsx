@@ -41,6 +41,6 @@ describe('App', () => {
   it('shows the three parts of the workspace, each saying what it waits for', () => {
     renderApp()
     for (const name of ['CRUD', 'Design', 'Project']) expect(screen.getByRole('region', { name })).not.toBeNull()
-    expect(screen.getByText(/crud-contract\.json/)).not.toBeNull()
+    expect(screen.getByText('Paste or open your services or repositories to start.')).not.toBeNull()
   })
 })

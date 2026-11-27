@@ -1,0 +1,36 @@
+/* CRUD pane: the editor fills the body; a layer shows where a dragged file will be opened
+   (personal_web_style patterns/data-input.md). */
+
+.crud-pane__editor {
+  position: relative;
+  height: 100%;
+}
+
+.crud-pane__drop {
+  position: absolute;
+  inset: var(--space-8);
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--accent);
+  border-radius: var(--radius);
+  background: var(--overlay);
+  color: var(--accent-text);
+  font-weight: 500;
+  pointer-events: none;
+}
+
+.crud-pane__status {
+  color: var(--muted);
+}
+
+.crud-pane__status--ok {
+  color: var(--success);
+}
+
+.crud-pane__status--warning {
+  color: var(--warning);
+}
+
+.crud-pane__status--error {
+  color: var(--danger);
+}

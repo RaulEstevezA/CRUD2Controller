@@ -2,7 +2,10 @@
  * Root component of the web version: the single screen of the tool, framed by the header and the footer
  * shared with the website and the other tools. Inside `main`: the presentation, the workspace and the links.
  */
+import { useDeferredValue, useMemo, useState } from 'react'
+import { EMPTY_INPUT, readCrud, type CrudInput } from './app/crudInput.ts'
 import { Pane } from './components/common/Pane.tsx'
+import { CrudPane } from './components/crud/CrudPane.tsx'
 import { AppFooter } from './components/layout/AppFooter.tsx'
 import { AppHeader } from './components/layout/AppHeader.tsx'
 import { IntroPanel } from './components/layout/IntroPanel.tsx'
@@ -13,6 +16,12 @@ import './App.css'
 
 export default function App() {
   const { t } = useI18n()
+  // The input stays in memory only: it may be private code (personal_web_style UX_GUIDE.md)
+  const [input, setInput] = useState<CrudInput>(EMPTY_INPUT)
+  // Reading waits a frame so typing in a large text stays fluid
+  const deferred = useDeferredValue(input)
+  const read = useMemo(() => readCrud(deferred), [deferred])
+  const pending = read.state === 'read' ? (read.analysis?.pending ?? 0) : 0
 
   return (
     <div className="app">
@@ -20,12 +29,10 @@ export default function App() {
       <main className="app__main">
         <IntroPanel />
         <Workspace
+          counts={{ design: pending }}
+          errors={{ crud: read.state === 'read' && !read.result.ok }}
           panes={{
-            crud: (
-              <Pane title={t.workspaceParts.crud}>
-                <p className="pane-empty">{t.crudEmpty}</p>
-              </Pane>
-            ),
+            crud: <CrudPane input={input} read={read} onChange={setInput} />,
             design: (
               <Pane title={t.workspaceParts.design}>
                 <p className="pane-empty">{t.designEmpty}</p>

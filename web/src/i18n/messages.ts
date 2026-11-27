@@ -6,6 +6,8 @@
  */
 
 import type { WorkspacePart } from '../app/workspaceParts.ts'
+import type { ReadErrorCode } from '../core/code/reader.ts'
+import type { LanguageId } from '../core/surface/types.ts'
 
 /** A number with the language's thousands separator. */
 const number = (locale: string) => (value: number) => value.toLocaleString(locale)
@@ -39,7 +41,31 @@ const en = {
   pendingCount: (count: number) => `${en$(count)} ${plural(count, 'item', 'items')} to review`,
   hasError: 'Something cannot be read',
   workspaceParts: { crud: 'CRUD', design: 'Design', project: 'Project' } satisfies Record<WorkspacePart, string>,
-  crudEmpty: 'Paste or open your services or repositories, or the crud-contract.json of a DB2CRUD project, to start.',
+  codeLanguageLabel: 'Language of the code',
+  languageAuto: 'Detect',
+  languageNames: { python: 'Python', typescript: 'TypeScript', java: 'Java', csharp: 'C#', php: 'PHP' } satisfies Record<
+    LanguageId,
+    string
+  >,
+  openFile: 'Open',
+  clear: 'Clear',
+  crudInputLabel: 'CRUD to read',
+  crudPlaceholder: 'Paste your services or repositories here (Python, TypeScript, Java, C# or PHP), or drop the file…',
+  dropFile: 'Drop the file to open it',
+  fileTooLarge: (name: string) => `“${name}” is larger than 5 MB.`,
+  fileError: (name: string) => `“${name}” could not be read.`,
+  crudWaiting: 'Paste or open your services or repositories to start.',
+  readSummary: (language: string, services: number, repositories: number, types: number) =>
+    `${language} · ${en$(services)} ${plural(services, 'service', 'services')}, ${en$(repositories)} ${plural(repositories, 'repository', 'repositories')}, ${en$(types)} other ${plural(types, 'type', 'types')}`,
+  noComponents: 'No service or repository found: their names end in Service or Repository, or they extend a repository of their framework.',
+  position: (line: number, column: number) => `Line ${en$(line)}, column ${en$(column)}`,
+  readErrors: {
+    empty: 'There is nothing to read.',
+    noTypes: 'No class, interface or type is declared.',
+    unterminatedString: 'A string is not closed.',
+    unterminatedComment: 'A comment is not closed.',
+    unknownLanguage: 'The language of the code is not recognized: choose it.',
+  } satisfies Record<ReadErrorCode | 'unknownLanguage', string>,
   designEmpty: 'The proposed controllers will appear here when the CRUD can be read.',
   projectEmpty: 'The generated controllers will appear here.',
 }
@@ -67,7 +93,28 @@ const es: Messages = {
   pendingCount: (count: number) => `${es$(count)} ${plural(count, 'elemento', 'elementos')} para revisar`,
   hasError: 'Hay algo que no se puede leer',
   workspaceParts: { crud: 'CRUD', design: 'Diseño', project: 'Proyecto' },
-  crudEmpty: 'Pega o abre tus servicios o repositorios, o el crud-contract.json de un proyecto de DB2CRUD, para empezar.',
+  codeLanguageLabel: 'Lenguaje del código',
+  languageAuto: 'Detectar',
+  languageNames: { python: 'Python', typescript: 'TypeScript', java: 'Java', csharp: 'C#', php: 'PHP' },
+  openFile: 'Abrir',
+  clear: 'Limpiar',
+  crudInputLabel: 'CRUD que leer',
+  crudPlaceholder: 'Pega aquí tus servicios o repositorios (Python, TypeScript, Java, C# o PHP), o suelta el archivo…',
+  dropFile: 'Suelta el archivo para abrirlo',
+  fileTooLarge: (name: string) => `“${name}” supera los 5 MB.`,
+  fileError: (name: string) => `“${name}” no se ha podido leer.`,
+  crudWaiting: 'Pega o abre tus servicios o repositorios para empezar.',
+  readSummary: (language: string, services: number, repositories: number, types: number) =>
+    `${language} · ${es$(services)} ${plural(services, 'servicio', 'servicios')}, ${es$(repositories)} ${plural(repositories, 'repositorio', 'repositorios')}, ${es$(types)} ${plural(types, 'tipo más', 'tipos más')}`,
+  noComponents: 'No hay servicios ni repositorios: su nombre termina en Service o Repository, o extienden un repositorio de su framework.',
+  position: (line: number, column: number) => `Línea ${es$(line)}, columna ${es$(column)}`,
+  readErrors: {
+    empty: 'No hay nada que leer.',
+    noTypes: 'No se declara ninguna clase, interfaz ni tipo.',
+    unterminatedString: 'Una cadena no está cerrada.',
+    unterminatedComment: 'Un comentario no está cerrado.',
+    unknownLanguage: 'No se reconoce el lenguaje del código: elígelo.',
+  },
   designEmpty: 'Los controladores propuestos aparecerán aquí cuando el CRUD se pueda leer.',
   projectEmpty: 'Los controladores generados aparecerán aquí.',
 }
