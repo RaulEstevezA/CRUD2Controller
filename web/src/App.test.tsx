@@ -31,4 +31,10 @@ describe('App', () => {
     expect(screen.getByText('Licencia MIT')).not.toBeNull()
     expect(localStorage.getItem('lang')).toBe('es')
   })
+
+  it('presents the tool and says the code stays in the browser', () => {
+    renderApp()
+    expect(screen.getByRole('heading', { level: 1, name: 'CRUD2Controller' })).not.toBeNull()
+    expect(screen.getByRole('note').textContent).toContain('never sent anywhere')
+  })
 })
