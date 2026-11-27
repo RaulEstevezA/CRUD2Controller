@@ -21,7 +21,7 @@ crud-contract.json ──► Contract importer ┘                              
 | Code importing | Services, repositories and the types of their signatures, in Python, Java, C#, PHP or TypeScript | CRUD surface | Works: `core/importers/code/` (one reader per language and their registry), `core/surface/` (components, and the repositories of Spring Data, Panache, TypeORM, MikroORM, Django, Ardalis and Doctrine in `vocabularies/`); not shown in the interface yet |
 | Contract importing | `crud-contract.json` of a DB2CRUD project | CRUD surface, every operation `exact` | To write |
 | Analysis | CRUD surface | The kind of each operation, the resource and key of each component, with confidence and reasons; pending decisions | Works: `core/analysis/` |
-| Controller design | CRUD surface + analysis + user edits | Controllers, their methods and the decisions left | Works: `core/design/` (edits with undo and redo), `core/objects/` (outside objects, decision 7); reading a Mapper project is still to write |
+| Controller design | CRUD surface + analysis + user edits | Controllers, their methods and the decisions left | Works: `core/design/` (edits with undo and redo), `core/objects/` (outside objects, decision 7); reading the conversion code of Mapper is still to write |
 | Generation | Controller design + settings | Controllers, response DTOs when asked, tests over a simulated CRUD, `controller-contract.json` | To write |
 | Export | Project files | ZIP, single file | To copy from Controller2API |
 
