@@ -1,9 +1,17 @@
 /* CRUD pane: the editor fills the body; a layer shows where a dragged file will be opened
    (personal_web_style patterns/data-input.md). */
 
+/* The section tabs keep their height; the editor takes the rest of the body */
+.crud-pane__body {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
 .crud-pane__editor {
   position: relative;
-  height: calc(100% - 38px);
+  flex: 1;
+  min-height: 0;
 }
 
 .crud-pane__drop {

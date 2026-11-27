@@ -115,52 +115,54 @@ export function CrudPane({ input, read, onChange }: CrudPaneProps) {
       actions={actions}
       footer={section === 'crud' ? <Status read={read} problem={fileProblem} /> : <ObjectsStatus read={read} problem={fileProblem} />}
     >
-      <div
-        className="section-tabs"
-        role="tablist"
-        aria-label={t.inputSectionsLabel}
-        onKeyDown={(event) => onTabListKeyDown(event, (index) => setSection(SECTIONS[index]))}
-      >
-        {SECTIONS.map((id) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            id={`crud-tab-${id}`}
-            aria-selected={section === id}
-            aria-controls="crud-editor"
-            tabIndex={section === id ? 0 : -1}
-            className="section-tabs__tab"
-            onClick={() => setSection(id)}
-          >
-            {t.inputSections[id]}
-            {id === 'objects' && read.state === 'read' && read.objects.state === 'read' && (
-              <span className="section-tabs__count">{read.objects.matches.length}</span>
-            )}
-          </button>
-        ))}
-      </div>
-      <div
-        id="crud-editor"
-        role="tabpanel"
-        aria-labelledby={`crud-tab-${section}`}
-        className="crud-pane__editor"
-        onDragOver={(event) => {
-          event.preventDefault()
-          setDragging(true)
-        }}
-        onDragLeave={() => setDragging(false)}
-        onDropCapture={drop}
-      >
-        <CodeEditor
-          value={current}
-          onChange={setCurrent}
-          language={highlighting?.support ?? null}
-          label={section === 'crud' ? t.crudInputLabel : t.objectsInputLabel}
-          placeholder={section === 'crud' ? t.crudPlaceholder : t.objectsPlaceholder}
-          errorLine={errorLine(read, section)}
-        />
-        {dragging && <div className="crud-pane__drop">{t.dropFile}</div>}
+      <div className="crud-pane__body">
+        <div
+          className="section-tabs"
+          role="tablist"
+          aria-label={t.inputSectionsLabel}
+          onKeyDown={(event) => onTabListKeyDown(event, (index) => setSection(SECTIONS[index]))}
+        >
+          {SECTIONS.map((id) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              id={`crud-tab-${id}`}
+              aria-selected={section === id}
+              aria-controls="crud-editor"
+              tabIndex={section === id ? 0 : -1}
+              className="section-tabs__tab"
+              onClick={() => setSection(id)}
+            >
+              {t.inputSections[id]}
+              {id === 'objects' && read.state === 'read' && read.objects.state === 'read' && (
+                <span className="section-tabs__count">{read.objects.matches.length}</span>
+              )}
+            </button>
+          ))}
+        </div>
+        <div
+          id="crud-editor"
+          role="tabpanel"
+          aria-labelledby={`crud-tab-${section}`}
+          className="crud-pane__editor"
+          onDragOver={(event) => {
+            event.preventDefault()
+            setDragging(true)
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDropCapture={drop}
+        >
+          <CodeEditor
+            value={current}
+            onChange={setCurrent}
+            language={highlighting?.support ?? null}
+            label={section === 'crud' ? t.crudInputLabel : t.objectsInputLabel}
+            placeholder={section === 'crud' ? t.crudPlaceholder : t.objectsPlaceholder}
+            errorLine={errorLine(read, section)}
+          />
+          {dragging && <div className="crud-pane__drop">{t.dropFile}</div>}
+        </div>
       </div>
     </Pane>
   )
