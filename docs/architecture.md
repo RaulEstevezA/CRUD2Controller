@@ -196,7 +196,7 @@ Footer          MIT License · Source code · Raúl Estévez
 - Below 1100px the panes become tabs (CRUD · Design · Project); the design tab shows its count of pending decisions, the CRUD tab a mark when the input cannot be read.
 - Results follow the input, the design and the settings; there is no "Generate" button.
 - Confidence labels are those of personal_web_style (`patterns/confidence-states.md`): Exact · Likely · Review · Conflict · No match ("Exacta · Probable · Revisar · Conflicto · Sin coincidencia" in Spanish). The internal values (`exact`, `probable`, `review`, `conflict`, `none`) are not shown.
-- "Download for …" appears once the desktop version is released.
+- "Download for …" links the desktop build for the visitor's system and architecture, detected in the browser; without a known system it links the releases.
 
 ### Desktop version
 
