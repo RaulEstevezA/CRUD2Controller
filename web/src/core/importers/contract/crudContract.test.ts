@@ -36,6 +36,26 @@ const CONTRACT = JSON.stringify({
 })
 
 describe('crudContract', () => {
+  it('reads the domain errors and the update style of the types, and puts them on the operations', () => {
+    const contract = JSON.stringify({
+      ...JSON.parse(CONTRACT),
+      errors: [
+        { kind: 'validation', name: 'ValidationFailedError', module: './errors.js' },
+        { kind: 'other', name: 'X' },
+      ],
+      types: [{ name: 'Product', updates: 'patch' }],
+    })
+    const read = readCrudContract(contract, 'typescript')
+    if (!read.ok) throw new Error('not read')
+    expect(read.contract.errors).toEqual([{ kind: 'validation', name: 'ValidationFailedError', module: './errors.js' }])
+    expect(read.contract.updates).toEqual({ Product: 'patch' })
+    const surface = readSurface([{ text: CODE }], 'typescript')
+    if (!surface.ok) throw new Error('not read')
+    const { analysis } = applyCrudContract(analyzeSurface(surface.surface), read.contract)
+    const create = analysis.components[0].operations.find((operation) => operation.operation.name === 'createProduct')!
+    expect(create.errors).toEqual([{ kind: 'validation', name: 'ValidationFailedError', module: './errors.js' }])
+  })
+
   it('reads a contract of version 1 for the language of the code, and refuses anything else', () => {
     expect(readCrudContract(CONTRACT, 'typescript')).toMatchObject({ ok: true, contract: { language: 'typescript' } })
     expect(readCrudContract('{', 'typescript')).toEqual({ ok: false, error: 'notJson' })

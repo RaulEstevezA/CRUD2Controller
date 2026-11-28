@@ -8,11 +8,19 @@ and then the columns of `by` are matched by their words, as DB2CRUD names them."
 from __future__ import annotations
 
 import json
+import re
 
 from ...analysis.analyze import count_pending
 from ...analysis.words import camel, words
 
 KINDS = {"create", "get", "list", "update", "delete", "find", "listByParent", "link", "unlink"}
+ERROR_KINDS = ("notFound", "conflict", "validation")
+UPDATE_STYLES = {"patch", "optional", "full", "partial"}
+
+
+def _simple(name: str) -> str:
+    """A type name without its package or namespace."""
+    return re.split(r"[.\\]", name)[-1]
 
 
 def _strings(value) -> list[str] | None:
@@ -54,6 +62,9 @@ def read_crud_contract(text: str, language: str | None) -> dict:
             by_fields = _strings(operation.get("byFields"))
             if by_fields is not None:
                 listed["byFields"] = by_fields
+            errors = _strings(operation.get("errors"))
+            if errors is not None:
+                listed["errors"] = [kind for kind in errors if kind in ERROR_KINDS]
             operations.append(listed)
         read = {"name": service["name"], "operations": operations}
         if isinstance(service.get("entity"), str):
@@ -62,7 +73,24 @@ def read_crud_contract(text: str, language: str | None) -> dict:
         if key:
             read["key"] = key
         services.append(read)
-    return {"ok": True, "contract": {"language": contract_language, "services": services}}
+    errors = [
+        {
+            "kind": error["kind"],
+            "name": error["name"],
+            "module": error["module"] if isinstance(error.get("module"), str) else "",
+        }
+        for error in (data.get("errors") if isinstance(data.get("errors"), list) else [])
+        if isinstance(error, dict) and error.get("kind") in ERROR_KINDS and isinstance(error.get("name"), str)
+    ]
+    updates = {
+        type_["name"]: type_["updates"]
+        for type_ in (data.get("types") if isinstance(data.get("types"), list) else [])
+        if isinstance(type_, dict) and isinstance(type_.get("name"), str) and type_.get("updates") in UPDATE_STYLES
+    }
+    return {
+        "ok": True,
+        "contract": {"language": contract_language, "services": services, "errors": errors, "updates": updates},
+    }
 
 
 def _with_contract(resource: dict | None, service: dict) -> dict | None:
@@ -122,6 +150,29 @@ def apply_crud_contract(analysis: dict, contract: dict) -> dict:
                     next((field for field in fields if camel(words(field)) == camel(words(column))), column)
                     for column in listed["by"]
                 ]
+            # The errors it raises, with the type that carries each one; a kind without a type is left out
+            errors = [
+                found
+                for found in (
+                    next((error for error in contract.get("errors", []) if error["kind"] == kind), None)
+                    for kind in listed.get("errors", [])
+                )
+                if found is not None
+            ]
+            if errors:
+                applied["errors"] = errors
+            # An update says how it takes its changes through the type it receives
+            if listed["kind"] == "update":
+                style = next(
+                    (
+                        contract.get("updates", {}).get(_simple(parameter["type"]["name"]))
+                        for parameter in operation["operation"]["parameters"]
+                        if parameter["type"] and contract.get("updates", {}).get(_simple(parameter["type"]["name"]))
+                    ),
+                    None,
+                )
+                if style:
+                    applied["updates"] = style
             operations.append(applied)
         components.append({**item, "resource": resource, "operations": operations})
     return {"analysis": {"components": components, "pending": count_pending(components)}, "matched": matched}

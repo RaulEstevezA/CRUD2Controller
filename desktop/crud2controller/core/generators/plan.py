@@ -300,24 +300,25 @@ def plan_project(
                     for field in output["object"]["fields"]
                     if field["entity"] is None
                 )
-            methods.append(
-                {
-                    "name": named[index],
-                    "call": call,
-                    "by": by_of(operation),
-                    "kind": kind,
-                    "proposed": operation["kind"],
-                    "pending": pending,
-                    "result": result,
-                    "notFound": not pending
-                    and not unawaited
-                    and kind in ("get", "find")
-                    and result["shape"] == "optional",
-                    "input": input_,
-                    "output": output,
-                    "todos": todos,
-                }
-            )
+            # What the contract says of the operation holds while the user keeps its kind
+            kept = not pending and operation["kind"] == operation["analysis"]["kind"]
+            method = {
+                "name": named[index],
+                "call": call,
+                "by": by_of(operation),
+                "kind": kind,
+                "proposed": operation["kind"],
+                "pending": pending,
+                "result": result,
+                "notFound": not pending and not unawaited and kind in ("get", "find") and result["shape"] == "optional",
+                "errors": operation["analysis"].get("errors", []) if kept else [],
+                "input": input_,
+                "output": output,
+                "todos": todos,
+            }
+            if kept and kind == "update" and operation["analysis"].get("updates"):
+                method["updates"] = operation["analysis"]["updates"]
+            methods.append(method)
         controllers.append(
             {
                 "name": name,

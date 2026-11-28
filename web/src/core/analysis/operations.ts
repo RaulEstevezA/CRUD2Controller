@@ -43,7 +43,24 @@ export interface OperationAnalysis {
   result: Result
   /** The fields a `find` or `listByParent` looks rows up by, as the entity names them when it was read */
   by?: string[]
+  /** The domain errors the operation raises, when DB2CRUD's crud-contract says them */
+  errors?: DomainError[]
+  /** How an `update` takes its changes, when DB2CRUD's crud-contract says it of its input type */
+  updates?: UpdateStyle
 }
+
+/** The three domain errors of the suite: what Controller2API turns into 404, 409 and 422. */
+export type DomainErrorKind = 'notFound' | 'conflict' | 'validation'
+
+/** A domain error and the type that carries it, where it is declared. */
+export interface DomainError {
+  kind: DomainErrorKind
+  name: string
+  module: string
+}
+
+/** How an update takes its changes (DB2CRUD's `types[].updates`): only the fields sent, or all of them. */
+export type UpdateStyle = 'patch' | 'optional' | 'full' | 'partial'
 
 /** First words that say what an operation does. `save` stores a new or a changed row: read as `create`. */
 const VERBS: Record<string, OperationKind> = {

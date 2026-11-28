@@ -10,7 +10,7 @@
  * matched by their words, as DB2CRUD names them; anything that does not match keeps what the code gave.
  */
 import type { SurfaceAnalysis } from '../../analysis/analyze.ts'
-import type { OperationKind } from '../../analysis/operations.ts'
+import type { DomainError, DomainErrorKind, OperationAnalysis, OperationKind, UpdateStyle } from '../../analysis/operations.ts'
 import type { ResourceInfo } from '../../analysis/resource.ts'
 import { camel, words } from '../../analysis/words.ts'
 import type { LanguageId } from '../../surface/types.ts'
@@ -23,6 +23,8 @@ export interface ContractOperation {
   by?: string[]
   /** The same columns as fields of the entity, when the contract says them */
   byFields?: string[]
+  /** The domain errors it raises */
+  errors?: DomainErrorKind[]
 }
 
 /** A service as the contract lists it: its entity and key when the contract says them. */
@@ -36,7 +38,14 @@ export interface ContractService {
 export interface CrudContract {
   language: string
   services: ContractService[]
+  /** The types of the domain errors, by kind */
+  errors: DomainError[]
+  /** How each update type takes its changes, by type name */
+  updates: Record<string, UpdateStyle>
 }
+
+/** A type name without its package or namespace. */
+const simpleName = (name: string) => name.split(/[.\\]/).pop()!
 
 /** The strings of a list, or nothing when it is not one. */
 const strings = (value: unknown): string[] | undefined =>
@@ -46,6 +55,12 @@ export type ContractRead =
   { ok: true; contract: CrudContract } | { ok: false; error: 'notJson' | 'notContract' | 'newerVersion' | 'language'; language?: string }
 
 const KINDS = new Set(['create', 'get', 'list', 'update', 'delete', 'find', 'listByParent', 'link', 'unlink'])
+const ERROR_KINDS = new Set<string>(['notFound', 'conflict', 'validation'])
+const UPDATE_STYLES = new Set<string>(['patch', 'optional', 'full', 'partial'])
+
+/** The error kinds of a list, or nothing when it is not one. */
+const errorKinds = (value: unknown): DomainErrorKind[] | undefined =>
+  strings(value)?.filter((item): item is DomainErrorKind => ERROR_KINDS.has(item))
 
 /**
  * Reads a `crud-contract.json` of version 1.
@@ -59,7 +74,14 @@ export function readCrudContract(text: string, language: LanguageId | null): Con
   } catch {
     return { ok: false, error: 'notJson' }
   }
-  const data = value as { format?: unknown; version?: unknown; stack?: { language?: unknown }; services?: unknown }
+  const data = value as {
+    format?: unknown
+    version?: unknown
+    stack?: { language?: unknown }
+    services?: unknown
+    errors?: unknown
+    types?: unknown
+  }
   if (typeof data !== 'object' || data === null || data.format !== 'crud-contract' || !Array.isArray(data.services))
     return { ok: false, error: 'notContract' }
   if (typeof data.version !== 'number' || data.version > 1) return { ok: false, error: 'newerVersion' }
@@ -70,7 +92,7 @@ export function readCrudContract(text: string, language: LanguageId | null): Con
     .map((service): ContractService => {
       const read: ContractService = {
         name: service.name as string,
-        operations: (service.operations as { name?: unknown; kind?: unknown; by?: unknown; byFields?: unknown }[])
+        operations: (service.operations as { name?: unknown; kind?: unknown; by?: unknown; byFields?: unknown; errors?: unknown }[])
           .filter((operation) => typeof operation.name === 'string' && typeof operation.kind === 'string' && KINDS.has(operation.kind))
           .map((operation): ContractOperation => {
             const listed: ContractOperation = { name: operation.name as string, kind: operation.kind as ContractOperation['kind'] }
@@ -78,6 +100,8 @@ export function readCrudContract(text: string, language: LanguageId | null): Con
             if (by) listed.by = by
             const byFields = strings(operation.byFields)
             if (byFields) listed.byFields = byFields
+            const errors = errorKinds(operation.errors)
+            if (errors) listed.errors = errors
             return listed
           }),
       }
@@ -86,7 +110,18 @@ export function readCrudContract(text: string, language: LanguageId | null): Con
       if (key && key.length > 0) read.key = key
       return read
     })
-  return { ok: true, contract: { language: contractLanguage, services } }
+  const errors = (Array.isArray(data.errors) ? (data.errors as { kind?: unknown; name?: unknown; module?: unknown }[]) : [])
+    .filter((error) => typeof error.kind === 'string' && ERROR_KINDS.has(error.kind) && typeof error.name === 'string')
+    .map((error): DomainError => ({
+      kind: error.kind as DomainErrorKind,
+      name: error.name as string,
+      module: typeof error.module === 'string' ? error.module : '',
+    }))
+  const updates: Record<string, UpdateStyle> = {}
+  for (const type of Array.isArray(data.types) ? (data.types as { name?: unknown; updates?: unknown }[]) : [])
+    if (typeof type.name === 'string' && typeof type.updates === 'string' && UPDATE_STYLES.has(type.updates))
+      updates[type.name] = type.updates as UpdateStyle
+  return { ok: true, contract: { language: contractLanguage, services, errors, updates } }
 }
 
 /**
@@ -132,10 +167,22 @@ export function applyCrudContract(analysis: SurfaceAnalysis, contract: CrudContr
         listed.byFields && listed.byFields.length === listed.by?.length
           ? listed.byFields
           : listed.by?.map((column) => fields.find((field) => camel(words(field)) === camel(words(column))) ?? column)
-      const applied = { ...operation, kind: listed.kind, confidence: 'exact' as const, reasons: [{ code: 'contract' as const }] }
-      if (by && by.length > 0) return { ...applied, by }
-      const { by: _, ...rest } = applied
-      return rest
+      const applied: OperationAnalysis = { ...operation, kind: listed.kind, confidence: 'exact', reasons: [{ code: 'contract' }] }
+      delete applied.by
+      if (by && by.length > 0) applied.by = by
+      // The errors it raises, with the type that carries each one; a kind without a type is left out
+      const errors = (listed.errors ?? [])
+        .map((kind) => contract.errors.find((error) => error.kind === kind))
+        .filter((error): error is DomainError => error !== undefined)
+      if (errors.length > 0) applied.errors = errors
+      // An update says how it takes its changes through the type it receives
+      if (listed.kind === 'update') {
+        const style = operation.operation.parameters
+          .map((parameter) => (parameter.type ? contract.updates[simpleName(parameter.type.name)] : undefined))
+          .find((found) => found !== undefined)
+        if (style) applied.updates = style
+      }
+      return applied
     })
     return { ...item, resource, operations }
   })

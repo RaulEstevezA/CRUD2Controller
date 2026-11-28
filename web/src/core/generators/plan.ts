@@ -11,7 +11,7 @@
  * - The outside objects replace the entity in what a method takes or returns; without them, an entity
  *   returned becomes a response DTO when the settings ask for it.
  */
-import type { OperationKind } from '../analysis/operations.ts'
+import type { DomainError, OperationKind, UpdateStyle } from '../analysis/operations.ts'
 import type { ResourceInfo } from '../analysis/resource.ts'
 import { resultShape, type Result } from '../analysis/shape.ts'
 import { operationWords, words } from '../analysis/words.ts'
@@ -78,6 +78,10 @@ export interface MethodPlan {
   result: Result
   /** Turns an absence of the result into the `notFound` error */
   notFound: boolean
+  /** The domain errors the CRUD raises in it and the controller lets pass, when DB2CRUD's contract says them */
+  errors: DomainError[]
+  /** How an `update` takes its changes, when known */
+  updates?: UpdateStyle
   input: InputConversion | null
   output: OutputConversion
   /** Pending decisions written as `TODO`s, as stable codes the generators spell in their language */
@@ -338,7 +342,9 @@ export function planProject({ surface, design, objects, conversions = [], settin
       }
       if (output.kind === 'object' && !output.object.mapper)
         for (const field of output.object.fields) if (field.entity === null) todos.push({ code: 'outputField', field: field.field })
-      return {
+      // What the contract says of the operation holds while the user keeps its kind
+      const kept = !pending && operation.kind === operation.analysis.kind
+      const method: MethodPlan = {
         name: named[index],
         call,
         by: operation.kind === operation.analysis.kind ? (operation.analysis.by ?? []) : [],
@@ -347,10 +353,13 @@ export function planProject({ surface, design, objects, conversions = [], settin
         pending,
         result,
         notFound: !pending && !unawaited && (kind === 'get' || kind === 'find') && result.shape === 'optional',
+        errors: kept ? (operation.analysis.errors ?? []) : [],
         input,
         output,
         todos,
       }
+      if (kept && kind === 'update' && operation.analysis.updates) method.updates = operation.analysis.updates
+      return method
     })
     return {
       name,
