@@ -1,11 +1,12 @@
 # Interoperability
 
-What CRUD2Controller reads from the other apps of the suite and what it leaves for them. Everything is a file: no app calls another.
+What CRUD2Controller reads from the other apps of the suite and what it leaves for them. Everything is a file, or a file handed over in the browser: no app calls another.
 
 | Direction | File | Format | Who writes it | Who reads it |
 |---|---|---|---|---|
 | In | Services, repositories and their types | as each language writes them | The user's project, or DB2CRUD | CRUD2Controller (`core/importers/code/`) |
 | In | `crud-contract.json` | `crud-contract` | DB2CRUD, in every generated project | CRUD2Controller (`core/importers/contract/`) |
+| In | `sessionStorage` `crud2controller.incoming` | `crud-handoff` | DB2CRUD's web, "Continue in CRUD2Controller" | CRUD2Controller's web (`core/importers/handoff/`) |
 | Out | `controller-contract.json` | `controller-contract` | CRUD2Controller, in every generated project | Controller2API |
 
 ## `crud-contract` (version 1)
@@ -33,6 +34,25 @@ How each part is used:
 Decision 6, decided with DB2CRUD (its decision 16): DB2CRUD added `entity`, `key` and `byFields` to version 1 as optional fields, and documented `paging: "none"`, `types[].updates`, the type of each language and `types[].file`. The signature of each operation is left out: the code that goes with the contract gives it.
 
 The contract goes with the code it describes (the Contract section of the CRUD pane): services and operations are matched by name. An operation the contract lists becomes `exact`, with its kind and the contract as its reason; the code still gives what it takes and returns. What the contract does not list keeps what the analysis of the code found. A contract written before 2026-11-28 lacks the new fields: its resource and key stay as the code gave them, and the columns of `by` are matched by their words (`category_id` ↔ `categoryId`). A contract of another language, of a newer version or that is not a crud-contract is refused, saying why.
+
+## `crud-handoff` (version 1)
+
+How DB2CRUD's web hands its generated project to CRUD2Controller's web (personal_web_style `patterns/tool-continuity.md`): it leaves it in `sessionStorage` under `crud2controller.incoming` and opens `/tools/CRUD2Controller/` in the same tab. Nothing travels in the URL.
+
+```json
+{
+  "format": "crud-handoff",
+  "version": 1,
+  "from": "db2crud",
+  "files": [{ "path": "src/main/java/app/ProductService.java", "content": "package app; …" }],
+  "contract": "{ \"format\": \"crud-contract\", … }"
+}
+```
+
+- `files` are the files of the generated project but its contract and README; `contract` is its `crud-contract.json` as text.
+- CRUD2Controller reads it once when it opens and removes it at once. Anything else (another format, a newer version, an unknown sender, more than 5 MB) is ignored, as the content comes from outside the page.
+- The CRUD arrives in the CRUD pane as if it had been pasted: the source files of the contract's language, without tests or configuration, one after the other; the contract goes to its section. The status line says where it came from ("CRUD received from DB2CRUD"), and it is read and validated like any other input; Clear discards it.
+- The desktop version does not receive it: it has no browser. A DB2CRUD project is opened there as files.
 
 ## Mapper's conversion code
 
