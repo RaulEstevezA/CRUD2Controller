@@ -75,11 +75,14 @@ const en = {
     framework: 'given by the framework interface',
     returns: 'from what its operations return',
     name: 'from its name',
+    contract: 'the crud-contract of DB2CRUD says so',
   } satisfies Record<ResourceReason, string>,
-  keyReason: { annotation: 'marked as the key', framework: 'key type given by the framework', name: 'from its name' } satisfies Record<
-    KeyReason,
-    string
-  >,
+  keyReason: {
+    annotation: 'marked as the key',
+    framework: 'key type given by the framework',
+    name: 'from its name',
+    contract: 'the crud-contract of DB2CRUD says so',
+  } satisfies Record<KeyReason, string>,
   reason: (reason: Reason): string => {
     switch (reason.code) {
       case 'framework':
@@ -250,8 +253,18 @@ const es: Messages = {
   keyLabel: 'clave',
   noResource: 'Sin recurso: solo operaciones propias',
   noKey: 'clave no encontrada',
-  resourceReason: { framework: 'lo da la interfaz del framework', returns: 'por lo que devuelven sus operaciones', name: 'por su nombre' },
-  keyReason: { annotation: 'marcada como clave', framework: 'el framework da su tipo', name: 'por su nombre' },
+  resourceReason: {
+    framework: 'lo da la interfaz del framework',
+    returns: 'por lo que devuelven sus operaciones',
+    name: 'por su nombre',
+    contract: 'lo dice el crud-contract de DB2CRUD',
+  },
+  keyReason: {
+    annotation: 'marcada como clave',
+    framework: 'el framework da su tipo',
+    name: 'por su nombre',
+    contract: 'lo dice el crud-contract de DB2CRUD',
+  },
   reason: (reason: Reason): string => {
     switch (reason.code) {
       case 'framework':

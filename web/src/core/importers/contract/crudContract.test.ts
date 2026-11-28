@@ -66,4 +66,34 @@ describe('crudContract', () => {
     ])
     expect(applied.components[0].operations[0].reasons).toEqual([{ code: 'contract' }])
   })
+
+  it('takes the entity, the key and the fields of by as sure when the contract says them', () => {
+    const read = readSurface([{ text: CODE }], 'typescript')
+    if (!read.ok) throw new Error('not read')
+    const analysis = analyzeSurface(read.surface)
+    // The fields of `by` as the entity names them win over the words of the column
+    const withFields = CONTRACT.replace('"name":"ProductService",', '"name":"ProductService","entity":"Product","key":["id"],').replace(
+      '"by":["category_id"]',
+      '"by":["category_id"],"byFields":["categoryId"]',
+    )
+    const contract = readCrudContract(withFields, 'typescript')
+    if (!contract.ok) throw new Error('not read')
+    expect(contract.contract.services[0]).toMatchObject({ entity: 'Product', key: ['id'] })
+    const { analysis: applied } = applyCrudContract(analysis, contract.contract)
+    const { resource, operations } = applied.components[0]
+    expect(resource).toMatchObject({ name: 'Product', confidence: 'exact', reason: 'contract' })
+    expect(resource?.key).toMatchObject({ fields: ['id'], type: { name: 'number' }, confidence: 'exact', reason: 'contract' })
+    expect(operations[2].by).toEqual(['categoryId'])
+  })
+
+  it('keeps the resource of the code when the contract names another entity', () => {
+    const read = readSurface([{ text: CODE }], 'typescript')
+    if (!read.ok) throw new Error('not read')
+    const analysis = analyzeSurface(read.surface)
+    const other = CONTRACT.replace('"name":"ProductService",', '"name":"ProductService","entity":"Item","key":["id"],')
+    const contract = readCrudContract(other, 'typescript')
+    if (!contract.ok) throw new Error('not read')
+    const { analysis: applied } = applyCrudContract(analysis, contract.contract)
+    expect(applied.components[0].resource).toEqual(analysis.components[0].resource)
+  })
 })

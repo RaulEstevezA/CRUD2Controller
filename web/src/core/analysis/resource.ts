@@ -11,11 +11,11 @@ import type { Confidence } from './confidence.ts'
 import { resultShape } from './shape.ts'
 import { camel, singular, words } from './words.ts'
 
-/** Where the resource was found, to explain it. */
-export type ResourceReason = 'framework' | 'returns' | 'name'
+/** Where the resource was found, to explain it; `contract` when DB2CRUD's crud-contract says it. */
+export type ResourceReason = 'framework' | 'returns' | 'name' | 'contract'
 
-/** Where the key was found. */
-export type KeyReason = 'annotation' | 'framework' | 'name'
+/** Where the key was found; `contract` when DB2CRUD's crud-contract says it. */
+export type KeyReason = 'annotation' | 'framework' | 'name' | 'contract'
 
 export interface KeyInfo {
   /** Field names as the entity writes them; empty when only the type is known (`JpaRepository<T, Long>`) */
