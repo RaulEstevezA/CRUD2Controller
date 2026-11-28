@@ -85,10 +85,146 @@ def _paging(plan: dict) -> str:
     return "none"
 
 
-def _fields_of(type_: dict) -> list[dict]:
+# What a field holds, the same in every language, so Controller2API can describe it in OpenAPI
+_KIND_NAMES = {
+    "string": ["string", "str", "String", "char", "Character", "CharSequence", "text"],
+    "integer": [
+        "int",
+        "Integer",
+        "long",
+        "Long",
+        "short",
+        "Short",
+        "byte",
+        "Byte",
+        "BigInteger",
+        "Int32",
+        "Int64",
+        "Int16",
+        "uint",
+        "ulong",
+        "bigint",
+    ],
+    "number": ["float", "Float", "double", "Double", "number", "Single"],
+    "decimal": ["BigDecimal", "decimal", "Decimal"],
+    "boolean": ["bool", "boolean", "Boolean"],
+    "date": ["LocalDate", "date", "DateOnly"],
+    "datetime": [
+        "LocalDateTime",
+        "Instant",
+        "OffsetDateTime",
+        "ZonedDateTime",
+        "Date",
+        "datetime",
+        "DateTime",
+        "DateTimeOffset",
+        "DateTimeImmutable",
+        "DateTimeInterface",
+        "Carbon",
+        "CarbonImmutable",
+    ],
+    "uuid": ["UUID", "Guid", "uuid", "Uuid", "UuidInterface"],
+    "array": [
+        "[]",
+        "List",
+        "list",
+        "ArrayList",
+        "Set",
+        "set",
+        "HashSet",
+        "Collection",
+        "Iterable",
+        "IEnumerable",
+        "ICollection",
+        "IList",
+        "IReadOnlyList",
+        "Array",
+        "ReadonlyArray",
+        "Sequence",
+        "tuple",
+        "array",
+    ],
+}
+KIND_OF_NAME = {name: kind for kind, names in _KIND_NAMES.items() for name in names}
+
+# Wrappers that only say a value may be missing: the kind is the one of what they hold
+WRAPPERS = {"Optional", "Nullable", "Maybe"}
+
+
+def field_kind(type_: dict | None, classes: set[str]) -> str | None:
+    """The kind of a type as written, or None when it is not known (`object` for a type of the CRUD)."""
+    if not type_:
+        return None
+    name = _simple(type_["name"])
+    if name in WRAPPERS and len(type_["args"]) == 1:
+        return field_kind(type_["args"][0], classes)
+    if name in KIND_OF_NAME:
+        return KIND_OF_NAME[name]
+    if name in classes:
+        return "object"
+    return None
+
+
+# `String?`, `int | None`, `string | null`, `Optional[int]`: a type written as possibly missing
+OPTIONAL_TEXT = r"(\?$|\|\s*(None|null|undefined)\b|^Optional\[)"
+
+
+def _optional_field(field: dict) -> bool:
+    """Whether a field may be left out or be null, as its declaration says."""
+    if field.get("optional"):
+        return True
+    if field["type"] and field["type"].get("nullable"):
+        return True
+    name = _simple(field["type"]["name"]) if field["type"] else ""
+    return (
+        name in WRAPPERS or re.search(r"(\?$|\|\s*(None|null|undefined)\b|^Optional\[)", field["typeText"]) is not None
+    )
+
+
+def _fields_of(type_: dict, classes: set[str]) -> list[dict]:
     return [
-        {"name": field["name"], "type": field["typeText"] or None} for field in type_["fields"] if not field["static"]
+        {
+            "name": field["name"],
+            "type": field["typeText"] or None,
+            "kind": field_kind(field["type"], classes),
+            "optional": _optional_field(field),
+        }
+        for field in type_["fields"]
+        if not field["static"]
     ]
+
+
+def _entity_field(field: dict | None, classes: set[str]) -> dict:
+    """A field of the entity copied into a response: what the entity says of it, or nothing known."""
+    if not field:
+        return {"type": None, "kind": None, "optional": False}
+    return {
+        "type": field["typeText"] or None,
+        "kind": field_kind(field["type"], classes),
+        "optional": _optional_field(field),
+    }
+
+
+# Words in the name of an error type that say its kind (`ProductNotFoundException`, `DuplicateEmailError`)
+ERROR_WORDS = [
+    ("notFound", r"not ?found|missing|no such"),
+    ("conflict", r"conflict|duplicate|already exists|exists"),
+    ("validation", r"validation|invalid|illegal argument"),
+]
+
+
+def error_kind_of(name: str) -> str | None:
+    """The kind of a declared error type, by its name; None when the name does not say it."""
+    said = " ".join(words(_simple(name)))
+    return next((kind for kind, pattern in ERROR_WORDS if re.search(pattern, said)), None)
+
+
+def _unique(errors: list[dict]) -> list[dict]:
+    seen: list[dict] = []
+    for error in errors:
+        if not any(other["name"] == error["name"] and other["kind"] == error["kind"] for other in seen):
+            seen.append(error)
+    return seen
 
 
 def controller_contract(plan: dict, surface: dict, container: str, naming: dict) -> dict:
@@ -106,13 +242,12 @@ def controller_contract(plan: dict, surface: dict, container: str, naming: dict)
             "fields": [
                 {
                     "name": pair["field"],
-                    "type": next(
-                        (
-                            field["typeText"]
-                            for field in response["entity"]["fields"]
-                            if field["name"] == pair["entity"]
+                    **_entity_field(
+                        next(
+                            (field for field in response["entity"]["fields"] if field["name"] == pair["entity"]),
+                            None,
                         ),
-                        None,
+                        classes,
                     ),
                 }
                 for pair in response["fields"]
@@ -122,16 +257,24 @@ def controller_contract(plan: dict, surface: dict, container: str, naming: dict)
         input_, output = method["input"], method["output"]
         if input_:
             name = input_["object"]["name"]
-            used[name] = {"name": name, "origin": "objects", "fields": _fields_of(input_["object"])}
+            used[name] = {"name": name, "origin": "objects", "fields": _fields_of(input_["object"], classes)}
         if output["kind"] == "object" and output["object"]["declaration"]:
             name = output["object"]["name"]
-            used[name] = {"name": name, "origin": "objects", "fields": _fields_of(output["object"]["declaration"])}
+            used[name] = {
+                "name": name,
+                "origin": "objects",
+                "fields": _fields_of(output["object"]["declaration"], classes),
+            }
         for parameter in method["call"]["parameters"]:
             declared = parameter["type"] and next(
                 (type_ for type_ in surface["types"] if type_["name"] == _simple(parameter["type"]["name"])), None
             )
             if declared and declared["kind"] != "enum" and declared["name"] not in used:
-                used[declared["name"]] = {"name": declared["name"], "origin": "crud", "fields": _fields_of(declared)}
+                used[declared["name"]] = {
+                    "name": declared["name"],
+                    "origin": "crud",
+                    "fields": _fields_of(declared, classes),
+                }
         item = _returned(method)
         declared = (
             next((type_ for type_ in surface["types"] if type_["name"] == item), None)
@@ -139,33 +282,65 @@ def controller_contract(plan: dict, surface: dict, container: str, naming: dict)
             else None
         )
         if declared and declared["name"] not in used:
-            used[declared["name"]] = {"name": declared["name"], "origin": "crud", "fields": _fields_of(declared)}
+            used[declared["name"]] = {
+                "name": declared["name"],
+                "origin": "crud",
+                "fields": _fields_of(declared, classes),
+            }
+
+    # The domain errors: the `notFound` the controllers raise, those the CRUD's contract says, and those the
+    # signatures declare (`throws DuplicateSkuException`) whose name says their kind
+    not_found = {"kind": "notFound", "name": naming["notFound"]["name"], "module": naming["notFound"]["module"]}
+
+    def errors_of(method: dict) -> list[dict]:
+        found = [not_found] if method["notFound"] else []
+        found.extend(method.get("errors", []))
+        for thrown in method["call"]["throws"]:
+            kind = error_kind_of(thrown["name"])
+            name = _simple(thrown["name"])
+            if kind:
+                location = surface["locations"].get(name)
+                found.append({"kind": kind, "name": name, "module": location["module"] if location else ""})
+        return _unique(found)
+
+    errors = _unique([not_found, *(error for method in methods for error in errors_of(method))])
 
     def operation(method: dict, classes: set[str]) -> dict:
         roles = _roles(method, classes)
         input_ = method["input"]
         parameters = []
+        # The fields a lookup goes by, in the order of its filter parameters
+        filters = 0
         for index, parameter in enumerate(method["call"]["parameters"]):
             is_request = bool(input_) and index == input_["parameter"]
-            parameters.append(
-                {
-                    "name": "request" if is_request else parameter["name"],
-                    "role": roles[index],
-                    "type": input_["object"]["name"] if is_request else parameter["typeText"] or None,
-                    "optional": "default" in parameter or parameter.get("optional") is True,
-                }
-            )
-        return {
+            written = {
+                "name": "request" if is_request else parameter["name"],
+                "role": roles[index],
+                "type": input_["object"]["name"] if is_request else parameter["typeText"] or None,
+                "kind": "object" if is_request else field_kind(parameter["type"], classes),
+                "optional": "default" in parameter or parameter.get("optional") is True,
+            }
+            if roles[index] == "filter":
+                field = method["by"][filters] if filters < len(method["by"]) else None
+                filters += 1
+                if field:
+                    written["field"] = field
+            parameters.append(written)
+        kinds = list(dict.fromkeys(error["kind"] for error in errors_of(method)))
+        written = {
             "name": naming["method"](method),
             "kind": method["kind"],
             "calls": method["call"]["name"],
             "async": method["call"]["async"],
             "parameters": parameters,
             "returns": {"type": _returned(method), "shape": "one" if method["notFound"] else method["result"]["shape"]},
-            "errors": ["notFound"] if method["notFound"] else [],
-            # A pending decision, or a field without a value: the method keeps a TODO
-            "todo": len(method["todos"]) > 0,
+            "errors": kinds,
         }
+        if method.get("updates"):
+            written["updates"] = method["updates"]
+        # A pending decision, or a field without a value: the method keeps a TODO
+        written["todo"] = len(method["todos"]) > 0
+        return written
 
     controllers = []
     for controller in plan["controllers"]:
@@ -196,7 +371,7 @@ def controller_contract(plan: dict, surface: dict, container: str, naming: dict)
         "stack": {"language": surface["language"], "container": container, "execution": execution},
         "paging": _paging(plan),
         "types": list(used.values()),
-        "errors": [{"kind": "notFound", "name": naming["notFound"]["name"], "module": naming["notFound"]["module"]}],
+        "errors": errors,
         "controllers": controllers,
     }
     return {"path": "controller-contract.json", "content": f"{json.dumps(contract, indent=2, ensure_ascii=False)}\n"}
