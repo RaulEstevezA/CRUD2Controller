@@ -35,6 +35,8 @@ npm run check    # types, lint, format and tests
 npm run build    # production build
 ```
 
+The desktop version (Python + PySide6) lives in `desktop/`. It does the same, passes the same shared test cases and opens several files of the CRUD at once; how to run and build it is in [desktop/README_en.md](./desktop/README_en.md).
+
 The design of the tool is in [docs/](./docs/): [architecture](./docs/architecture.md), [decisions](./docs/decisions.md) and the [formats read and written](./docs/interoperability.md).
 
 ## Suggestions

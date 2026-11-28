@@ -35,6 +35,8 @@ npm run check    # tipos, lint, formato y pruebas
 npm run build    # compilación de producción
 ```
 
+La versión de escritorio (Python + PySide6) está en `desktop/`. Hace lo mismo, pasa los mismos casos de prueba compartidos y abre a la vez varios archivos del CRUD; cómo ejecutarla y compilarla está en [desktop/README_es.md](./desktop/README_es.md).
+
 El diseño de la herramienta está en [docs/](./docs/), en inglés: [arquitectura](./docs/architecture.md), [decisiones](./docs/decisions.md) y los [formatos que lee y escribe](./docs/interoperability.md).
 
 ## Sugerencias
