@@ -197,3 +197,7 @@ Footer          MIT License · Source code · Raúl Estévez
 - Results follow the input, the design and the settings; there is no "Generate" button.
 - Confidence labels are those of personal_web_style (`patterns/confidence-states.md`): Exact · Likely · Review · Conflict · No match ("Exacta · Probable · Revisar · Conflicto · Sin coincidencia" in Spanish). The internal values (`exact`, `probable`, `review`, `conflict`, `none`) are not shown.
 - "Download for …" appears once the desktop version is released.
+
+### Desktop version
+
+`desktop/` is the same tool in Python and PySide6, laid out as DB2CRUD's desktop version: the presentation card with the language switcher and the examples, the CRUD and design panes side by side, the project pane under them, and "Developed by Raúl Estévez" at the bottom in place of the links and the footer. Its `core/` mirrors `web/src/core/` module by module and passes the same cases of `shared/test-cases/`, generation included, so both versions write the same files byte for byte. It differs in what only a desktop app can do: it opens several files of the CRUD at once and reads them together with their names, and it saves files where the user chooses.
