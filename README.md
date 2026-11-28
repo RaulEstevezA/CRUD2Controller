@@ -7,6 +7,12 @@ Client-side tool that generates the controllers of a program from the CRUD it al
 - 🇬🇧 **English:** [Full documentation](./README_en.md)
 - 🇪🇸 **Español:** [Documentación completa](./README_es.md)
 
+<p align="center">
+  <a href="https://raulesteveza.github.io/tools/CRUD2Controller/">
+    <img src="docs/images/web_app.png" alt="CRUD2Controller: the presentation with the examples of an online shop in Java and a library in Python; below, the CRUD pane with its sections and the design pane waiting for the code" width="720">
+  </a>
+</p>
+
 ## What is this repository?
 
 CRUD2Controller reads the services or repositories you already have, in Python, Java, C#, PHP or TypeScript, or the `crud-contract.json` of a DB2CRUD project. It recognizes each operation (create, get, list, update, delete and the rest), explains what it found and lets you change it, then writes one controller per service with its tests. A controller is the entry point of the program: it has nothing of HTTP. Routes, verbs and status codes are left for Controller2API.
