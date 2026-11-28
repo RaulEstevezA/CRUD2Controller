@@ -58,16 +58,17 @@ class Session(QObject):
     # Input
 
     def has_work(self) -> bool:
-        return self.input["text"].strip() != ""
+        return self.input["text"].strip() != "" or bool(self.input.get("files"))
 
     def set_input(self, state: dict) -> None:
-        """A new input; emptying it starts over, as the edits belonged to the old code."""
+        """A new input; emptying it starts over, as the edits belonged to the old code. Several files opened together
+        are kept in `files`, with the one the editor shows in `selected`, and read together with their names."""
         if state == self.input:
             return
-        if state["text"].strip() == "":
+        if state["text"].strip() == "" and not state.get("files"):
             self._restart()
         self.input = state
-        self.read = read_crud(state)
+        self.read = read_crud(state, state.get("files"))
         self.input_changed.emit()
         self._update()
 
