@@ -1,8 +1,12 @@
 # Changelog
 
-Notable changes to CRUD2Controller, the web and the desktop version together. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/). Desktop releases will be tagged `v<version>` and published on [Releases](https://github.com/RaulEstevezA/CRUD2Controller/releases).
+Notable changes to CRUD2Controller, the web and the desktop version together. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/). Desktop releases are tagged `v<version>` and published on [Releases](https://github.com/RaulEstevezA/CRUD2Controller/releases).
 
 ## [Unreleased]
+
+## [0.1.0] - 2026-11-28
+
+First version: the web version, published at [raulesteveza.github.io/tools/CRUD2Controller](https://raulesteveza.github.io/tools/CRUD2Controller/), and the desktop version for macOS, Windows and Linux.
 
 ### Added
 
@@ -15,6 +19,7 @@ Notable changes to CRUD2Controller, the web and the desktop version together. Th
 - Web: a Contract section takes the `crud-contract.json` of DB2CRUD with its code: the operations it lists are taken as sure.
 - Verification in Docker (`verification/`): the controllers generated over 50 projects, written by DB2CRUD or by hand, build with the real tools of their language and pass their tests.
 - Web: the screen of the tool, with the header and footer of the website, the presentation, and the CRUD, design and project panes, which become tabs below 1100px. English and Spanish, following the language chosen on the website.
-- Desktop: the same tool in Python and PySide6, with the CRUD, design and project panes, undo and redo, the examples, English and Spanish, and the settings remembered on this computer. It passes the same shared cases as the web version, so it writes the same controllers, tests, `controller-contract.json` and `CONTROLLERS.md`. It also opens several files of the CRUD at once and reads them together, and saves one file or the whole project as a .zip where you choose. Built for macOS, Windows and Linux by GitHub Actions; not published yet.
+- Desktop: the same tool in Python and PySide6, with the CRUD, design and project panes, undo and redo, the examples, English and Spanish, and the settings remembered on this computer. It passes the same shared cases as the web version, so it writes the same controllers, tests, `controller-contract.json` and `CONTROLLERS.md`. It also opens several files of the CRUD at once and reads them together, and saves one file or the whole project as a .zip where you choose. Built for macOS, Windows and Linux by GitHub Actions.
 
-[Unreleased]: https://github.com/RaulEstevezA/CRUD2Controller/commits/main
+[Unreleased]: https://github.com/RaulEstevezA/CRUD2Controller/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/RaulEstevezA/CRUD2Controller/releases/tag/v0.1.0
