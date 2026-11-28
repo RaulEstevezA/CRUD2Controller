@@ -4,6 +4,8 @@ Notable changes to CRUD2Controller, the web and the desktop version together. Th
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-28
+
 ### Added
 
 - Web: opens with the CRUD that DB2CRUD hands over (its code and its `crud-contract.json`), read once from the browser's session and shown as received from DB2CRUD. DB2CRUD's "Continue in CRUD2Controller" button will use it once it is enabled.
@@ -27,5 +29,6 @@ First version: the web version, published at [raulesteveza.github.io/tools/CRUD2
 - Web: the screen of the tool, with the header and footer of the website, the presentation, and the CRUD, design and project panes, which become tabs below 1100px. English and Spanish, following the language chosen on the website.
 - Desktop: the same tool in Python and PySide6, with the CRUD, design and project panes, undo and redo, the examples, English and Spanish, and the settings remembered on this computer. It passes the same shared cases as the web version, so it writes the same controllers, tests, `controller-contract.json` and `CONTROLLERS.md`. It also opens several files of the CRUD at once and reads them together, and saves one file or the whole project as a .zip where you choose. Built for macOS, Windows and Linux by GitHub Actions.
 
-[Unreleased]: https://github.com/RaulEstevezA/CRUD2Controller/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/RaulEstevezA/CRUD2Controller/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/RaulEstevezA/CRUD2Controller/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/RaulEstevezA/CRUD2Controller/releases/tag/v0.1.0
