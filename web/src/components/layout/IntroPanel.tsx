@@ -1,6 +1,5 @@
 /**
- * Presentation of the tool: icon and name, what it does, the examples to start from and how the user's code
- * is treated. Styled like the
+ * Presentation of the tool: icon and name, what it does and the examples to start from. Styled like the
  * website's windows (personal_web_style layouts/tool-page.md).
  */
 import { EXAMPLES, type ExampleId } from '../../examples/index.ts'
@@ -43,15 +42,6 @@ export function IntroPanel({ onExample }: { onExample: (id: ExampleId) => void }
               </button>
             ))}
           </div>
-        </div>
-        {/* The tool reads the user's own code, so how it is treated is said before anything is pasted */}
-        <div className="intro__privacy" role="note">
-          <p className="intro__privacy-title">{t.privacyTitle}</p>
-          <ul>
-            {t.privacyPoints.map((point) => (
-              <li key={point}>{point}</li>
-            ))}
-          </ul>
         </div>
       </div>
     </section>

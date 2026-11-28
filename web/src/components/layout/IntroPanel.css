@@ -14,26 +14,6 @@
   gap: var(--space-12);
 }
 
-/* Privacy callout (personal_web_style components/alerts.md, "Callout informativo") */
-.intro__privacy {
-  padding: var(--space-16) var(--space-20);
-  border: var(--border-width) solid var(--success);
-  border-radius: var(--radius-md);
-  background: var(--success-soft);
-  font-size: var(--font-control);
-}
-
-.intro__privacy-title {
-  color: var(--success);
-  font-weight: var(--weight-semibold);
-}
-
-.intro__privacy ul {
-  margin: var(--space-8) 0 0;
-  padding-left: var(--space-20);
-  color: var(--text);
-}
-
 .intro__side {
   display: flex;
   flex-direction: column;

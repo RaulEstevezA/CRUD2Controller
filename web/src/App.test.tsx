@@ -32,10 +32,10 @@ describe('App', () => {
     expect(localStorage.getItem('lang')).toBe('es')
   })
 
-  it('presents the tool and says the code stays in the browser', () => {
+  it('presents the tool and says it works locally', () => {
     renderApp()
     expect(screen.getByRole('heading', { level: 1, name: 'CRUD2Controller' })).not.toBeNull()
-    expect(screen.getByRole('note').textContent).toContain('never sent anywhere')
+    expect(screen.getByText('Processed locally')).not.toBeNull()
   })
 
   it('shows the three parts of the workspace, each saying what it waits for', () => {
