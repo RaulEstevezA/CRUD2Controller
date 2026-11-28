@@ -1,5 +1,9 @@
 """The `crud-contract.json` DB2CRUD writes next to a generated project: what each operation of each service is.
-It goes with the code, which gives the signatures (web: core/importers/contract/crudContract.ts)."""
+It goes with the code, which gives the signatures (web: core/importers/contract/crudContract.ts).
+
+Since 2026-11-28 a contract also says the entity and the key of each service and the fields of `by` (`entity`,
+`key`, `byFields`): they make the resource, the key and the fields `exact`. A contract written before lacks them,
+and then the columns of `by` are matched by their words, as DB2CRUD names them."""
 
 from __future__ import annotations
 
@@ -9,6 +13,11 @@ from ...analysis.analyze import count_pending
 from ...analysis.words import camel, words
 
 KINDS = {"create", "get", "list", "update", "delete", "find", "listByParent", "link", "unlink"}
+
+
+def _strings(value) -> list[str] | None:
+    """The strings of a list, or None when it is not one."""
+    return [item for item in value if isinstance(item, str)] if isinstance(value, list) else None
 
 
 def read_crud_contract(text: str, language: str | None) -> dict:
@@ -38,12 +47,40 @@ def read_crud_contract(text: str, language: str | None) -> dict:
         for operation in service["operations"]:
             if not isinstance(operation.get("name"), str) or operation.get("kind") not in KINDS:
                 continue
-            read = {"name": operation["name"], "kind": operation["kind"]}
-            if isinstance(operation.get("by"), list):
-                read["by"] = [field for field in operation["by"] if isinstance(field, str)]
-            operations.append(read)
-        services.append({"name": service["name"], "operations": operations})
+            listed = {"name": operation["name"], "kind": operation["kind"]}
+            by = _strings(operation.get("by"))
+            if by is not None:
+                listed["by"] = by
+            by_fields = _strings(operation.get("byFields"))
+            if by_fields is not None:
+                listed["byFields"] = by_fields
+            operations.append(listed)
+        read = {"name": service["name"], "operations": operations}
+        if isinstance(service.get("entity"), str):
+            read["entity"] = service["entity"]
+        key = _strings(service.get("key"))
+        if key:
+            read["key"] = key
+        services.append(read)
     return {"ok": True, "contract": {"language": contract_language, "services": services}}
+
+
+def _with_contract(resource: dict | None, service: dict) -> dict | None:
+    """The resource of a component with what the contract says of its service: the entity it names makes the
+    resource `exact` when the code found the same one, and the key it names makes the key `exact`. An entity the code
+    did not find is left alone: the code is what the controllers are written on."""
+    if not resource or not service.get("entity") or service["entity"] != resource["name"]:
+        return resource
+    sure = {**resource, "confidence": "exact", "reason": "contract"}
+    fields = service.get("key")
+    if not fields:
+        return sure
+    # The type of a key of one field is that field's; a key of several keeps what the code gave, if anything
+    field = None
+    if len(fields) == 1 and resource["type"]:
+        field = next((candidate for candidate in resource["type"]["fields"] if candidate["name"] == fields[0]), None)
+    key_type = (field["type"] if field else None) or (resource["key"]["type"] if resource.get("key") else None)
+    return {**sure, "key": {"fields": fields, "type": key_type, "confidence": "exact", "reason": "contract"}}
 
 
 def apply_crud_contract(analysis: dict, contract: dict) -> dict:
@@ -57,7 +94,8 @@ def apply_crud_contract(analysis: dict, contract: dict) -> dict:
         if not service:
             components.append(item)
             continue
-        resource_type = item["resource"]["type"] if item["resource"] else None
+        resource = _with_contract(item["resource"], service)
+        resource_type = resource["type"] if resource else None
         fields = [field["name"] for field in resource_type["fields"]] if resource_type else []
         operations = []
         for operation in item["operations"]:
@@ -75,12 +113,15 @@ def apply_crud_contract(analysis: dict, contract: dict) -> dict:
             matched += 1
             applied = {**operation, "kind": listed["kind"], "confidence": "exact", "reasons": [{"code": "contract"}]}
             applied.pop("by", None)
-            # `by` gives column names (`category_id`); the entity names them its way (`categoryId`)
-            if listed.get("by"):
+            # `byFields` names the fields of the entity; a contract without it gives column names (`category_id`),
+            # which the entity names its way (`categoryId`)
+            if listed.get("by") and len(listed.get("byFields") or []) == len(listed["by"]):
+                applied["by"] = listed["byFields"]
+            elif listed.get("by"):
                 applied["by"] = [
                     next((field for field in fields if camel(words(field)) == camel(words(column))), column)
                     for column in listed["by"]
                 ]
             operations.append(applied)
-        components.append({**item, "operations": operations})
+        components.append({**item, "resource": resource, "operations": operations})
     return {"analysis": {"components": components, "pending": count_pending(components)}, "matched": matched}
