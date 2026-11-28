@@ -24,7 +24,8 @@ crud2controller = "crud2controller.__main__:main"
 include = ["crud2controller*"]
 
 [tool.setuptools.package-data]
-crud2controller = ["assets/*"]
+# The icons, and what each language says about components
+crud2controller = ["assets/*", "core/surface/vocabularies.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
