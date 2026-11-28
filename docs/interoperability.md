@@ -24,19 +24,15 @@ How each part is used:
 | `types[].fields[].type.<language>` | The type as the language spells it (`"java": "UUID"`), next to the physical `kind`. |
 | `errors` | The three domain errors and where they live; the controller lets them pass. |
 | `common` | Where the page and `Patch` types live. |
+| `services[].entity`, `services[].key` | The entity a service works on and the fields of its key. When the entity is the resource the code found, the resource and its key become `exact`, with the contract as their reason; another entity is left alone, as the controllers are written on the code. |
 | `services[].operations` | Each operation with its `kind`, `by`, `through` and `errors`. Every one is `exact`. |
+| `services[].operations[].byFields` | The fields of the entity that the columns of `by` are; used as they are. |
 
-### What the contract does not say yet
+### What the contract says since 2026-11-28
 
-Found while reading it; DB2CRUD is the one to decide.
+Decision 6, decided with DB2CRUD (its decision 16): DB2CRUD added `entity`, `key` and `byFields` to version 1 as optional fields, and documented `paging: "none"`, `types[].updates`, the type of each language and `types[].file`. The signature of each operation is left out: the code that goes with the contract gives it.
 
-1. **Which table and types a service works with.** A service has no `table` or `entity`; today they can only be matched by DB2CRUD's names (`ProductService` → `Product`, `ProductCreate`, `ProductUpdate`, `ProductRead`).
-2. **The key.** No field is marked as the key, so the parameter of `get`, `update` and `delete` is not known.
-3. **The signature of each operation.** No parameters or return type; they follow from the `kind` and the types above, only through the names of point 1.
-4. **From `by` to fields.** `by` gives column names (`category_id`), the fields give the names of the code (`categoryId`). DB2CRUD's own open question.
-5. **Documentation.** `paging: "none"`, `types[].updates`, the type of each language and `types[].file` are written but not documented.
-
-Until DB2CRUD answers, the contract goes with the code it describes (the Contract section of the CRUD pane): services and operations are matched by name, and the fields of `by` by their words (`category_id` ↔ `categoryId`). An operation the contract lists becomes `exact`, with its kind and the contract as its reason; the code still gives what it takes and returns. What the contract does not list keeps what the analysis of the code found. A contract of another language, of a newer version or that is not a crud-contract is refused, saying why.
+The contract goes with the code it describes (the Contract section of the CRUD pane): services and operations are matched by name. An operation the contract lists becomes `exact`, with its kind and the contract as its reason; the code still gives what it takes and returns. What the contract does not list keeps what the analysis of the code found. A contract written before 2026-11-28 lacks the new fields: its resource and key stay as the code gave them, and the columns of `by` are matched by their words (`category_id` ↔ `categoryId`). A contract of another language, of a newer version or that is not a crud-contract is refused, saying why.
 
 ## Mapper's conversion code
 
