@@ -183,6 +183,7 @@ const en = {
   objectsSummary: (count: number, related: number) =>
     `${en$(count)} ${plural(count, 'object', 'objects')}, ${en$(related)} related to a resource`,
   crudWaiting: 'Paste or open your services or repositories to start.',
+  receivedFrom: (tool: string) => `CRUD received from ${tool}`,
   readSummary: (language: string, services: number, repositories: number, types: number) =>
     `${language} · ${en$(services)} ${plural(services, 'service', 'services')}, ${en$(repositories)} ${plural(repositories, 'repository', 'repositories')}, ${en$(types)} other ${plural(types, 'type', 'types')}`,
   noComponents: 'No service or repository found: their names end in Service or Repository, or they extend a repository of their framework.',
@@ -371,6 +372,7 @@ const es: Messages = {
   objectsSummary: (count: number, related: number) =>
     `${es$(count)} ${plural(count, 'objeto', 'objetos')}, ${es$(related)} relacionados con un recurso`,
   crudWaiting: 'Pega o abre tus servicios o repositorios para empezar.',
+  receivedFrom: (tool: string) => `CRUD recibido de ${tool}`,
   readSummary: (language: string, services: number, repositories: number, types: number) =>
     `${language} · ${es$(services)} ${plural(services, 'servicio', 'servicios')}, ${es$(repositories)} ${plural(repositories, 'repositorio', 'repositorios')}, ${es$(types)} ${plural(types, 'tipo más', 'tipos más')}`,
   noComponents: 'No hay servicios ni repositorios: su nombre termina en Service o Repository, o extienden un repositorio de su framework.',

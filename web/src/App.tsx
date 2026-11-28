@@ -4,6 +4,7 @@
  */
 import { useDeferredValue, useMemo, useState } from 'react'
 import { convertedObjects, EMPTY_INPUT, pendingObjects, readCrud, type CrudInput } from './app/crudInput.ts'
+import { takeAtStart } from './app/handoff.ts'
 import { CrudPane } from './components/crud/CrudPane.tsx'
 import { DesignPane } from './components/design/DesignPane.tsx'
 import { ProjectPane } from './components/project/ProjectPane.tsx'
@@ -24,8 +25,9 @@ import './App.css'
 
 export default function App() {
   const { t } = useI18n()
-  // The input stays in memory only: it may be private code (personal_web_style UX_GUIDE.md)
-  const [input, setInput] = useState<CrudInput>(EMPTY_INPUT)
+  // The input stays in memory only: it may be private code (personal_web_style UX_GUIDE.md). It starts with the
+  // CRUD another tool handed over, if any
+  const [input, setInput] = useState<CrudInput>(() => takeAtStart() ?? EMPTY_INPUT)
   // Reading waits a frame so typing in a large text stays fluid
   const deferred = useDeferredValue(input)
   const read = useMemo(() => readCrud(deferred), [deferred])
@@ -53,7 +55,12 @@ export default function App() {
 
   /** A new input; emptying it or loading an example starts over, as the edits belonged to the old code. */
   function changeInput(next: CrudInput) {
-    if (next.text.trim() === '') edits.reset(NO_EDITS)
+    if (next.text.trim() === '') {
+      edits.reset(NO_EDITS)
+      // Emptied, it is no longer the code that was handed over
+      setInput({ ...next, receivedFrom: undefined })
+      return
+    }
     setInput(next)
   }
 

@@ -5,6 +5,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import App from './App.tsx'
+import { resetTakenAtStart } from './app/handoff.ts'
 import { I18nProvider } from './i18n/I18nProvider.tsx'
 
 function renderApp() {
@@ -16,7 +17,11 @@ function renderApp() {
 }
 
 describe('App', () => {
-  beforeEach(() => localStorage.setItem('lang', 'en'))
+  beforeEach(() => {
+    localStorage.setItem('lang', 'en')
+    sessionStorage.clear()
+    resetTakenAtStart()
+  })
   // Without vitest globals, Testing Library does not unmount between tests on its own
   afterEach(cleanup)
 
@@ -77,5 +82,29 @@ describe('App', () => {
     const objects = await screen.findByRole('list', { name: 'Outside objects of ProductService' })
     expect(objects.textContent).toContain('CreateProductRequest')
     expect(objects.textContent).toContain('no match for displayPrice')
+  })
+
+  it('opens with the CRUD DB2CRUD handed over, read once', () => {
+    const service =
+      'package app;\n\npublic class Product {\n    private Long id;\n    private String name;\n}\n\npublic class ProductService {\n    public Product getProduct(Long id) { return null; }\n}\n'
+    const contract = {
+      format: 'crud-contract',
+      version: 1,
+      stack: { language: 'java' },
+      services: [
+        { name: 'ProductService', entity: 'Product', key: ['id'], operations: [{ name: 'getProduct', kind: 'get', errors: ['notFound'] }] },
+      ],
+    }
+    const handoff = {
+      format: 'crud-handoff',
+      version: 1,
+      from: 'db2crud',
+      files: [{ path: 'src/main/java/app/ProductService.java', content: service }],
+      contract: JSON.stringify(contract),
+    }
+    sessionStorage.setItem('crud2controller.incoming', JSON.stringify(handoff))
+    renderApp()
+    expect(screen.getByText(/CRUD received from DB2CRUD · Java · 1 service/)).not.toBeNull()
+    expect(sessionStorage.getItem('crud2controller.incoming')).toBeNull()
   })
 })

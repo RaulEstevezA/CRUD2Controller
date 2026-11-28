@@ -119,7 +119,7 @@ export function CrudPane({ input, read, onChange }: CrudPaneProps) {
       actions={actions}
       footer={
         section === 'crud' ? (
-          <Status read={read} problem={fileProblem} />
+          <Status read={read} problem={fileProblem} receivedFrom={input.receivedFrom} />
         ) : section === 'objects' ? (
           <ObjectsStatus read={read} problem={fileProblem} />
         ) : section === 'mapper' ? (
@@ -192,7 +192,7 @@ export function CrudPane({ input, read, onChange }: CrudPaneProps) {
 }
 
 /** The footer line: waiting, what was read, or the problem and where it is. */
-function Status({ read, problem }: { read: CrudRead; problem: string | null }) {
+function Status({ read, problem, receivedFrom }: { read: CrudRead; problem: string | null; receivedFrom?: string }) {
   const { t } = useI18n()
   if (problem)
     return (
@@ -217,6 +217,7 @@ function Status({ read, problem }: { read: CrudRead; problem: string | null }) {
   const services = components.filter((component) => component.role === 'service').length
   return (
     <p className="crud-pane__status crud-pane__status--ok">
+      {receivedFrom && `${t.receivedFrom(receivedFrom)} · `}
       {t.readSummary(t.languageNames[read.result.surface.language], services, components.length - services, types.length)}
     </p>
   )

@@ -23,6 +23,8 @@ export interface CrudInput {
   mapper?: string
   /** The crud-contract.json of DB2CRUD, if the CRUD comes from it: what each operation is */
   contract?: string
+  /** The tool that handed the CRUD over ("Continue in CRUD2Controller"), while it is its code */
+  receivedFrom?: string
 }
 
 export const EMPTY_INPUT: CrudInput = { text: '', language: 'auto', objects: '', mapper: '' }
