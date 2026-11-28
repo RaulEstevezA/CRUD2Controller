@@ -155,7 +155,6 @@ class MainWindow(QMainWindow):
     def _retranslate(self) -> None:
         t = self._i18n.t
         self.privacy_tag.setText(t.processed_locally)
-        self.privacy_tag.setToolTip(f"{t.privacy_title}\n" + "\n".join(f"· {point}" for point in t.privacy_points))
         self.tagline.setText(t.tagline)
         self.description.setText(t.intro_description)
         self.examples_label.setText(t.examples_label)

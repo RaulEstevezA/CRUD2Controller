@@ -93,12 +93,6 @@ EN = SimpleNamespace(
         "each operation, explains what it found and lets you change it, then writes one controller per service with "
         "its tests. Routes and HTTP are left for Controller2API."
     ),
-    privacy_title="Your code stays with you",
-    privacy_points=[
-        "Your code is read on this computer and never sent anywhere.",
-        "It is analysed, never run.",
-        "Nothing is applied when the reading is unsure: you decide.",
-    ],
     examples_label="Try an example",
     examples={"shop": "Online shop (Java)", "library": "Library (Python)"},
     example_descriptions={
@@ -275,12 +269,6 @@ ES = SimpleNamespace(
         "operación, explica lo que ha encontrado y te deja cambiarlo; después escribe un controlador por servicio "
         "con sus pruebas. Las rutas y el HTTP quedan para Controller2API."
     ),
-    privacy_title="Tu código se queda contigo",
-    privacy_points=[
-        "Tu código se lee en este ordenador y no se envía a ningún sitio.",
-        "Se analiza, nunca se ejecuta.",
-        "Si la lectura no es segura, no se aplica nada: decides tú.",
-    ],
     examples_label="Prueba un ejemplo",
     examples={"shop": "Tienda online (Java)", "library": "Biblioteca (Python)"},
     example_descriptions={
