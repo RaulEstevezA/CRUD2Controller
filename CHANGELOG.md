@@ -14,7 +14,7 @@ Notable changes to CRUD2Controller, the web and the desktop version together. Th
 - Web: a Mapper section takes the conversions Mapper wrote for the project (functions, static methods, MapStruct mappers); the controllers call them instead of copying fields, so nothing is left as a `TODO` there.
 - Web: a Contract section takes the `crud-contract.json` of DB2CRUD with its code: the operations it lists are taken as sure.
 - Verification in Docker (`verification/`): the controllers generated over 50 projects, written by DB2CRUD or by hand, build with the real tools of their language and pass their tests.
-- Web: the screen of the tool, with the header and footer of the website, the presentation with its privacy note, and the CRUD, design and project panes, which become tabs below 1100px. English and Spanish, following the language chosen on the website.
+- Web: the screen of the tool, with the header and footer of the website, the presentation, and the CRUD, design and project panes, which become tabs below 1100px. English and Spanish, following the language chosen on the website.
 - Desktop: the same tool in Python and PySide6, with the CRUD, design and project panes, undo and redo, the examples, English and Spanish, and the settings remembered on this computer. It passes the same shared cases as the web version, so it writes the same controllers, tests, `controller-contract.json` and `CONTROLLERS.md`. It also opens several files of the CRUD at once and reads them together, and saves one file or the whole project as a .zip where you choose. Built for macOS, Windows and Linux by GitHub Actions; not published yet.
 
 [Unreleased]: https://github.com/RaulEstevezA/CRUD2Controller/commits/main

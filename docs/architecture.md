@@ -178,7 +178,7 @@ One screen, following personal_web_style (`layouts/tool-page.md`). The header, t
 
 ```text
 Header          Raúl Estévez                                                  EN  ES
-Presentation    icon  CRUD2Controller  [Processed locally] · subtitle · description · privacy callout
+Presentation    icon  CRUD2Controller  [Processed locally] · subtitle · description · examples
 Workspace       ┌ CRUD ───────────────┐ ┌ Design ──────────────────────────────┐
                 │ Example · Open ·    │ │ Reset                                │
                 │ Clear               │ │ one card per controller: operations, │
