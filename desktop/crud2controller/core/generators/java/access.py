@@ -95,13 +95,17 @@ def build_object(type_: dict, variable: str, values: dict[str, str]) -> dict:
             constructor
             for constructor in constructors
             if constructor["parameters"]
-            and all(any(field["name"] == parameter["name"] for field in fields) for parameter in constructor["parameters"])
+            and all(
+                any(field["name"] == parameter["name"] for field in fields) for parameter in constructor["parameters"]
+            )
         ),
         None,
     )
     if full and not any(not constructor["parameters"] for constructor in constructors):
         args = [
-            values.get(parameter["name"], _empty_value(next(field for field in fields if field["name"] == parameter["name"])))
+            values.get(
+                parameter["name"], _empty_value(next(field for field in fields if field["name"] == parameter["name"]))
+            )
             for parameter in full["parameters"]
         ]
         return {"lines": _construction(type_, variable, args), "unset": []}
@@ -126,4 +130,4 @@ def return_object(type_: dict, variable: str, built: dict) -> list[str]:
     at_once = lines[0].startswith(declaration) and not any(line.startswith(f"{variable}.") for line in lines)
     if not at_once:
         return [*lines, f"return {variable};"]
-    return [f"return new {lines[0][len(declaration):]}", *lines[1:]]
+    return [f"return new {lines[0][len(declaration) :]}", *lines[1:]]

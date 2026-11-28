@@ -20,7 +20,11 @@ def javadoc(text: str, indent: str) -> list[str]:
     single = f"{indent}/** {text} */"
     if len(single) <= LINE_WIDTH:
         return [single]
-    return [f"{indent}/**", *(f"{indent} * {line}" for line in wrap(text, LINE_WIDTH - len(indent) - 3)), f"{indent} */"]
+    return [
+        f"{indent}/**",
+        *(f"{indent} * {line}" for line in wrap(text, LINE_WIDTH - len(indent) - 3)),
+        f"{indent} */",
+    ]
 
 
 def controller_name(controller: dict) -> str:
@@ -64,7 +68,11 @@ def _mapper_reference(conversion: dict, imports: JavaImports) -> str:
 def _response_reference(controller: dict, response: dict, imports: JavaImports) -> str:
     if response["mapper"]:
         return _mapper_reference(response["mapper"], imports)
-    return f"{response['name']}::from" if response["generated"] else f"{controller_name(controller)}::{_response_helper(response)}"
+    return (
+        f"{response['name']}::from"
+        if response["generated"]
+        else f"{controller_name(controller)}::{_response_helper(response)}"
+    )
 
 
 def _with_item(type_: dict, item: str) -> dict:
@@ -88,7 +96,10 @@ def _page_maps(type_: dict, project: dict) -> bool:
     if name in ("Page", "Slice"):
         declared = next((candidate for candidate in types if candidate["name"] == name), None)
         return declared is None or any(method["name"] == "map" for method in declared["methods"])
-    return any(candidate["name"] == name and any(method["name"] == "map" for method in candidate["methods"]) for candidate in types)
+    return any(
+        candidate["name"] == name and any(method["name"] == "map" for method in candidate["methods"])
+        for candidate in types
+    )
 
 
 def _body(controller: dict, method: dict, project: dict, imports: JavaImports) -> tuple[str, list[str]]:
@@ -96,7 +107,11 @@ def _body(controller: dict, method: dict, project: dict, imports: JavaImports) -
     args = []
     for index, parameter in enumerate(call["parameters"]):
         if input_ and index == input_["parameter"]:
-            args.append(_mapper_call(input_["mapper"], "request", imports) if input_["mapper"] else f"{_entity_helper(input_)}(request)")
+            args.append(
+                _mapper_call(input_["mapper"], "request", imports)
+                if input_["mapper"]
+                else f"{_entity_helper(input_)}(request)"
+            )
         else:
             args.append(parameter["name"])
     invocation = f"{dependency_name(controller)}.{call['name']}({', '.join(args)})"
@@ -133,7 +148,9 @@ def _body(controller: dict, method: dict, project: dict, imports: JavaImports) -
     if shape == "optional":
         return f"{imports.name('Optional')}<{response['name']}>", [f"return {invocation}.map({reference});"]
     if shape == "many":
-        return f"{imports.name('List')}<{response['name']}>", [f"return {_map_many(call['returns'], invocation, reference, imports)};"]
+        return f"{imports.name('List')}<{response['name']}>", [
+            f"return {_map_many(call['returns'], invocation, reference, imports)};"
+        ]
     if _page_maps(call["returns"], project):
         return imports.type(_with_item(call["returns"], response["name"])), [f"return {invocation}.map({reference});"]
     page = _simple(call["returns"]["name"])
@@ -214,7 +231,9 @@ def _entity_helper_text(input_: dict, imports: JavaImports) -> list[str]:
         source = next(field for field in object_["fields"] if field["name"] == pair["field"])
         read = read_field(object_, "request", source)
         if not read:
-            todos.append(f"// TODO: {pair['entity']} gets no value: {pair['field']} of {object_['name']} cannot be read.")
+            todos.append(
+                f"// TODO: {pair['entity']} gets no value: {pair['field']} of {object_['name']} cannot be read."
+            )
         elif not same_type(source, target):
             todos.append(
                 f"// TODO: {pair['entity']} gets no value: it is a {target['typeText']} and {pair['field']} a {source['typeText']}."
@@ -248,7 +267,9 @@ def response_values(response: dict, fields: list[dict], variable: str) -> tuple[
         source = next(field for field in entity["fields"] if field["name"] == pair["entity"])
         read = read_field(entity, variable, source)
         if not read:
-            todos.append(f"// TODO: {pair['field']} gets no value: {pair['entity']} of {entity['name']} cannot be read.")
+            todos.append(
+                f"// TODO: {pair['field']} gets no value: {pair['entity']} of {entity['name']} cannot be read."
+            )
         elif not same_type(source, target):
             todos.append(
                 f"// TODO: {pair['field']} gets no value: it is a {target['typeText']} and {pair['entity']} a {source['typeText']}."
@@ -265,7 +286,9 @@ def _response_helper_text(response: dict, imports: JavaImports) -> list[str]:
     variable = entity["name"][0].lower() + entity["name"][1:]
     values, todos = response_values(response, declaration["fields"], variable)
     built = build_object(declaration, "response", values)
-    todos.extend(f"// TODO: {field} cannot be set: {response['name']} has no setter for it." for field in built["unset"])
+    todos.extend(
+        f"// TODO: {field} cannot be set: {response['name']} has no setter for it." for field in built["unset"]
+    )
     return [
         "",
         f"    /** The {response['name']} of {article(entity['name'])}. */",
