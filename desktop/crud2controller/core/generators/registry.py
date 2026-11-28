@@ -8,11 +8,12 @@ from __future__ import annotations
 
 from ..contract.controller_contract import controller_contract
 from ..objects.conversions import read_conversions
-from . import csharp, java, python, typescript
+from . import csharp, java, php, python, typescript
 from .notes import controller_notes
 from .plan import plan_project
 
-GENERATORS = [python, typescript, java, csharp]
+# Every language, in the order they are offered
+GENERATORS = [python, typescript, java, csharp, php]
 
 
 def generator_of(language: str):
