@@ -8,9 +8,31 @@ Qué hace la herramienta y su filosofía están en el [README principal](../READ
 
 ## Descarga
 
-La aplicación empaquetada para macOS, Windows y Linux estará en [Releases](https://github.com/RaulEstevezA/CRUD2Controller/releases) cuando se publique la primera versión. Hasta entonces, se ejecuta desde el código (más abajo).
+| Sistema | Archivo |
+|---|---|
+| macOS (Apple Silicon) | [CRUD2Controller-macOS.dmg](https://github.com/RaulEstevezA/CRUD2Controller/releases/latest/download/CRUD2Controller-macOS.dmg) |
+| Windows (x64) | [CRUD2Controller-Windows.zip](https://github.com/RaulEstevezA/CRUD2Controller/releases/latest/download/CRUD2Controller-Windows.zip) |
+| Windows (ARM64) | [CRUD2Controller-Windows-ARM64.zip](https://github.com/RaulEstevezA/CRUD2Controller/releases/latest/download/CRUD2Controller-Windows-ARM64.zip) |
+| Linux (x64) | [CRUD2Controller-Linux.tar.gz](https://github.com/RaulEstevezA/CRUD2Controller/releases/latest/download/CRUD2Controller-Linux.tar.gz) |
+| Linux (ARM64, Ubuntu 24.04 o más nueva) | [CRUD2Controller-Linux-ARM64.tar.gz](https://github.com/RaulEstevezA/CRUD2Controller/releases/latest/download/CRUD2Controller-Linux-ARM64.tar.gz) |
 
-La aplicación no está firmada (firmar exige cuentas de pago de Apple y Microsoft), así que el sistema mostrará un aviso la primera vez que se abra. Los archivos los compila GitHub Actions desde este repositorio ([workflow](../.github/workflows/release-desktop.yml)).
+Todas las versiones están en [Releases](https://github.com/RaulEstevezA/CRUD2Controller/releases).
+
+> [!NOTE]
+> La aplicación empaquetada se ha compilado y comprobado en **macOS** (Apple Silicon). Las versiones de Windows y Linux las compila GitHub Actions y pasan los tests y una prueba de arranque automática, pero nadie las ha usado todavía en un equipo real. Si encuentras algún problema, escríbeme a [contact.raulesteveza@gmail.com](mailto:contact.raulesteveza@gmail.com).
+
+- **macOS:** abre el `.dmg` y arrastra CRUD2Controller a Aplicaciones.
+- **Windows:** descomprime el `.zip` y ejecuta `CRUD2Controller.exe` dentro de la carpeta `CRUD2Controller`.
+- **Linux:** descomprime con `tar -xzf CRUD2Controller-Linux.tar.gz` (o `CRUD2Controller-Linux-ARM64.tar.gz`) y ejecuta `CRUD2Controller/CRUD2Controller`. En algunas distribuciones hace falta instalar `libxcb-cursor0`. La versión ARM64 necesita una distribución de 2024 o más nueva (glibc 2.39, como Ubuntu 24.04).
+
+### Abrirla la primera vez
+
+La aplicación no está firmada (firmarla requiere cuentas de pago de Apple y Microsoft), así que el sistema avisa la primera vez que se abre:
+
+- **macOS** dice que no ha podido verificar que la app esté libre de software malicioso. Pulsa **Hecho**, ve a **Ajustes del Sistema → Privacidad y seguridad**, baja hasta **Seguridad** y pulsa **Abrir igualmente**. Solo hay que hacerlo una vez.
+- **Windows** muestra "Windows protegió su PC". Pulsa **Más información** y después **Ejecutar de todas formas**.
+
+El código es el de este repositorio y los archivos los compila GitHub Actions ([workflow](../.github/workflows/release-desktop.yml)).
 
 ## Diferencias con la versión web
 
