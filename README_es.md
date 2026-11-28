@@ -22,6 +22,11 @@ Un controlador no lleva nada de HTTP: ni rutas, ni verbos, ni códigos de estado
 
 Python, Java, C#, PHP y TypeScript. JavaScript se leerá como entrada más adelante. Una combinación solo aparece como verificada después de que un proyecto generado con ella haya pasado sus pruebas en Docker.
 
+## Versiones
+
+- **Web**: React + TypeScript + Vite, en el navegador: [raulesteveza.github.io/tools/CRUD2Controller](https://raulesteveza.github.io/tools/CRUD2Controller/).
+- **Escritorio**: Python + PySide6, la misma herramienta como aplicación instalable ([descarga](./desktop/README_es.md#descarga)), comprobada con los mismos casos de `shared/test-cases/` ([desktop/README_es.md](./desktop/README_es.md)).
+
 ## Desarrollo
 
 La versión web está en `web/`:

@@ -22,6 +22,11 @@ A controller has nothing of HTTP: no routes, verbs, status codes or annotations 
 
 Python, Java, C#, PHP and TypeScript. JavaScript will be read as input later. A combination is shown as verified only after a generated project with it has passed its tests in Docker.
 
+## Versions
+
+- **Web**: React + TypeScript + Vite, in the browser: [raulesteveza.github.io/tools/CRUD2Controller](https://raulesteveza.github.io/tools/CRUD2Controller/).
+- **Desktop**: Python + PySide6, the same tool as an installable app ([download](./desktop/README_en.md#download)), checked against the same cases in `shared/test-cases/` ([desktop/README_en.md](./desktop/README_en.md)).
+
 ## Development
 
 The web version lives in `web/`:

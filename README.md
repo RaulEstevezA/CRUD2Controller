@@ -19,6 +19,11 @@ CRUD2Controller reads the services or repositories you already have, in Python, 
 
 It proposes, but never decides an ambiguity: what it is unsure about waits for the user, and the generated code leaves a `TODO` where each decision goes.
 
+There are two versions, checked by shared test cases:
+
+- **Web**: React + TypeScript, in the browser: [raulesteveza.github.io/tools/CRUD2Controller](https://raulesteveza.github.io/tools/CRUD2Controller/).
+- **Desktop**: Python + PySide6, with the same features, for Windows, macOS and Linux: [download](./desktop/README_en.md#download).
+
 It continues the chain [Api2Class](https://github.com/RaulEstevezA/Api2Class) → [Mapper](https://github.com/RaulEstevezA/Mapper) → [Model2DB](https://github.com/RaulEstevezA/Model2DB) → [DB2CRUD](https://github.com/RaulEstevezA/DB2CRUD), and works on its own as well.
 
 ## Suggestions
