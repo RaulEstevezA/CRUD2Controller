@@ -2,8 +2,7 @@
 
 CRUD2Controller genera los controladores de un programa a partir del CRUD que ya tiene: servicios o repositorios, escritos a mano o generados por [DB2CRUD](https://github.com/RaulEstevezA/DB2CRUD). No escribe entidades, repositorios ni servicios (eso es DB2CRUD), ni rutas, endpoints u OpenAPI (eso es Controller2API). Todo ocurre de tu lado, en el navegador: lo que pegas o abres no se envía a ningún sitio, y el código se analiza, nunca se ejecuta.
 
-> [!IMPORTANT]
-> CRUD2Controller está en desarrollo y todavía no está publicado. Esta página describe lo que se está construyendo; [docs/architecture.md](./docs/architecture.md) dice lo que existe hoy.
+**Pruébalo en la web:** [raulesteveza.github.io/tools/CRUD2Controller](https://raulesteveza.github.io/tools/CRUD2Controller/)
 
 ```text
 Pega o abre tus servicios o repositorios  →  Revisa las operaciones reconocidas  →  Elige el lenguaje  →  Descarga los controladores
