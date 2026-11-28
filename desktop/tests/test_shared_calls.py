@@ -30,13 +30,6 @@ def resolve(name: str):
         return None
 
 
-def not_generated_yet(case) -> bool:
-    """A generation case of a language whose generator is not ported yet."""
-    from crud2controller.core.generators.registry import generator_of
-
-    return generator_of(case["args"][0]["language"]) is None
-
-
 def test_every_file_has_a_function():
     assert {path.stem for path in FILES} <= set(FUNCTIONS)
 
@@ -47,7 +40,5 @@ def test_calls(path):
     if function is None:
         pytest.skip(f"{FUNCTIONS[path.stem]} is not ported yet")
     for index, case in enumerate(json.loads(path.read_text(encoding="utf-8"))):
-        if path.stem == "pipeline.generate" and not_generated_yet(case):
-            continue
         result = as_json(function(*case["args"]))
         assert result == case["result"], f"{path.stem} #{index}: {case['args']!r:.300}"
