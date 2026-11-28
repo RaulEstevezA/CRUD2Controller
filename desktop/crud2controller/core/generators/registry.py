@@ -8,11 +8,11 @@ from __future__ import annotations
 
 from ..contract.controller_contract import controller_contract
 from ..objects.conversions import read_conversions
-from . import java, python
+from . import java, python, typescript
 from .notes import controller_notes
 from .plan import plan_project
 
-GENERATORS = [python, java]
+GENERATORS = [python, typescript, java]
 
 
 def generator_of(language: str):
