@@ -85,15 +85,6 @@ class Session(QObject):
             self._update()
             return
         self.set_input(state)
-        return
-        self.set_input(
-            {
-                **EMPTY_INPUT,
-                "text": example["text"],
-                "language": example["language"],
-                "objects": example.get("objects", ""),
-            }
-        )
 
     @property
     def language(self) -> str | None:
