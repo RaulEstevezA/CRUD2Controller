@@ -69,9 +69,9 @@ It is read as Mapper writes it, and as anyone would write it by hand: one object
 
 A conversion is used only when exactly one goes from one type to the other. The `mapper-project` file is not read: it says how fields relate, not where the conversion lives in the user's project.
 
-## `controller-contract` (version 1, draft)
+## `controller-contract` (version 1)
 
-Written at the root of every generated project. It describes the controllers exactly as written, so Controller2API can put endpoints on them without reading the code back. It has nothing of HTTP: Controller2API decides routes, verbs and status codes.
+Written at the root of every generated project. It describes the controllers exactly as written, so Controller2API can put endpoints on them without guessing what each operation is. It has nothing of HTTP: Controller2API decides routes, verbs and status codes. Like the `crud-contract`, it goes with the code it describes, which Controller2API also reads.
 
 ```json
 {
@@ -79,25 +79,33 @@ Written at the root of every generated project. It describes the controllers exa
   "version": 1,
   "stack": { "language": "java", "container": "spring", "execution": "sync" },
   "paging": "offset",
-  "types": [],
+  "types": [
+    {
+      "name": "ProductCreate",
+      "origin": "crud",
+      "fields": [{ "name": "price", "type": "BigDecimal", "kind": "decimal", "optional": false }]
+    }
+  ],
   "errors": [
-    { "kind": "notFound", "name": "NotFoundException", "module": "app.errors" },
-    { "kind": "conflict", "name": "ConflictException", "module": "app.errors" },
-    { "kind": "validation", "name": "ValidationFailedException", "module": "app.errors" }
+    { "kind": "notFound", "name": "NotFoundException", "module": "com.example.shop.controller" },
+    { "kind": "conflict", "name": "ConflictException", "module": "com.example.shop.errors" }
   ],
   "controllers": [
     {
       "name": "ProductController",
-      "module": "app.controllers",
+      "module": "com.example.shop.controller",
+      "calls": "ProductService",
       "resource": "Product",
-      "key": [{ "name": "id", "type": { "kind": "integer", "java": "Long" } }],
+      "key": { "fields": ["id"], "type": "Long" },
       "operations": [
         {
-          "name": "getProduct",
-          "kind": "get",
-          "parameters": [{ "name": "id", "role": "key", "type": { "kind": "integer", "java": "Long" } }],
-          "returns": { "type": "ProductRead", "shape": "one" },
-          "errors": ["notFound"],
+          "name": "listByCategoryId",
+          "kind": "listByParent",
+          "calls": "listProductsByCategoryId",
+          "async": false,
+          "parameters": [{ "name": "categoryId", "role": "filter", "type": "Long", "kind": "integer", "optional": false, "field": "categoryId" }],
+          "returns": { "type": "ProductRead", "shape": "many" },
+          "errors": [],
           "todo": false
         }
       ]
@@ -108,12 +116,21 @@ Written at the root of every generated project. It describes the controllers exa
 
 | Field | Meaning |
 |---|---|
-| `stack.container` | The dependency container the controllers are registered in (`spring`, `aspnet`, `nestjs`, `laravel`, `symfony`), or `none` when they are built by hand. |
-| `types` | The types the controllers take and return, in the shape of the `crud-contract` types. |
-| `controllers[].resource`, `key` | The entity a controller manages and its key, when known. |
-| `operations[].kind` | The kinds of the `crud-contract`, plus `custom`. |
-| `operations[].parameters[].role` | `key`, `body`, `filter`, `paging` or `other`. |
-| `operations[].returns.shape` | `one`, `optional`, `many`, `page` or `none`. |
+| `stack.language` | `python`, `java`, `csharp`, `php` or `typescript`. |
+| `stack.container` | The dependency container the controllers are registered in (`spring`, `cdi`, `aspnet`, `nestjs`, `laravel`, `symfony`), or `none` when they are built by hand. |
+| `stack.execution` | `sync`, `async` or `mixed`: whether the controller methods are awaited. |
+| `paging` | How lists are paged, by the names of their parameters: `offset`, `cursor`, `page` or `none`. |
+| `types[]` | The types the controllers take and return: `origin` is `generated` (a response DTO written with the controllers, with its `module`), `objects` (an outside object the user gave) or `crud` (a type of the CRUD). |
+| `types[].fields[]` | `name`; `type` as the language writes it; `kind`, the same in every language (`string`, `integer`, `number`, `decimal`, `boolean`, `date`, `datetime`, `uuid`, `array`, `object`), or `null` when unknown; `optional`, when the declaration says it may be missing or null. Constraints (lengths, ranges, formats) are not repeated: they are in the code that goes with the contract. |
+| `errors[]` | Every domain error the controllers raise or let pass, with its `kind` (`notFound`, `conflict`, `validation`), the type that carries it and its `module` (`""` when that type is not in the code given). They come from the controllers' own `notFound`, from DB2CRUD's `crud-contract`, and from the errors a signature declares whose name says their kind (`DuplicateSkuException`). |
+| `controllers[].calls` | The service or repository the controller calls. |
+| `controllers[].resource`, `key` | The entity a controller manages and the fields of its key with their type, when known. |
+| `operations[].kind` | The kinds of the `crud-contract` (`create`, `get`, `list`, `update`, `delete`, `find`, `listByParent`, `link`, `unlink`), plus `custom`. |
+| `operations[].calls`, `async` | The method of the CRUD it calls, and whether it is awaited. |
+| `operations[].parameters[]` | `role` (`key`, `body`, `filter`, `paging` or `other`), `type`, `kind`, `optional`, and for a filter the `field` of the entity it looks rows up by. The body is named `request` and its `type` is the request type. |
+| `operations[].returns` | `type` and `shape`: `one`, `optional`, `many`, `page` or `none`. |
+| `operations[].errors` | The kinds of the domain errors the operation raises or lets pass. |
+| `operations[].updates` | For an `update`, how it takes its changes when DB2CRUD's contract says it of its input type: `patch`, `optional`, `full` or `partial`. |
 | `operations[].todo` | Whether the method keeps a pending decision. |
 
-The draft follows Controller2API's open decisions 14 to 16; Controller2API reads it only after checking the real format here.
+Agreed with Controller2API (its decision 28, 2026-11-28).
