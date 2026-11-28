@@ -1,0 +1,20 @@
+"""The combinations of language and settings that have passed the verification in Docker (verification/): the
+generated controllers built with the real tools of their language and their tests passed. A combination is added
+here only after it passes; the interface says "Not verified" for any other (web: core/generators/verified.ts)."""
+
+# `language:container:response`, as verified (verification/scenarios/index.mjs, 2026-11-27)
+VERIFIED = frozenset(
+    {
+        "java:none:dto", "java:none:entity", "java:spring:dto", "java:spring:entity", "java:cdi:dto", "java:cdi:entity",
+        "python:none:dto", "python:none:entity",
+        "typescript:none:dto", "typescript:none:entity", "typescript:nestjs:dto", "typescript:nestjs:entity",
+        "csharp:none:dto", "csharp:none:entity", "csharp:aspnet:dto", "csharp:aspnet:entity",
+        "php:none:dto", "php:none:entity", "php:laravel:dto", "php:laravel:entity", "php:symfony:dto",
+        "php:symfony:entity",
+    }
+)  # fmt: skip
+
+
+def is_verified(language: str, settings: dict) -> bool:
+    """Whether the controllers of a language, with these settings, have been verified."""
+    return f"{language}:{settings['container']}:{settings['response']}" in VERIFIED
