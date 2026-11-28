@@ -4,6 +4,10 @@ Notable changes to CRUD2Controller, the web and the desktop version together. Th
 
 ## [Unreleased]
 
+### Added
+
+- Web and desktop: the Contract section reads the entity, the key and the fields of `by` that DB2CRUD's `crud-contract.json` gives since 2026-11-28. The resource and the key of a service it describes become sure (with the contract as the reason) and a composite key is taken from it, instead of being matched by names; a contract written before still works as it did.
+
 ## [0.1.0] - 2026-11-28
 
 First version: the web version, published at [raulesteveza.github.io/tools/CRUD2Controller](https://raulesteveza.github.io/tools/CRUD2Controller/), and the desktop version for macOS, Windows and Linux.
