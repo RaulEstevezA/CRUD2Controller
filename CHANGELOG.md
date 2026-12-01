@@ -9,6 +9,12 @@ Notable changes to CRUD2Controller, the web and the desktop version together. Th
 - Web and desktop: the `controller-contract.json` says more for Controller2API: the domain errors each operation raises or lets pass (from DB2CRUD's contract and from the errors a signature declares), how an update takes its changes, the field each lookup goes by, and the kind of each field and parameter and whether it may be missing. Its documentation now matches what is written, and it is no longer a draft.
 - Web: the fade of the website: the page fades in and out when you come from or go to the website or another tool, with the header and the footer kept still; changing the language fades the same way; and the folded lists (the review, the inherited operations, the folders of the files) open and close smoothly. With reduced motion everything is instant.
 
+### Fixed
+
+- The contract marks every part of a composite key as a key (`orderId` and `line`, not only the first).
+- The contract gives a `Patch<T>` field of DB2CRUD the kind of what it holds, and says it may be left out.
+- PHP: the fields of an Eloquent model are the columns its docblock declares (`@property`), not its settings (`$table`, `$casts`).
+
 ## [0.2.0] - 2026-11-28
 
 ### Added
