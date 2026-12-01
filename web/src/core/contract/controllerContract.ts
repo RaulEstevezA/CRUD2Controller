@@ -45,8 +45,12 @@ const PAGING_NAMES = new Set([
 ])
 const PAGING_TYPES = new Set(['Pageable', 'PageRequest', 'Sort', 'CursorRequest'])
 
-/** The role of each parameter of a method, by the kind of the method and the types of the CRUD. */
-function roles(method: MethodPlan, classes: Set<string>): ParameterRole[] {
+/**
+ * The role of each parameter of a method, by the kind of the method and the types of the CRUD. Every part of a
+ * composite key (`orderId, line`) is a key.
+ */
+function roles(method: MethodPlan, classes: Set<string>, keyFields: string[]): ParameterRole[] {
+  const said = (name: string) => words(name).join(' ')
   return method.call.parameters.map((parameter: ParameterDecl, index) => {
     if (method.input && index === method.input.parameter) return 'body'
     const type = parameter.type ? simple(parameter.type.name) : ''
@@ -54,6 +58,7 @@ function roles(method: MethodPlan, classes: Set<string>): ParameterRole[] {
     if (classes.has(type) || /^(Partial|Mapping|Record|dict|Map)$/.test(type)) return 'body'
     const keyed = ['get', 'update', 'delete', 'link', 'unlink']
     if (keyed.includes(method.kind) && (index === 0 || ((method.kind === 'link' || method.kind === 'unlink') && index === 1))) return 'key'
+    if (['get', 'update', 'delete'].includes(method.kind) && keyFields.some((field) => said(field) === said(parameter.name))) return 'key'
     if (method.kind === 'find' || method.kind === 'listByParent' || method.by.length > 0) return 'filter'
     return 'other'
   })
@@ -152,14 +157,19 @@ const KIND_OF_NAME: Record<string, FieldKind> = Object.fromEntries(
   ).flatMap(([kind, names]) => names.map((name) => [name, kind])),
 )
 
-/** Wrappers that only say a value may be missing: the kind is the one of what they hold. */
-const WRAPPERS = new Set(['Optional', 'Nullable', 'Maybe'])
+/**
+ * Wrappers that only say a value may be missing: the kind is the one of what they hold. `Patch` is DB2CRUD's field
+ * of an update, which may be left out.
+ */
+const WRAPPERS = new Set(['Optional', 'Nullable', 'Maybe', 'Patch'])
 
 /** The kind of a type as written, or `null` when it is not known (`object` for a type of the CRUD). */
 export function fieldKind(type: TypeRef | null, classes: Set<string>): FieldKind | null {
   if (!type) return null
   const name = simple(type.name)
   if (WRAPPERS.has(name) && type.args.length === 1) return fieldKind(type.args[0], classes)
+  // PHP writes `Patch` without what it holds (only its docblock says it): any value
+  if (name === 'Patch' && type.args.length === 0) return null
   // `int | None`, `string | null`: the union is read as its only real member
   const kind = KIND_OF_NAME[name]
   if (kind) return kind
@@ -296,7 +306,7 @@ export function controllerContract(plan: ProjectPlan, surface: CrudSurface, cont
         resource: controller.resource?.name ?? null,
         key: key ? { fields: key.fields, type: key.type ? simple(key.type.name) : null } : null,
         operations: controller.methods.map((method) => {
-          const parameterRoles = roles(method, classes)
+          const parameterRoles = roles(method, classes, key?.fields ?? [])
           // The fields a lookup goes by, in the order of its filter parameters
           let filters = 0
           const kinds = [...new Set(errorsOf(method).map((error) => error.kind))]

@@ -38,8 +38,13 @@ PAGING_TYPES = {"Pageable", "PageRequest", "Sort", "CursorRequest"}
 KEYED = ("get", "update", "delete", "link", "unlink")
 
 
-def _roles(method: dict, classes: set[str]) -> list[str]:
-    """The role of each parameter of a method, by the kind of the method and the types of the CRUD."""
+def _roles(method: dict, classes: set[str], key_fields: list[str]) -> list[str]:
+    """The role of each parameter of a method, by the kind of the method and the types of the CRUD. Every part of a
+    composite key (`orderId, line`) is a key."""
+
+    def said(name: str) -> str:
+        return " ".join(words(name))
+
     result = []
     input_ = method["input"]
     kind = method["kind"]
@@ -52,6 +57,10 @@ def _roles(method: dict, classes: set[str]) -> list[str]:
         elif type_ in classes or re.match(r"^(Partial|Mapping|Record|dict|Map)$", type_):
             result.append("body")
         elif kind in KEYED and (index == 0 or (kind in ("link", "unlink") and index == 1)):
+            result.append("key")
+        elif kind in ("get", "update", "delete") and any(
+            said(field) == said(parameter["name"]) for field in key_fields
+        ):
             result.append("key")
         elif kind in ("find", "listByParent") or method["by"]:
             result.append("filter")
@@ -147,8 +156,9 @@ _KIND_NAMES = {
 }
 KIND_OF_NAME = {name: kind for kind, names in _KIND_NAMES.items() for name in names}
 
-# Wrappers that only say a value may be missing: the kind is the one of what they hold
-WRAPPERS = {"Optional", "Nullable", "Maybe"}
+# Wrappers that only say a value may be missing: the kind is the one of what they hold. `Patch` is DB2CRUD's field of
+# an update, which may be left out
+WRAPPERS = {"Optional", "Nullable", "Maybe", "Patch"}
 
 
 def field_kind(type_: dict | None, classes: set[str]) -> str | None:
@@ -158,6 +168,9 @@ def field_kind(type_: dict | None, classes: set[str]) -> str | None:
     name = _simple(type_["name"])
     if name in WRAPPERS and len(type_["args"]) == 1:
         return field_kind(type_["args"][0], classes)
+    # PHP writes `Patch` without what it holds (only its docblock says it): any value
+    if name == "Patch" and not type_["args"]:
+        return None
     if name in KIND_OF_NAME:
         return KIND_OF_NAME[name]
     if name in classes:
@@ -305,8 +318,8 @@ def controller_contract(plan: dict, surface: dict, container: str, naming: dict)
 
     errors = _unique([not_found, *(error for method in methods for error in errors_of(method))])
 
-    def operation(method: dict, classes: set[str]) -> dict:
-        roles = _roles(method, classes)
+    def operation(method: dict, classes: set[str], key_fields: list[str]) -> dict:
+        roles = _roles(method, classes, key_fields)
         input_ = method["input"]
         parameters = []
         # The fields a lookup goes by, in the order of its filter parameters
@@ -356,7 +369,9 @@ def controller_contract(plan: dict, surface: dict, container: str, naming: dict)
                 "key": {"fields": key["fields"], "type": _simple(key["type"]["name"]) if key["type"] else None}
                 if key
                 else None,
-                "operations": [operation(method, classes) for method in controller["methods"]],
+                "operations": [
+                    operation(method, classes, key["fields"] if key else []) for method in controller["methods"]
+                ],
             }
         )
     if async_count == 0:
