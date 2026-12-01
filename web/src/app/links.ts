@@ -11,3 +11,7 @@ export const TOOLS_URL = 'https://raulesteveza.github.io/tools/'
 /** Latest desktop release. Release assets keep the same names in every version, so links built on this
  * address always point to the latest one. */
 export const RELEASES_URL = `${SOURCE_URL}/releases/latest`
+
+/** Controller2API, where "Continue in Controller2API" takes the controllers. Commented out until Raúl has tried it,
+ * with the button that uses it (components/project/ProjectPane.tsx). */
+// export const CONTROLLER2API_URL = 'https://raulesteveza.github.io/tools/Controller2API/'

@@ -60,6 +60,20 @@ export function ProjectPane({ language, containers, settings, files, onSettingsC
     downloadBlob(new Blob([archive], { type: 'application/zip' }), `${ARCHIVE}.zip`)
   }
 
+  // Continue in Controller2API (personal_web_style patterns/tool-continuity.md). Hidden until Raúl has tried
+  // Controller2API: then uncomment this, the button below, CONTROLLER2API_URL in app/links.ts and
+  // continueInController2API in i18n/messages.ts. The controllers travel in sessionStorage, never in the URL, and
+  // Controller2API reads them once (its core/importers/handoff/controllerHandoff.ts): the code to read, and the
+  // contract that says what each operation is.
+  //
+  // function continueInController2API() {
+  //   const contract = files.find((item) => item.path === 'controller-contract.json')?.content ?? ''
+  //   const code = files.filter((item) => item.path !== 'controller-contract.json' && item.path !== 'CONTROLLERS.md')
+  //   const handoff = { format: 'controller-handoff', version: 1, from: 'crud2controller', files: code, contract }
+  //   sessionStorage.setItem('controller2api.incoming', JSON.stringify(handoff))
+  //   window.location.assign(CONTROLLER2API_URL)
+  // }
+
   function downloadFile(item: GeneratedFile) {
     downloadBlob(new Blob([item.content], { type: 'text/plain;charset=utf-8' }), item.path.split('/').pop() ?? item.path)
   }
@@ -74,6 +88,11 @@ export function ProjectPane({ language, containers, settings, files, onSettingsC
             {files.length > 0 && todos > 0 && <span className="project__todos"> · {t.todoCount(todos)}</span>}
           </p>
           <div className="actions">
+            {/* Hidden until Raúl has tried Controller2API: see continueInController2API above
+            <button type="button" className="button" disabled={files.length === 0} onClick={continueInController2API}>
+              {t.continueInController2API}
+            </button>
+            */}
             <button type="button" className="button" disabled={!file} onClick={() => file && void copy(file.content)}>
               {copied ? t.copied : t.copy}
             </button>
